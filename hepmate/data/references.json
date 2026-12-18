@@ -1,0 +1,337 @@
+{
+ "hepmate": {
+  "type": "software",
+  "author": "Vicente, Avelino",
+  "title": "HEPmate: your AI companion for high energy physics",
+  "year": "2026",
+  "license": "MIT"
+ },
+ "references": {
+  "sarah4": {
+   "type": "article",
+   "author": "Staub, Florian",
+   "title": "SARAH 4: A tool for (not only SUSY) model builders",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "185",
+   "year": "2014",
+   "pages": "1773",
+   "doi": "10.1016/j.cpc.2014.02.018",
+   "eprint": "1309.7223"
+  },
+  "sarah_rge": {
+   "type": "article",
+   "author": "Staub, Florian",
+   "title": "Automatic Calculation of supersymmetric Renormalization Group Equations and Self Energies",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "182",
+   "year": "2011",
+   "pages": "808",
+   "doi": "10.1016/j.cpc.2010.11.030",
+   "eprint": "1002.0840"
+  },
+  "spheno1": {
+   "type": "article",
+   "author": "Porod, Werner",
+   "title": "SPheno, a program for calculating supersymmetric spectra, SUSY particle decays and SUSY particle production at e+ e- colliders",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "153",
+   "year": "2003",
+   "pages": "275",
+   "doi": "10.1016/S0010-4655(03)00222-4",
+   "eprint": "hep-ph/0301101"
+  },
+  "spheno2": {
+   "type": "article",
+   "author": "Porod, Werner and Staub, Florian",
+   "title": "SPheno 3.1: Extensions including flavour, CP-phases and models beyond the MSSM",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "183",
+   "year": "2012",
+   "pages": "2458",
+   "doi": "10.1016/j.cpc.2012.05.021",
+   "eprint": "1104.1573"
+  },
+  "micromegas5": {
+   "type": "article",
+   "author": "B{\\'e}langer, G. and others",
+   "title": "micrOMEGAs5.0: Freeze-in",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "231",
+   "year": "2018",
+   "pages": "173",
+   "doi": "10.1016/j.cpc.2018.04.027",
+   "eprint": "1801.03509"
+  },
+  "micromegas6": {
+   "type": "article",
+   "author": "Alguero, G. and others",
+   "title": "micrOMEGAs 6.0: N-component dark matter",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "299",
+   "year": "2024",
+   "pages": "109133",
+   "doi": "10.1016/j.cpc.2024.109133",
+   "eprint": "2312.14894"
+  },
+  "mg5": {
+   "type": "article",
+   "author": "Alwall, J. and others",
+   "title": "The automated computation of tree-level and next-to-leading order differential cross sections, and their matching to parton shower simulations",
+   "journal": "JHEP",
+   "volume": "07",
+   "year": "2014",
+   "pages": "079",
+   "doi": "10.1007/JHEP07(2014)079",
+   "eprint": "1405.0301"
+  },
+  "ufo": {
+   "type": "article",
+   "author": "Degrande, Celine and others",
+   "title": "UFO - The Universal FeynRules Output",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "183",
+   "year": "2012",
+   "pages": "1201",
+   "doi": "10.1016/j.cpc.2012.01.022",
+   "eprint": "1108.2040"
+  },
+  "matchete": {
+   "type": "article",
+   "author": "Fuentes-Mart{\\'\\i}n, Javier and others",
+   "title": "A Proof of Concept for Matchete: An Automated Tool for Matching Effective Theories",
+   "journal": "Eur. Phys. J. C",
+   "volume": "83",
+   "year": "2023",
+   "pages": "662",
+   "doi": "10.1140/epjc/s10052-023-11726-1",
+   "eprint": "2212.04510"
+  },
+  "dsixtools": {
+   "type": "article",
+   "author": "Celis, Alejandro and Fuentes-Mart{\\'\\i}n, Javier and Vicente, Avelino and Virto, Javier",
+   "title": "DsixTools: The Standard Model Effective Field Theory Toolkit",
+   "journal": "Eur. Phys. J. C",
+   "volume": "77",
+   "year": "2017",
+   "pages": "405",
+   "doi": "10.1140/epjc/s10052-017-4967-6",
+   "eprint": "1704.04504"
+  },
+  "dsixtools2": {
+   "type": "article",
+   "author": "Fuentes-Mart{\\'\\i}n, Javier and Ruiz-Femen{\\'\\i}a, Pedro and Vicente, Avelino and Virto, Javier",
+   "title": "DsixTools 2.0: The Effective Field Theory Toolkit",
+   "journal": "Eur. Phys. J. C",
+   "volume": "81",
+   "year": "2021",
+   "pages": "167",
+   "doi": "10.1140/epjc/s10052-020-08778-y",
+   "eprint": "2010.16341"
+  },
+  "warsaw": {
+   "type": "article",
+   "author": "Grzadkowski, B. and others",
+   "title": "Dimension-Six Terms in the Standard Model Lagrangian",
+   "journal": "JHEP",
+   "volume": "10",
+   "year": "2010",
+   "pages": "085",
+   "doi": "10.1007/JHEP10(2010)085",
+   "eprint": "1008.4884"
+  },
+  "jms": {
+   "type": "article",
+   "author": "Jenkins, Elizabeth E. and Manohar, Aneesh V. and Stoffer, Peter",
+   "title": "Low-Energy Effective Field Theory below the Electroweak Scale: Operators and Matching",
+   "journal": "JHEP",
+   "volume": "03",
+   "year": "2018",
+   "pages": "016",
+   "doi": "10.1007/JHEP03(2018)016",
+   "eprint": "1709.04486",
+   "erratum": "JHEP 12 (2023) 043"
+  },
+  "flavio": {
+   "type": "misc",
+   "author": "Straub, David M.",
+   "title": "flavio: a Python package for flavour and precision phenomenology in the Standard Model and beyond",
+   "year": "2018",
+   "eprint": "1810.08132"
+  },
+  "wilson": {
+   "type": "article",
+   "author": "Aebischer, Jason and Kumar, Jacky and Straub, David M.",
+   "title": "Wilson: a Python package for the running and matching of Wilson coefficients above and below the electroweak scale",
+   "journal": "Eur. Phys. J. C",
+   "volume": "78",
+   "year": "2018",
+   "pages": "1026",
+   "doi": "10.1140/epjc/s10052-018-6492-7",
+   "eprint": "1804.05033"
+  },
+  "wcxf": {
+   "type": "article",
+   "author": "Aebischer, Jason and others",
+   "title": "WCxf: an exchange format for Wilson coefficients beyond the Standard Model",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "232",
+   "year": "2018",
+   "pages": "71",
+   "doi": "10.1016/j.cpc.2018.05.022",
+   "eprint": "1712.05298"
+  },
+  "smelli": {
+   "type": "article",
+   "author": "Aebischer, Jason and Kumar, Jacky and Stangl, Peter and Straub, David M.",
+   "title": "A Global Likelihood for Precision Constraints and Flavour Anomalies",
+   "journal": "Eur. Phys. J. C",
+   "volume": "79",
+   "year": "2019",
+   "pages": "509",
+   "doi": "10.1140/epjc/s10052-019-6977-z",
+   "eprint": "1810.07698"
+  },
+  "higgstools": {
+   "type": "article",
+   "author": "Bahl, Henning and Biek{\\\"o}tter, Thomas and Heinemeyer, Sven and Li, Cheng and Paasch, Steven and Weiglein, Georg and Wittbrodt, Jonas",
+   "title": "HiggsTools: BSM scalar phenomenology with new versions of HiggsBounds and HiggsSignals",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "291",
+   "year": "2023",
+   "pages": "108803",
+   "doi": "10.1016/j.cpc.2023.108803",
+   "eprint": "2210.09332"
+  },
+  "zprime_explorer": {
+   "type": "article",
+   "author": "Alvarez, Ezequiel and Est{\\'e}vez, Mariel and Sand{\\'a} Seoane, Rosa Mar{\\'i}a",
+   "title": "Z'-explorer: A simple tool to probe Z' models against LHC data",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "269",
+   "year": "2021",
+   "pages": "108144",
+   "doi": "10.1016/j.cpc.2021.108144",
+   "eprint": "2005.05194"
+  },
+  "zprime_explorer2": {
+   "type": "article",
+   "author": "Mart{\\'i}n Lozano, V{\\'i}ctor and Sand{\\'a} Seoane, Rosa Mar{\\'i}a and Zurita, Jose",
+   "title": "Z'-explorer 2.0: Reconnoitering the dark matter landscape",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "288",
+   "year": "2023",
+   "pages": "108729",
+   "doi": "10.1016/j.cpc.2023.108729",
+   "eprint": "2109.13194"
+  },
+  "sym2int": {
+   "type": "article",
+   "author": "Fonseca, Renato M.",
+   "title": "The Sym2Int program: going from symmetries to interactions",
+   "journal": "J. Phys. Conf. Ser.",
+   "volume": "873",
+   "year": "2017",
+   "pages": "012045",
+   "doi": "10.1088/1742-6596/873/1/012045",
+   "eprint": "1703.05221"
+  },
+  "sym2int_eft": {
+   "type": "article",
+   "author": "Fonseca, Renato M.",
+   "title": "Enumerating the operators of an effective field theory",
+   "journal": "Phys. Rev. D",
+   "volume": "101",
+   "year": "2020",
+   "pages": "035040",
+   "doi": "10.1103/PhysRevD.101.035040",
+   "eprint": "1907.12584"
+  },
+  "groupmath": {
+   "type": "article",
+   "author": "Fonseca, Renato M.",
+   "title": "GroupMath: A Mathematica package for group theory calculations",
+   "journal": "Comput. Phys. Commun.",
+   "volume": "267",
+   "year": "2021",
+   "pages": "108085",
+   "doi": "10.1016/j.cpc.2021.108085",
+   "eprint": "2011.01764"
+  }
+ },
+ "by_step": {
+  "sarah": [
+   "sarah4",
+   "sarah_rge"
+  ],
+  "spheno": [
+   "spheno1",
+   "spheno2"
+  ],
+  "micromegas": [
+   "micromegas5",
+   "micromegas6"
+  ],
+  "madgraph": [
+   "mg5",
+   "ufo"
+  ],
+  "matchete": [
+   "matchete",
+   "warsaw"
+  ],
+  "dsixtools": [
+   "dsixtools",
+   "dsixtools2",
+   "warsaw",
+   "jms"
+  ],
+  "flavio": [
+   "flavio",
+   "wilson",
+   "wcxf",
+   "warsaw"
+  ],
+  "smelli": [
+   "smelli",
+   "flavio",
+   "wilson",
+   "wcxf"
+  ],
+  "higgstools": [
+   "higgstools"
+  ],
+  "zprime": [
+   "zprime_explorer",
+   "zprime_explorer2"
+  ],
+  "sym2int": [
+   "sym2int",
+   "sym2int_eft",
+   "groupmath"
+  ]
+ },
+ "by_version": {
+  "_doc": "Per step, the references by version of its program: 'program' is the name in the ledger and in doctor; each range has 'from' (included) and 'below' (excluded), null for open, and the keys of 'references'. A version in no range, or not known, takes the whole list of by_step.",
+  "micromegas": {
+   "program": "micrOMEGAs",
+   "ranges": [
+    {
+     "from": null,
+     "below": "6",
+     "keys": [
+      "micromegas5"
+     ]
+    },
+    {
+     "from": "6",
+     "below": null,
+     "keys": [
+      "micromegas5",
+      "micromegas6"
+     ]
+    }
+   ]
+  }
+ },
+ "note": "Checked against INSPIRE on 10 Dec 2026 (journal, volume, pages, year, DOI). Check them again before submitting a paper."
+}

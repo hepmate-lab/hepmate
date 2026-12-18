@@ -1,0 +1,5 @@
+pyyaml
+sympy
+pytest
+# optional, for hepmate scan/fit/plot: numpy scipy matplotlib
+# optional, for hepmate ui (the assistant in the browser): gradio>=6,<7

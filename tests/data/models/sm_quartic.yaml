@@ -1,0 +1,8 @@
+name: SM lam
+gauge:
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+fields:
+  - {name: H, spin: 0, rep: {SU2L: "2"}, charge: {U1Y: 1/2}}
+lagrangian:
+  - {coupling: lam, fields: ["H*", "H", "H*", "H"]}

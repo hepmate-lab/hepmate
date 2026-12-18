@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hepmate"
+dynamic = ["version"]
+description = "Your AI companion for high energy physics: checks of BSM models and the SARAH, SPheno, micrOMEGAs, MadGraph, HiggsTools, Z'-explorer, Matchete, DsixTools, flavio and smelli chain"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Avelino Vicente" }]
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml",
+    "sympy",
+    "numpy",
+    "scipy",
+    "matplotlib",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://github.com/hepmate-lab/hepmate"
+Repository = "https://github.com/hepmate-lab/hepmate"
+Documentation = "https://github.com/hepmate-lab/hepmate/tree/main/docs"
+Issues = "https://github.com/hepmate-lab/hepmate/issues"
+
+[project.optional-dependencies]
+# the assistant in the browser (hepmate ui) and the system keyring for API keys
+ui = ["gradio>=6,<7", "keyring"]
+test = ["pytest"]
+
+[project.scripts]
+hepmate = "hepmate.__main__:console"
+
+[tool.hatch.version]
+path = "hepmate/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hepmate"]
+
+# Files that are not Python code but that an installed HEPmate needs (the assistant reads them, and
+# `hepmate install` copies the agent files into the work folder). In a checkout they are read where they are
+# (hepmate/resources.py); the wheel carries a copy under hepmate/_shared/.
+[tool.hatch.build.targets.wheel.force-include]
+"CLAUDE.md" = "hepmate/_shared/CLAUDE.md"
+"AGENTS.md" = "hepmate/_shared/AGENTS.md"
+".claude/skills" = "hepmate/_shared/skills"
+".claude/settings.json" = "hepmate/_shared/claude-settings.json"
+"docs" = "hepmate/_shared/docs"
+"examples" = "hepmate/_shared/examples"
+
+[tool.hatch.build.targets.sdist]
+include = ["hepmate", "docs", "examples", "tests", "tools", "CLAUDE.md", "AGENTS.md", ".claude", "README.md",
+           "LICENSE", "CITATION.cff", "requirements.txt", "install.sh", "install.ps1", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+markers = [
+    "posix_shell: the test writes fake programs as sh scripts; skipped on Windows",
+]

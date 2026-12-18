@@ -1,0 +1,59 @@
+# Two-Higgs-doublet model of type I with a softly broken Z2: all fermions couple to H2.
+#   V = m11sq |H1|^2 + m22sq |H2|^2 - m12sq (H1^† H2 + h.c.) + lambda1/2 |H1|^4 + lambda2/2 |H2|^4
+#       + lambda3 |H1|^2 |H2|^2 + lambda4 |H1^† H2|^2 + lambda5/2 [(H1^† H2)^2 + h.c.]
+#   tan(beta) = v2/v1 (input TanBeta); m11sq and m22sq are fixed by the tadpole equations.
+# The Z2 (H1 -> -H1) is not declared: m12sq breaks it softly, and HEPmate checks only exact symmetries. The checks
+# therefore list the terms that the Z2 forbids (lambda6, lambda7, the Yukawas of H1) as allowed but not declared.
+# Useful stages: SPheno, HiggsTools, flavour (FlavorKit). Benchmark: tan(beta) = 5, heavy states at ~400 GeV.
+name: Two-Higgs-doublet model, type I
+references: [Lee:1973iz, Glashow:1976nt, Paschos:1976ay, Branco:2011iw]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - name: H1
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H1, components: "{H1p, H10}", vev: {neutral: H10, name: v1, re: phi1, im: sigma1}}
+  - name: H2
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H2, components: "{H2p, H20}", vev: {neutral: H20, name: v2, re: phi2, im: sigma2}}
+
+lagrangian:
+  - {coupling: m11sq,   fields: ["H1*", "H1"]}
+  - {coupling: m22sq,   fields: ["H2*", "H2"]}
+  - {coupling: m12sq,   fields: ["H1*", "H2"], factor: "-1"}
+  - {coupling: lambda1, fields: ["H1*", "H1", "H1*", "H1"], factor: "1/2"}
+  - {coupling: lambda2, fields: ["H2*", "H2", "H2*", "H2"], factor: "1/2"}
+  - {coupling: lambda3, fields: ["H1*", "H1", "H2*", "H2"]}
+  - {coupling: lambda4, fields: ["H1*", "H2", "H2*", "H1"]}
+  - {coupling: lambda5, fields: ["H1*", "H2", "H1*", "H2"], factor: "1/2"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H2"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H2*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H2*"], factor: "-1"}
+
+parameters:
+  lambda1: 0.26
+  lambda2: 0.295              # m_h ~ 125 GeV (0.26 gave 117 GeV)
+  lambda3: 0.2
+  lambda4: -0.1
+  lambda5: -0.1
+  m12sq: 3.077e+4             # M^2 sin(beta) cos(beta) with M = 400 GeV, tan(beta) = 5
+  TanBeta: 5
+
+sarah:
+  model_name: THDMIHM         # distinct from SARAH's own THDM models
+  latex_name: "2HDM type I"
+  spheno:
+    minpar: {1: lambda1, 2: lambda2, 3: lambda3, 4: lambda4, 5: lambda5, 6: m12sq, 7: TanBeta}

@@ -1,0 +1,266 @@
+# Reference answer of the aptitude test (hepmate aptitude, hepmate/agent/aptitude.py): the Scotogenic model plus a
+# real Z2-even scalar singlet S with every renormalisable term. Only its fields are compared with the file the language
+# model writes (representations, hypercharges, generations, Z2 parities; names are free); the tests use it whole.
+name: Scotogenic model with a real singlet scalar
+gauge:
+- name: SU3c
+  type: SU
+  N: 3
+- name: SU2L
+  type: SU
+  N: 2
+- name: U1Y
+  type: U1
+global:
+- name: Z2
+  kind: Z
+  n: 2
+electric:
+  T3_of: SU2L
+  Y_of: U1Y
+fields:
+- name: Q
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '3'
+    SU2L: '2'
+  charge:
+    U1Y: 1/6
+  sarah:
+    name: q
+    components: '{uL, dL}'
+- name: uc
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: 3b
+    SU2L: '1'
+  charge:
+    U1Y: -2/3
+  sarah:
+    name: u
+    components: conj[uR]
+- name: dc
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: 3b
+    SU2L: '1'
+  charge:
+    U1Y: 1/3
+  sarah:
+    name: d
+    components: conj[dR]
+- name: L
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: -1/2
+  sarah:
+    name: l
+    components: '{vL, eL}'
+- name: ec
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '1'
+  charge:
+    U1Y: 1
+  sarah:
+    name: e
+    components: conj[eR]
+- name: H
+  spin: 0
+  gen: 1
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: 1/2
+  sarah:
+    name: H
+    components: '{Hp, H0}'
+    vev:
+      neutral: H0
+      name: v
+      re: hh
+      im: Ah
+- name: N
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '1'
+  charge:
+    U1Y: 0
+  global:
+    Z2: 1
+  sarah:
+    name: n
+    components: conj[nR]
+    mass_state: X0
+    mixing: ZX
+    dirac: Chi
+    dirac_output: N
+    dirac_latex: N
+- name: eta
+  spin: 0
+  gen: 1
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: 1/2
+  global:
+    Z2: 1
+  sarah:
+    name: Et
+    components: '{etp, et0}'
+    inert:
+      neutral: et0
+      re: etR
+      im: etI
+- name: S
+  spin: 0
+  gen: 1
+  real: true
+  rep:
+    SU3c: '1'
+    SU2L: '1'
+  charge:
+    U1Y: 0
+  sarah:
+    name: S
+lagrangian:
+- coupling: mu_H2
+  fields:
+  - H*
+  - H
+  factor: '-1'
+  note: V ⊃ -mH2 |H|^2
+- coupling: mu_eta2
+  fields:
+  - eta*
+  - eta
+- coupling: lambda1
+  fields:
+  - H*
+  - H
+  - H*
+  - H
+  factor: 1/2
+- coupling: lambda2
+  fields:
+  - eta*
+  - eta
+  - eta*
+  - eta
+  factor: 1/2
+- coupling: lambda3
+  fields:
+  - H*
+  - H
+  - eta*
+  - eta
+  note: (H†H)(η†η)
+- coupling: lambda4
+  fields:
+  - H*
+  - eta
+  - eta*
+  - H
+  note: (H†η)(η†H)
+- coupling: lambda5
+  fields:
+  - H*
+  - eta
+  - H*
+  - eta
+  factor: 1/2
+  note: (1/2)(H†η)^2 + h.c.
+- coupling: Y_u
+  fields:
+  - uc
+  - Q
+  - H
+  factor: '-1'
+- coupling: Y_d
+  fields:
+  - dc
+  - Q
+  - H*
+  factor: '-1'
+- coupling: Y_e
+  fields:
+  - ec
+  - L
+  - H*
+  factor: '-1'
+- coupling: y_N
+  fields:
+  - N
+  - L
+  - eta
+  factor: '-1'
+- coupling: M_N
+  fields:
+  - N
+  - N
+  factor: -1/2
+  note: 'Majorana mass: L > +(1/2) M_N N N + h.c.'
+- coupling: t_S
+  fields:
+  - S
+- coupling: mu_S2
+  fields:
+  - S
+  - S
+  factor: 1/2
+- coupling: kappa_S
+  fields:
+  - S
+  - S
+  - S
+  factor: 1/3
+- coupling: lambda_S
+  fields:
+  - S
+  - S
+  - S
+  - S
+  factor: 1/4
+- coupling: mu_HS
+  fields:
+  - H*
+  - H
+  - S
+- coupling: mu_etaS
+  fields:
+  - eta*
+  - eta
+  - S
+- coupling: lambda_HS
+  fields:
+  - H*
+  - H
+  - S
+  - S
+  factor: 1/2
+- coupling: lambda_etaS
+  fields:
+  - eta*
+  - eta
+  - S
+  - S
+  factor: 1/2
+- coupling: y_S
+  fields:
+  - N
+  - N
+  - S
+  factor: -1/2

@@ -1,0 +1,28 @@
+name: Scotogenic with deliberate errors (to test the checks)
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+electric: {T3_of: SU2L, Y_of: U1Y}
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3",  SU2L: "2"}, charge: {U1Y: 1/6}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: -2/3}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: 1/3}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU3c: "1",  SU2L: "2"}, charge: {U1Y: -1/2}}
+  - {name: ec, spin: 1/2, gen: 3, rep: {SU3c: "1",  SU2L: "1"}, charge: {U1Y: 1}}
+  - {name: H,  spin: 0,   gen: 1, rep: {SU3c: "1",  SU2L: "2"}, charge: {U1Y: 1/2}}
+  - {name: N,   spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "1"}, charge: {U1Y: 0},   global: {Z2: 1}}
+  - {name: eta, spin: 0,   gen: 1, rep: {SU3c: "1", SU2L: "2"}, charge: {U1Y: 1/2}, global: {Z2: 1}}
+
+lagrangian:
+  - {coupling: mu_H2,   fields: ["H*", "H"]}
+  - {coupling: lambda1, fields: ["H*", "H", "H*", "H"]}
+  - {coupling: lambda5, fields: ["H*", "eta", "H*", "eta"]}
+  - {coupling: Y_e,     fields: ["ec", "L", "H*"]}
+  - {coupling: y_nuD,   fields: ["N", "L", "H"],   note: "Dirac Yukawa: forbidden by Z2"}
+  - {coupling: bad_Y,   fields: ["ec", "L", "H"],  note: "wrong hypercharge"}
+  - {coupling: bad_c,   fields: ["Q", "Q", "H"],   note: "wrong colour"}
+  - {coupling: bad_L,   fields: ["N", "H"],        note: "wrong Lorentz structure"}

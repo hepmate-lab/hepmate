@@ -1,0 +1,90 @@
+# The Zee model: a second doublet H2 and a charged singlet h+, with the cubic term mu_Z H1 H2 h^-, give Majorana
+# neutrino masses at one loop through the antisymmetric coupling f of h+ to two lepton doublets and the Yukawas of H2
+# to the charged leptons.
+# Written in the Higgs basis: only H1 has a VEV. H2 is given a VEV vH2 set to zero (SARAH needs a VEV for every
+# neutral field that mixes with the Higgs), and its tadpole equation fixes m12sq = -lambda6 v^2/2 (m11sq is fixed by
+# that of v). Nothing forbids the couplings of H2 to quarks: they are written, set to zero at the benchmark.
+#   -L ⊃ f[i,j] h L_i L_j + Y_e2[i,j] ec_i L_j H2^* + ...;  V ⊃ -mu_Z H1 H2 h^* + h.c. + ...
+# Useful stages: SPheno (one-loop neutrino masses, LFV). Benchmark: h+ at ~600 GeV, H2 at ~800 GeV; f and Y_e2 give
+# a heaviest neutrino of ~0.05 eV (1.7e-4 each; 1e-3 gave 1.9 eV), not the measured mixing angles (that needs a fit).
+name: Zee model
+references: [Zee:1980ai, Wolfenstein:1980sy, Cai:2017jrq]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - name: H1
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H1, components: "{H1p, H10}", vev: {neutral: H10, name: v, re: phi1, im: sigma1}}
+  - name: H2                         # VEV zero (Higgs basis)
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H2, components: "{H2p, H20}", vev: {neutral: H20, name: vH2, re: phi2, im: sigma2}}
+  - name: h
+    spin: 0
+    charge: {U1Y: 1}
+    sarah: {name: hc, components: hp}
+
+lagrangian:
+  - {coupling: m11sq,    fields: ["H1*", "H1"]}
+  - {coupling: m22sq,    fields: ["H2*", "H2"]}
+  - {coupling: m12sq,    fields: ["H1*", "H2"], factor: "-1"}
+  - {coupling: m_h2,     fields: ["h*", "h"]}
+  - {coupling: lambda1,  fields: ["H1*", "H1", "H1*", "H1"], factor: "1/2"}
+  - {coupling: lambda2,  fields: ["H2*", "H2", "H2*", "H2"], factor: "1/2"}
+  - {coupling: lambda3,  fields: ["H1*", "H1", "H2*", "H2"]}
+  - {coupling: lambda4,  fields: ["H1*", "H2", "H2*", "H1"]}
+  - {coupling: lambda5,  fields: ["H1*", "H2", "H1*", "H2"], factor: "1/2"}
+  - {coupling: lambda6,  fields: ["H1*", "H1", "H1*", "H2"]}
+  - {coupling: lambda7,  fields: ["H2*", "H2", "H1*", "H2"]}
+  - {coupling: lambda_h, fields: ["h*", "h", "h*", "h"], factor: "1/2"}
+  - {coupling: lambda_h1, fields: ["H1*", "H1", "h*", "h"]}
+  - {coupling: lambda_h2, fields: ["H2*", "H2", "h*", "h"]}
+  - {coupling: lambda_h12, fields: ["H1*", "H2", "h*", "h"]}
+  - {coupling: mu_Z,     fields: ["H1", "H2", "h*"], factor: "-1"}
+  - {coupling: f,        fields: ["h", "L", "L"], factor: "-1"}
+  - {coupling: Y_e2,     fields: ["ec", "L", "H2*"], factor: "-1"}
+  - {coupling: Y_u2,     fields: ["uc", "Q", "H2"], factor: "-1"}
+  - {coupling: Y_d2,     fields: ["dc", "Q", "H2*"], factor: "-1"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H1"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H1*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H1*"], factor: "-1"}
+
+parameters:
+  lambda1: 0.26
+  lambda2: 0.1
+  lambda3: 0.1
+  lambda4: 0.05
+  lambda5: 0.05
+  lambda6: 0.05
+  lambda7: 0
+  lambda_h: 0.1
+  lambda_h1: 0.1
+  lambda_h2: 0.1
+  lambda_h12: 0
+  vH2: 0                     # Higgs basis; m12sq is fixed by the tadpole of H2
+  m22sq: 6.4e+5               # H2 at ~800 GeV
+  m_h2: 3.6e+5                # h+ at ~600 GeV
+  mu_Z: 100
+  f: [[0, 1.7e-4, 1.7e-4], [0, 0, 1.7e-4], [0, 0, 0]]   # antisymmetric: the entries with i < j
+  Y_e2: [[0, 0, 0], [0, 0, 1.7e-4], [0, 1.7e-4, 0]]
+  Y_u2: [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+  Y_d2: [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+
+sarah:
+  model_name: ZeeHM
+  latex_name: "Zee model"
+  neutrino: majorana          # left-handed neutrinos are Majorana (one-loop mass)
+  spheno:
+    tadpoles: [m11sq, m12sq]

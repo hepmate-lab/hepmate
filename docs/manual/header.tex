@@ -1,0 +1,52 @@
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.92]
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{hbblue}{HTML}{1F4E79}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{hbblue}}{\Large Chapter \thechapter}{6pt}{\Huge}
+\titleformat{\section}{\normalfont\sffamily\bfseries\color{hbblue}\Large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{hbblue}\large}{\thesubsection}{0.8em}{}
+\usepackage{fvextra}
+\usepackage{framed}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{}
+\fvset{breaklines=true, breakanywhere=true, fontsize=\footnotesize, frame=lines, framesep=2mm, rulecolor=\color{black!25}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.15}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\sffamily\small\leftmark}
+\fancyhead[RO]{\sffamily\small\rightmark}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername\ \thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{graphicx}
+% Table of contents: room for numbers such as 12.10
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.8em}{3.4em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{5.2em}{4.4em}}
+\makeatother
+% Names of the programs and of HEPmate (see manual.lua)
+\definecolor{toolcolor}{HTML}{0B6E69}
+\definecolor{hepcolor}{HTML}{BF540F}
+\newfontfamily\toolfont{DejaVu Sans Mono}[Scale=0.84]
+\DeclareRobustCommand{\tool}[1]{{\toolfont\color{toolcolor}#1}}
+\DeclareRobustCommand{\hepmate}[1]{{\toolfont\color{hepcolor}#1}}
+% Symbols that DejaVu Serif lacks, and CJK text
+\newfontfamily\symbolfont{DejaVu Sans}[Scale=0.92]
+\IfFontExistsTF{Noto Sans CJK JP}{\newfontfamily\cjkfont{Noto Sans CJK JP}[Scale=0.88]}{\let\cjkfont\relax}
+\DeclareRobustCommand{\cjk}[1]{{\cjkfont #1}}
+% Mathematics in a font that matches the text
+\IfFontExistsTF{DejaVu Math TeX Gyre}{\setmathfont{DejaVu Math TeX Gyre}[Scale=0.92]}{}
+% Bibliography
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibname}{References}
+\AtBeginDocument{\renewcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}}
+\providecommand{\doi}[1]{}

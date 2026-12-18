@@ -1,0 +1,8 @@
+name: real singlet
+gauge:
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+fields:
+  - {name: S, spin: 0, real: true}
+lagrangian:
+  - {coupling: kappa, fields: ["S", "S", "S", "S"], factor: "1/24"}

@@ -1,0 +1,150 @@
+name: Scotogenic model
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  # --- Standard Model (left-handed Weyl fermions) ---
+  - name: Q
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "3", SU2L: "2"}
+    charge: {U1Y: 1/6}
+    sarah: {name: q, components: "{uL, dL}"}
+  - name: uc
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "3b", SU2L: "1"}
+    charge: {U1Y: -2/3}
+    sarah: {name: u, components: "conj[uR]"}
+  - name: dc
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "3b", SU2L: "1"}
+    charge: {U1Y: 1/3}
+    sarah: {name: d, components: "conj[dR]"}
+  - name: L
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "1", SU2L: "2"}
+    charge: {U1Y: -1/2}
+    sarah: {name: l, components: "{vL, eL}"}
+  - name: ec
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "1", SU2L: "1"}
+    charge: {U1Y: 1}
+    sarah: {name: e, components: "conj[eR]"}
+  - name: H
+    spin: 0
+    gen: 1
+    rep: {SU3c: "1", SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah:
+      name: H
+      components: "{Hp, H0}"
+      vev: {neutral: H0, name: v, re: hh, im: Ah}
+  # --- Dark sector, odd under Z2 ---
+  - name: N
+    spin: 1/2
+    gen: 3
+    rep: {SU3c: "1", SU2L: "1"}
+    charge: {U1Y: 0}
+    global: {Z2: 1}
+    sarah: {name: n, components: "conj[nR]", mass_state: X0, mixing: ZX, dirac: Chi, dirac_output: N, dirac_latex: N}
+  - name: eta
+    spin: 0
+    gen: 1
+    rep: {SU3c: "1", SU2L: "2"}
+    charge: {U1Y: 1/2}
+    global: {Z2: 1}
+    sarah:
+      name: Et
+      components: "{etp, et0}"
+      inert: {neutral: et0, re: etR, im: etI}
+
+lagrangian:
+  # L = -(sum of terms [x factor]); in SARAH the order of the fields fixes
+  # the pairing of contractions and the order of the flavour indices.
+  # Signs and factors reproduce the hand-made SARAH implementation of the validation (tests/data/reference/scotogenic).
+  - {coupling: mu_H2,   fields: ["H*", "H"], factor: "-1", note: "V ⊃ -mH2 |H|^2"}
+  - {coupling: mu_eta2, fields: ["eta*", "eta"]}
+  - {coupling: lambda1, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda2, fields: ["eta*", "eta", "eta*", "eta"], factor: "1/2"}
+  - {coupling: lambda3, fields: ["H*", "H", "eta*", "eta"],  note: "(H†H)(η†η)"}
+  - {coupling: lambda4, fields: ["H*", "eta", "eta*", "H"],  note: "(H†η)(η†H)"}
+  - {coupling: lambda5, fields: ["H*", "eta", "H*", "eta"], factor: "1/2", note: "(1/2)(H†η)^2 + h.c."}
+  # SM Yukawas
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+  # scotogenic sector
+  - {coupling: y_N, fields: ["N", "L", "eta"], factor: "-1"}
+  - {coupling: M_N, fields: ["N", "N"], factor: "-1/2", note: "Majorana mass: L > +(1/2) M_N N N + h.c."}
+
+# --- SARAH generator options (they do not affect the checks) ---
+sarah:
+  model_name: ScotogenicHM      # distinct from any hand-made 'Scotogenic' model in SARAH
+  latex_name: "Scotogenic model"
+  block: HDM
+  neutrino: majorana          # left-handed neutrinos are Majorana (one-loop mass)
+  couplings:
+    mu_H2:   {name: mH2,  latex: "m_H^2"}
+    mu_eta2: {name: mEt2, latex: "m_\\eta^2"}
+    lambda5: {real: true}
+    Y_u: {name: Yu, latex: "Y_u"}
+    Y_d: {name: Yd, latex: "Y_d"}
+    Y_e: {name: Ye, latex: "Y_e"}
+    y_N: {name: Yn, latex: "Y_N", block: YN}
+    M_N: {name: Mn, latex: "M_N", block: MN}
+  # SPheno.m (low-scale version). Quartics and bilinears are read from MINPAR; the matrices
+  # Y_N and M_N come through the YNIN and MNIN blocks; mH2 is fixed by the tadpole equation.
+  spheno:
+    defaults: {lambda1: 0.26, lambda2: 0.5, lambda3: 0.5, lambda4: -0.5, lambda5: 8.0e-11, mu_eta2: 1.85e5}
+    # Applied by 'hepmate spheno --run' to the SARAH input template (then --set on top).
+    # Benchmark point of the reference implementation (Casas-Ibarra Y_N, M_N = 300/400/500 GeV,
+    # lightest eta_R/eta_I as dark matter); micrOMEGAs gives Omega h^2 = 4.0e-4 for it.
+    # With Y_N = 0 the dark sector is decoupled and the relic density is not defined.
+    input:
+      MINPAR: {1: 0.25, 2: 0.5, 3: 0.5, 4: -0.5, 5: 1.0e-10, 6: 5.0e4}
+      # 50 = 0 and 77 = 1: output for micrOMEGAs (real mixing matrices, running light-quark
+      # masses: without 77 = 1 the SI cross section is ~4% off); 55 = 1: loop-corrected masses
+      SPHENOINPUT: {50: 0, 55: 1, 77: 1}
+      MNIN: {"1 1": 300, "2 2": 400, "3 3": 500, "1 2": 0, "1 3": 0, "2 3": 0}
+      YNIN: {"1 1": 6.09535e-2, "1 2": -2.06998e-2, "1 3": 3.76172e-2,
+             "2 1": 3.61273e-1, "2 2": 3.91480e-1, "2 3": -3.70427e-1,
+             "3 1": -2.20692e-1, "3 2": 1.13084, "3 3": 9.79874e-1}
+      IMYNIN: {"1 1": 0, "1 2": 1.28434e-3, "1 3": 1.11288e-3,
+               "2 1": 0, "2 2": 7.61233e-3, "2 3": 6.59607e-3,
+               "3 1": 4.17182e-2, "3 2": 0, "3 3": 0}
+    # 'hepmate spheno --run --matchete-point': the SPheno input for the point of the 'matchete:' block
+    # (heavy spectrum at the TeV scale), applied on top of 'input' so that SPheno and the EFT
+    # chain (matchete -> dsixtools) can be compared at the same point.
+    matchete_input:
+      MINPAR: {1: 0.25, 2: 0.5, 3: 0.5, 4: -0.5, 5: 1.0e-9, 6: 25000000.0}
+      MNIN: {"1 1": 1000, "2 2": 2000, "3 3": 3000}
+      YNIN: {"1 1": 0.0609535, "1 2": -0.0206998, "1 3": 0.0376172, "2 1": 0.361273, "2 2": 0.39148, "2 3": -0.370427, "3 1": -0.220692, "3 2": 1.13084, "3 3": 0.979874}
+      IMYNIN: {"1 1": 0, "1 2": 0.00128434, "1 3": 0.00111288, "2 1": 0, "2 2": 0.00761233, "2 3": 0.00659607, "3 1": 0.0417182, "3 2": 0, "3 3": 0}
+
+# --- EFT matching (hepmate matchete, Matchete) ---
+# Heavy point for the one-loop matching onto the SMEFT: eta and N integrated out at 'scale'
+# (GeV). Heavy masses come from the mass terms (mu_eta2 = M_eta^2, M_N diagonal); the
+# Weinberg operator is compared with the analytic one-loop formula at leading order in v^2.
+matchete:
+  scale: 5000
+  point:
+    mu_eta2: 2.5e7            # M_eta = 5 TeV
+    M_N: [1000, 2000, 3000]   # diagonal
+    lambda2: 0.5
+    lambda3: 0.5
+    lambda4: -0.5
+    lambda5: 1.0e-9
+    y_N: [["6.09535e-2", "-2.06998e-2+1.28434e-3i", "3.76172e-2+1.11288e-3i"],
+          ["3.61273e-1", "3.91480e-1+7.61233e-3i", "-3.70427e-1+6.59607e-3i"],
+          ["-2.20692e-1+4.17182e-2i", "1.13084", "9.79874e-1"]]
+  # analytic check of the Weinberg operator: m_nu = -C_llHH v^2 (singular values compared)
+  check: {formula: scotogenic, lambda5: lambda5, yukawa: y_N, fermion: N, scalar: eta}

@@ -1,0 +1,40 @@
+
+Masses of odd sector Particles:
+~etI     : MetI    = 202.520 || ~etR     : MetR    = 202.520 || ~etp     : Metp    = 239.072 
+~N1      : MN1     = 299.994 || ~N2      : MN2     = 399.347 || ~N3      : MN3     = 495.559 
+
+Xf=3.01e+01 Omega h^2=4.01e-04
+
+# Channels which contribute to 1/(omega) more than 1%.
+# Relative contributions in % are displayed
+   45% ~etI ~etR ->nu3 nu3 
+   22% ~etR ~etR ->nu3 nu3 
+   22% ~etI ~etI ->nu3 nu3 
+    2% ~etR ~etR ->Wp Wm 
+    2% ~etI ~etI ->Wp Wm 
+    2% ~etI ~etR ->nu2 nu2 
+    1% ~etR ~etR ->nu2 nu2 
+    1% ~etI ~etI ->nu2 nu2 
+
+==== Calculation of CDM-nucleons amplitudes  =====
+         TREE LEVEL
+CDM-nucleon micrOMEGAs amplitudes:
+proton:  SI  -1.672E-18  SD  0.000E+00
+neutron: SI  -1.696E-18  SD  0.000E+00
+         BOX DIAGRAMS
+CDM-nucleon micrOMEGAs amplitudes:
+proton:  SI  -1.672E-18  SD  0.000E+00
+neutron: SI  -1.696E-18  SD  0.000E+00
+CDM-nucleon cross sections[pb]:
+ proton  SI 1.210E-27  SD 0.000E+00
+ neutron SI 1.246E-27  SD 0.000E+00
+
+======== Direct Detection ========
+73Ge: Total number of events=7.05E-21 /day/kg
+Number of events in 10 - 50 KeV region=3.62E-22 /day/kg
+131Xe: Total number of events=1.21E-20 /day/kg
+Number of events in 10 - 50 KeV region=1.17E-21 /day/kg
+23Na: Total number of events=7.12E-22 /day/kg
+Number of events in 10 - 50 KeV region=3.59E-23 /day/kg
+I127: Total number of events=1.19E-20 /day/kg
+Number of events in 10 - 50 KeV region=1.10E-21 /day/kg

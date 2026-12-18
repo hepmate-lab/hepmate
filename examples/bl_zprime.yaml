@@ -1,0 +1,61 @@
+# U(1)_{B-L} with three right-handed neutrinos: B - L is gauged, anomaly free thanks to the three N, and broken by a
+# singlet Phi with B - L = 2, which gives the Z' its mass and the N their Majorana masses (type-I seesaw).
+#   V ⊃ -mu_H2 |H|^2 - mu_Phi2 |Phi|^2 + lambda_H/2 |H|^4 + lambda_Phi/2 |Phi|^4 + lambda_HPhi |H|^2 |Phi|^2
+#   M_Z' = 2 g_BL v_Phi (input: MZp and gBL);  M_N = y_N v_Phi/Sqrt[2];  m_nu ~ Y_nu^2 v^2/(2 M_N)
+# Kinetic mixing between U(1)_Y and U(1)_{B-L} is set to zero at the input scale.
+# Useful stages: SPheno, Z'-explorer (LHC searches for the Z'), HiggsTools. Benchmark: M_Z' = 4 TeV, g_BL = 0.3.
+# MZp is the tree-level mass at SPheno's scale (Q = 160 GeV); SPheno reports the one-loop pole mass, 3.84 TeV here.
+name: U(1) B-L with right-handed neutrinos
+references: [Davidson:1978pm, Marshak:1979fm, Mohapatra:1980qe]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+  - {name: U1BL, type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6,  U1BL: 1/3},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3, U1BL: -1/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3,  U1BL: -1/3}, sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2, U1BL: -1},   sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1,    U1BL: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - {name: N,  spin: 1/2, gen: 3,                              charge: {U1BL: 1},               sarah: {name: n, components: "conj[nR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+  - name: Phi
+    spin: 0
+    charge: {U1BL: -2}
+    sarah: {name: Phi, components: phi, vev: {neutral: phi, name: vPhi, re: phiR, im: phiI}}
+
+lagrangian:
+  - {coupling: mu_H2,       fields: ["H*", "H"], factor: "-1"}
+  - {coupling: mu_Phi2,     fields: ["Phi*", "Phi"], factor: "-1"}
+  - {coupling: lambda_H,    fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda_Phi,  fields: ["Phi*", "Phi", "Phi*", "Phi"], factor: "1/2"}
+  - {coupling: lambda_HPhi, fields: ["H*", "H", "Phi*", "Phi"]}
+  - {coupling: Y_nu,        fields: ["N", "L", "H"], factor: "-1"}
+  - {coupling: y_N,         fields: ["N", "N", "Phi"], factor: "-1/2"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+
+parameters:
+  lambda_H: 0.26
+  lambda_Phi: 0.1
+  lambda_HPhi: 1.0e-3
+  Y_nu: [[1.0e-6, 0, 0], [0, 1.5e-6, 0], [0, 0, 2.0e-6]]   # [N, L]
+  y_N: [0.15, 0.2, 0.25]              # diagonal: M_N ~ 0.71, 0.94, 1.18 TeV
+  gBL: 0.3
+  MZp: 4000
+
+sarah:
+  model_name: BLHM            # distinct from SARAH's own B-L-SM
+  latex_name: "U(1) B-L"
+  gauge_order: [U1Y, SU2L, SU3c, U1BL]
+  gauge:
+    U1BL: {boson: Bp, name: BminusL, coupling: gBL}   # SARAH: a group name of 3 characters at least
+  neutrino: majorana

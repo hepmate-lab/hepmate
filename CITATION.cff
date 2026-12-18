@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use HEPmate, please cite it as below, and cite the programs it drives (see `hepmate cite`)."
+title: "HEPmate: your AI companion for high energy physics"
+type: software
+version: 1.0.0
+date-released: 2026-12-18
+license: MIT
+authors:
+  - family-names: Vicente
+    given-names: Avelino
+    orcid: "https://orcid.org/0000-0002-1137-4695"
+    affiliation: "Instituto de Física Corpuscular (IFIC), CSIC-Universitat de València"
+abstract: >-
+  Companion for the phenomenology of models beyond the Standard Model, designed to be used through an AI agent:
+  the agent writes the model as a YAML file and chooses what to run, and HEPmate, which is deterministic, checks
+  the model (gauge anomalies, invariance of the Lagrangian) and drives SARAH, SPheno, micrOMEGAs, MadGraph,
+  HiggsTools and Z'-explorer for the spectrum, dark matter and collider searches, and Matchete, DsixTools,
+  flavio and smelli for the effective-field-theory chain (matching, running, flavour observables and a global
+  likelihood); Sym2Int lists the operators allowed by the symmetries. It runs scans, fits, profiles and plots
+  on the parameters of the model, and works with AI agents (Claude Code, Codex) and with its own assistant in
+  a browser app, which describe the model and choose what to run while every number comes from the programs.
+  It includes a diagnostic command, self-tests and a multilingual interface.
+repository-code: "https://github.com/hepmate-lab/hepmate"
+keywords:
+  - BSM phenomenology
+  - SARAH
+  - SMEFT
+  - flavour physics
+  - dark matter
+  - LHC searches
+  - AI agents

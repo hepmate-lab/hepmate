@@ -1,0 +1,61 @@
+# Inert doublet model: a second doublet eta, odd under a Z2 and without a VEV, whose lightest neutral state is the
+# dark matter.
+#   V ⊃ -mu_H2 |H|^2 + mu_eta2 |eta|^2 + lambda1/2 |H|^4 + lambda2/2 |eta|^4 + lambda3 |H|^2 |eta|^2
+#       + lambda4 |H^† eta|^2 + lambda5/2 [(H^† eta)^2 + h.c.]
+#   m_{etR}^2 = mu_eta2 + (lambda3 + lambda4 + lambda5) v^2/2,  m_{etI}^2 = mu_eta2 + (lambda3 + lambda4 - lambda5) v^2/2
+#   m_{etp}^2 = mu_eta2 + lambda3 v^2/2
+# Useful stages: SPheno, micrOMEGAs, HiggsTools. Benchmark: the high-mass region, m ~ 600 GeV with small splittings.
+name: Inert doublet model
+references: [Deshpande:1977rw, Barbieri:2006dq, LopezHonorez:2006gr]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+  - name: eta
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    global: {Z2: 1}
+    sarah: {name: Et, components: "{etp, et0}", inert: {neutral: et0, re: etR, im: etI}}
+
+lagrangian:
+  - {coupling: mu_H2,   fields: ["H*", "H"], factor: "-1"}
+  - {coupling: mu_eta2, fields: ["eta*", "eta"]}
+  - {coupling: lambda1, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda2, fields: ["eta*", "eta", "eta*", "eta"], factor: "1/2"}
+  - {coupling: lambda3, fields: ["H*", "H", "eta*", "eta"]}
+  - {coupling: lambda4, fields: ["H*", "eta", "eta*", "H"]}
+  - {coupling: lambda5, fields: ["H*", "eta", "H*", "eta"], factor: "1/2"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+
+parameters:
+  lambda1: 0.26
+  lambda2: 0.1
+  lambda3: 0.1
+  lambda4: -0.05
+  lambda5: -0.05              # etR is the lightest neutral state (dark matter)
+  mu_eta2: 3.6e+5             # m ~ 600 GeV
+
+sarah:
+  model_name: InertHM         # distinct from SARAH's own Inert
+  latex_name: "Inert doublet model"
+  spheno:
+    input:
+      SPHENOINPUT: {50: 0, 77: 1}   # for micrOMEGAs: real mixing matrices, running light-quark masses

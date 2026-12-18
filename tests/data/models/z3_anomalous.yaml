@@ -1,0 +1,17 @@
+name: toy Z3 anomalous
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+global:
+  - {name: Z3, kind: Z, n: 3, gauged: true}
+electric: {T3_of: SU2L, Y_of: U1Y}
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3",  SU2L: "2"}, charge: {U1Y: 1/6}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: -2/3}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: 1/3}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"}, charge: {U1Y: -1/2}}
+  - {name: ec, spin: 1/2, gen: 3, charge: {U1Y: 1}}
+  - {name: H,  spin: 0, rep: {SU2L: "2"}, charge: {U1Y: 1/2}}
+  - {name: PsiL, spin: 1/2, gen: 1, rep: {SU2L: "2"}, charge: {U1Y: -1/2}, global: {Z3: 1}}
+  - {name: PsiR, spin: 1/2, gen: 1, rep: {SU2L: "2"}, charge: {U1Y: 1/2}, global: {Z3: 1}}

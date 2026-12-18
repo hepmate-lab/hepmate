@@ -1,0 +1,43 @@
+# Singlet Majoron model: the type-I seesaw with three right-handed neutrinos
+# and a complex singlet sigma of lepton number 2 whose VEV gives their Majorana mass. U(1)_L is broken to lepton
+# parity; the Majoron is a physical Goldstone. Regression fixture for the EWSB plan: (nu_L, Nc) mix, and the CP-even
+# and CP-odd parts of H and sigma mix.
+name: Singlet Majoron
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: U1L, kind: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}, sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: 1/3}, sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"}, charge: {U1Y: -1/2}, global: {U1L: 1}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3, charge: {U1Y: 1}, global: {U1L: -1}, sarah: {name: e, components: "conj[eR]"}}
+  - {name: Nc, spin: 1/2, gen: 3, global: {U1L: -1}, sarah: {name: nc, components: "conj[nR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hH, im: aH}}
+  - name: sigma
+    spin: 0
+    global: {U1L: 2}
+    sarah: {name: Sig, components: s0, vev: {neutral: s0, name: vSigma, re: hSigma, im: aSigma}}
+lagrangian:
+  - {coupling: mu_H2, fields: ["H*", "H"], factor: "-1"}
+  - {coupling: mu_sigma2, fields: ["sigma*", "sigma"], factor: "-1"}
+  - {coupling: lambda_H, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda_sigma, fields: ["sigma*", "sigma", "sigma*", "sigma"], factor: "1/2"}
+  - {coupling: lambda_Hsigma, fields: ["H*", "H", "sigma*", "sigma"]}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+  - {coupling: y_N, fields: ["Nc", "L", "H"], factor: "-1"}
+  - {coupling: lambda_N, fields: ["Nc", "Nc", "sigma"], factor: "-1/2"}
+sarah:
+  model_name: SingletMajoron
+  neutrino: majorana
+  spheno: {}

@@ -1,0 +1,81 @@
+# Blocks of a real SPheno 4.0.5 spectrum (user's machine, 5 Dec 2026): examples/darkbs.yaml --point zveto with
+# --set MINPAR.21=4000 --set MINPAR.20=0.05 (M_Z' = 4 TeV, g_X = 0.05). The CKM matrix of these mixing matrices is
+# far from the SM (|V_us| = 0.895). Only the blocks the CKM check reads are kept.
+Block MASS  # Mass spectrum
+#   PDG code      mass          particle
+        25     1.25548349E+02  # hh_1
+        35     1.26491106E+04  # hh_2
+        22     0.00000000E+00  # VP
+        23     9.11887000E+01  # VZ
+        21     0.00000000E+00  # VG
+        24     8.03497269E+01  # VWp
+         1     5.00000000E-03  # Fd_1
+         3     9.50000000E-02  # Fd_2
+         5     4.18000000E+00  # Fd_3
+         7     1.20415949E+04  # Fd_4
+         2     2.50000000E-03  # Fu_1
+         4     1.27000000E+00  # Fu_2
+         6     1.72890000E+02  # Fu_3
+         8     1.20421606E+04  # Fu_4
+        11     5.10998930E-04  # Fe_1
+        13     1.05658372E-01  # Fe_2
+        15     1.77669000E+00  # Fe_3
+        17     2.83019434E+04  # Fe_4
+        12    -0.00000000E+00  # Fv_1
+        14    -0.00000000E+00  # Fv_2
+        16    -0.00000000E+00  # Fv_3
+        18     2.83019434E+04  # Fv_4
+        20     2.83019434E+04  # Fv_5
+        31     4.00000000E+03  # VZp
+        50     1.73435867E+03  # chi
+Block UDLMIX Q=  1.60000000E+02  # ()
+  1  1     1.00000000E+00   # Real(ZDL(1,1),dp)
+  1  2     0.00000000E+00   # Real(ZDL(1,2),dp)
+  1  3     0.00000000E+00   # Real(ZDL(1,3),dp)
+  1  4     0.00000000E+00   # Real(ZDL(1,4),dp)
+  2  1     0.00000000E+00   # Real(ZDL(2,1),dp)
+  2  2     1.16982365E-01   # Real(ZDL(2,2),dp)
+  2  3     5.95980162E-05   # Real(ZDL(2,3),dp)
+  2  4     9.93133990E-01   # Real(ZDL(2,4),dp)
+  3  1     0.00000000E+00   # Real(ZDL(3,1),dp)
+  3  2    -6.99831024E-01   # Real(ZDL(3,2),dp)
+  3  3     7.09540846E-01   # Real(ZDL(3,3),dp)
+  3  4     8.23913006E-02   # Real(ZDL(3,4),dp)
+  4  1     0.00000000E+00   # Real(ZDL(4,1),dp)
+  4  2     7.04664221E-01   # Real(ZDL(4,2),dp)
+  4  3     7.04664306E-01   # Real(ZDL(4,3),dp)
+  4  4    -8.30454749E-02   # Real(ZDL(4,4),dp)
+Block UULMIX Q=  1.60000000E+02  # ()
+  1  1    -4.46145743E-01   # Real(ZUL(1,1),dp)
+  1  2    -1.03199692E-01   # Real(ZUL(1,2),dp)
+  1  3    -1.56866001E-03   # Real(ZUL(1,3),dp)
+  1  4    -8.88988942E-01   # Real(ZUL(1,4),dp)
+  2  1     8.94923874E-01   # Real(ZUL(2,1),dp)
+  2  2    -4.51255219E-02   # Real(ZUL(2,2),dp)
+  2  3    -7.18541791E-03   # Real(ZUL(2,3),dp)
+  2  4    -4.43873086E-01   # Real(ZUL(2,4),dp)
+  3  1    -8.07685819E-03   # Real(ZUL(3,1),dp)
+  3  2     7.00616265E-01   # Real(ZUL(3,2),dp)
+  3  3    -7.09430423E-01   # Real(ZUL(3,3),dp)
+  3  4    -7.60268977E-02   # Real(ZUL(3,4),dp)
+  4  1    -8.26020463E-07   # Real(ZUL(4,1),dp)
+  4  2    -7.04592336E-01   # Real(ZUL(4,2),dp)
+  4  3    -7.04737103E-01   # Real(ZUL(4,3),dp)
+  4  4     8.30376732E-02   # Real(ZUL(4,4),dp)
+Block UURMIX Q=  1.60000000E+02  # ()
+  1  1     9.99976199E-01   # Real(ZUR(1,1),dp)
+  1  2     6.89928362E-03   # Real(ZUR(1,2),dp)
+  1  3     4.78651481E-05   # Real(ZUR(1,3),dp)
+  1  4    -1.01775813E-06   # Real(ZUR(1,4),dp)
+  2  1    -6.89944912E-03   # Real(ZUR(2,1),dp)
+  2  2     9.99954945E-01   # Real(ZUR(2,2),dp)
+  2  3     6.51808064E-03   # Real(ZUR(2,3),dp)
+  2  4    -1.38593699E-04   # Real(ZUR(2,4),dp)
+  3  1    -2.89336499E-06   # Real(ZUR(3,1),dp)
+  3  2    -6.51929313E-03   # Real(ZUR(3,2),dp)
+  3  3     9.99931751E-01   # Real(ZUR(3,3),dp)
+  3  4    -9.69490632E-03   # Real(ZUR(3,4),dp)
+  4  1     3.34644011E-08   # Real(ZUR(4,1),dp)
+  4  2     7.53940842E-05   # Real(ZUR(4,2),dp)
+  4  3     9.69560382E-03   # Real(ZUR(4,3),dp)
+  4  4     9.99952994E-01   # Real(ZUR(4,4),dp)

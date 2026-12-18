@@ -1,0 +1,51 @@
+{
+  "_comment": "Validated reference values for 'hepmate selftest --full' (examples/scotogenic.yaml, matchete: point, heavy masses M_N = 1/2/3 TeV and m_eta ~ 5 TeV, matching scale 5000 GeV).",
+  "validated_with": {
+    "Mathematica": "13.2",
+    "Matchete": "0.6.1",
+    "DsixTools": "2.0 (as in its PacletInfo.m); 2.1 and 2.1.1 give the same values (6 and 14 Dec 2026)",
+    "flavio": "2.7.0 (re-validated with 2.7.1; four-lepton symmetry factors in the WCxf export since 14 Nov 2026)",
+    "wilson": "2.5.2",
+    "smelli": "2.4.3 (values below computed with smelli 2.4.3, flavio 2.7.1, wilson 2.5.2, 14 Nov 2026)"
+  },
+  "matchete": {
+    "weinberg_singular_eV": [
+      3.852e-05,
+      0.005011,
+      0.03505
+    ]
+  },
+  "dsixtools": {
+    "mnu_uv_eV": [
+      3.852e-05,
+      0.005011,
+      0.03505
+    ],
+    "mnu_ew_eV": [
+      3.501e-05,
+      0.004554,
+      0.03185
+    ],
+    "br_mu_e_gamma": 1.332e-13
+  },
+  "flavio": {
+    "BR(mu->egamma)": 1.274e-13,
+    "BR(mu->eee)": 1.099e-15,
+    "CR(mu->e, Al)": 2.613e-15,
+    "CR(mu->e, Au)": 4.919e-15,
+    "BR(tau->mugamma)": 2.192e-12,
+    "BR(tau->egamma)": 3.492e-13,
+    "BR(tau->mumumu)": 1.09e-13,
+    "BR(tau->eee)": 4.281e-15
+  },
+  "spheno_same_point": {
+    "br_mu_e_gamma": 1.577e-13,
+    "note": "spheno --run --matchete-point with MODSEL 5 = 2 (complex Yukawas); one-loop, no RG running: flavio/SPheno = 0.81 (QED/EW running), see docs/validation.md"
+  },
+  "smelli": {
+    "delta_log_likelihood": {
+      "global": -0.1226,
+      "likelihood_lfv.yaml": -0.1278
+    }
+  }
+}

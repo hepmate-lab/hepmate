@@ -1,0 +1,62 @@
+# Type-II seesaw: a scalar triplet Delta with Y = 1 whose small VEV vT, induced by the cubic term mu H H Delta^*,
+# gives Majorana masses to the neutrinos, m_nu = Sqrt[2] Y_Delta vT.
+#   V ⊃ -mu_H2 |H|^2 + m_Delta2 Tr(Delta^† Delta) - [mu_Delta H^T i sigma_2 Delta^† H + h.c.] + quartics
+#   The VEV of the triplet is an input (vT); v = Sqrt[vSM^2 - 2 vT^2] (m_W), and m_Delta2 is fixed by the tadpoles.
+#   M_Delta^2 ~ mu_Delta v^2/(Sqrt[2] vT).
+# The two quartic invariants of the triplet and the two of H and Delta are given without a contraction: HEPmate picks
+# a basis and notes it in the generated files.
+# Useful stages: SPheno (neutrino masses, LFV), HiggsTools (doubly charged scalar). Benchmark: vT = 1 GeV,
+# M_Delta ~ 800 GeV, neutrino masses ~ 0.01-0.05 eV.
+name: Type-II seesaw
+references: [Konetschny:1977bn, Magg:1980ut, Schechter:1980gr, Cheng:1980qt, Lazarides:1980nt, Mohapatra:1980yp]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+  - name: Delta
+    spin: 0
+    rep: {SU2L: "3"}
+    charge: {U1Y: 1}
+    sarah: {name: Dlt, components: "{Dpp, Dp, D0}", vev: {neutral: D0, name: vT, re: phiT, im: sigmaT}}
+
+lagrangian:
+  - {coupling: mu_H2,     fields: ["H*", "H"], factor: "-1"}
+  - {coupling: m_Delta2,  fields: ["Delta*", "Delta"]}
+  - {coupling: mu_Delta,  fields: ["Delta*", "H", "H"], factor: "-1"}
+  - {coupling: lambda_H,  fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda_D1, fields: ["Delta*", "Delta", "Delta*", "Delta"]}
+  - {coupling: lambda_D2, fields: ["Delta*", "Delta", "Delta*", "Delta"]}
+  - {coupling: lambda_HD1, fields: ["H*", "H", "Delta*", "Delta"]}
+  - {coupling: lambda_HD2, fields: ["H*", "H", "Delta*", "Delta"]}
+  - {coupling: Y_Delta,   fields: ["Delta", "L", "L"], factor: "-1/2"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+
+parameters:
+  lambda_H: 0.26
+  lambda_D1: 0.1
+  lambda_D2: 0.1
+  lambda_HD1: 0.1
+  lambda_HD2: 0.1
+  mu_Delta: 14.93             # M_Delta ~ 800 GeV with vT = 1 GeV
+  vT: 1.0
+  Y_Delta: [1.0e-12, 1.0e-11, 3.0e-11]   # diagonal of a symmetric matrix
+
+sarah:
+  model_name: SeesawIIHM
+  latex_name: "Type-II seesaw"
+  neutrino: majorana          # left-handed neutrinos are Majorana

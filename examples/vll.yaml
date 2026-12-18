@@ -1,0 +1,48 @@
+# A vector-like charged lepton: a pair of Weyl fermions E and Ec with the charges of e_R, with a Dirac mass M_E and a
+# Yukawa coupling y_E to the SM lepton doublets, through which it mixes with the charged leptons (here with the muon).
+#   -L ⊃ M_E E Ec + y_E[i] Ec L_i H^* + m_Ee[i] ec_i E + h.c.
+#   The mass mixing m_Ee can be rotated away (ec and Ec have the same quantum numbers); it is kept, at zero, so that
+#   the model has every allowed term.
+# The charged-lepton block Fe has four states. Useful stages: SPheno (masses, mixing, LFV, Z couplings), the EFT
+# chain. Benchmark: M_E = 1 TeV, mixing with the muon through y_E[2] = 0.05.
+name: Vector-like lepton
+references: [Langacker:1988ur, delAguila:2008pw]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - {name: E,  spin: 1/2, gen: 1,                              charge: {U1Y: -1},   sarah: {name: EL, components: eL4}}
+  - {name: Ec, spin: 1/2, gen: 1,                              charge: {U1Y: 1},    sarah: {name: ER, components: "conj[eR4]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+
+lagrangian:
+  - {coupling: mu_H2,    fields: ["H*", "H"], factor: "-1"}
+  - {coupling: lambda_H, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: M_E,      fields: ["E", "Ec"]}
+  - {coupling: y_E,      fields: ["Ec", "L", "H*"]}
+  - {coupling: m_Ee,     fields: ["ec", "E"]}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+
+parameters:
+  lambda_H: 0.26
+  M_E: 1000
+  y_E: [0, 0.05, 0]
+  m_Ee: [0, 0, 0]
+
+sarah:
+  model_name: VLLHM
+  latex_name: "Vector-like lepton"

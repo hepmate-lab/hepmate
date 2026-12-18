@@ -1,0 +1,11 @@
+# Text files keep LF line ends in every checkout, also on Windows: the same bytes as the release archives, which
+# the installer uses (and some tests compare files byte for byte).
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.gz binary
+# The developers' diary stays out of every archive made from the repository (git archive, the public release).
+dev/open-issues.md export-ignore

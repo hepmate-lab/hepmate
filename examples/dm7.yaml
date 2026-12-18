@@ -1,0 +1,81 @@
+name: Dark matter with a real scalar 7-plet
+references: [Cirelli:2005uq]
+# Minimal-dark-matter-like model: the SM plus three right-handed neutrinos (type-I seesaw)
+# and a real scalar SU(2)_L 7-plet with Y = 0. No symmetry is imposed: the 7-plet is
+# accidentally stable (no renormalisable term is odd in it).
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}, sarah: {name: q, components: "{uL, dL}"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "2"}, charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: 1/3}, sarah: {name: d, components: "conj[dR]"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: ec, spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "1"}, charge: {U1Y: 1}, sarah: {name: e, components: "conj[eR]"}}
+  - {name: nc, spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "1"}, charge: {U1Y: 0}, sarah: {name: n, components: "conj[vR]"}}
+  - name: H
+    spin: 0
+    gen: 1
+    rep: {SU3c: "1", SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: HR, im: Ah}}
+  # real 7-plet: written in SARAH as a rank-6 symmetric tensor of doublet indices;
+  # components phi3, phi2, phi1, phi0 (phi0 real; the negative ones are their conjugates)
+  - name: phi
+    spin: 0
+    gen: 1
+    real: true
+    rep: {SU3c: "1", SU2L: "7"}
+    charge: {U1Y: 0}
+    sarah: {name: phi}
+
+lagrangian:
+  # L = -(sum of terms [x factor]), as in the reference implementation
+  - {coupling: mu_H2,   fields: ["H*", "H"], factor: "-1"}
+  - {coupling: mu_phi2, fields: ["phi*", "phi"], factor: "1/2"}
+  - {coupling: lambda_H, fields: ["H*", "H", "H*", "H"], factor: "1/4"}
+  # the two independent quartic invariants of a real 7-plet; "12^6 34^6" = (phi.phi)^2.
+  # NOTE: the reference uses "12^5 32 34^5 14" for the second one, which is (1/2)(phi.phi)^2
+  # (for identical fields the J = 1 part of (phi phi) vanishes): it is not independent.
+  - {coupling: lambda_phi1, fields: ["phi", "phi", "phi", "phi"], factor: "1/24", contraction: "12^6 34^6"}
+  - {coupling: lambda_phi2, fields: ["phi", "phi", "phi", "phi"], factor: "1/24", contraction: "12^4 13^2 24^2 34^4"}
+  - {coupling: lambda_Hphi, fields: ["H*", "H", "phi", "phi"], factor: "1/2"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"]}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"]}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"]}
+  - {coupling: Y_v, fields: ["nc", "L", "H"]}
+  - {coupling: M_v, fields: ["nc", "nc"], factor: "1/2"}
+
+sarah:
+  model_name: DM7HM
+  latex_name: "Dark matter with a 7-plet"
+  block: POTENTIALDM7
+  neutrino: majorana
+  neutrino_mixing: Vv
+  couplings:
+    mu_H2:       {name: mH2, latex: "m_H^2", output_name: mH2, lh_index: 1}
+    mu_phi2:     {name: "m\\[CurlyPhi]2", latex: "m_\\varphi^2", output_name: mPhi2, lh_index: 2}
+    lambda_H:    {name: "\\[Lambda]H", latex: "\\lambda_H", output_name: lH, lh_index: 3, real: true}
+    lambda_phi1: {name: "\\[Lambda]\\[CurlyPhi]1", latex: "\\lambda_{\\varphi 1}", output_name: lPhi1, lh_index: 4, real: true}
+    lambda_phi2: {name: "\\[Lambda]\\[CurlyPhi]2", latex: "\\lambda_{\\varphi 2}", output_name: lPhi2, lh_index: 5, real: true}
+    lambda_Hphi: {name: "\\[Lambda]H\\[CurlyPhi]", latex: "\\lambda_{H \\varphi}", output_name: lHPhi, lh_index: 6, real: true}
+    Y_u: {name: Yu, latex: "Y_u"}
+    Y_d: {name: Yd, latex: "Y_d"}
+    Y_e: {name: Ye, latex: "Y_e"}
+    Y_v: {name: Yv, latex: "Y_\\nu", block: YV}
+    M_v: {name: Mv, latex: "M_\\nu", block: Mv}
+  pdg: {Fv: [12, 14, 16, 112, 114, 116]}
+  # SPheno.m (low-scale). With lambda_H (H^dag H)^2/4, m_h^2 = lambda_H v^2/2 -> lambda_H ~ 0.52.
+  # The 7-plet mass is M^2 = m_phi2 + lambda_Hphi v^2/2 at tree level; the splittings inside
+  # the multiplet come from gauge loops: M_Q - M_0 ~ Q^2 x 0.16 GeV for M >> M_W.
+  spheno:
+    minpar: {1: lambda_H, 2: lambda_phi1, 3: lambda_phi2, 4: lambda_Hphi, 5: mu_phi2}
+    defaults: {lambda_H: 0.52, lambda_phi1: 0.1, lambda_phi2: 0.1, lambda_Hphi: 0.1, mu_phi2: 1.0e6}
+    decays: [hh, Hpm, phi2, phi3]
+    input:
+      SPHENOINPUT: {55: 1}                  # loop-corrected masses (needed for the splittings)
+      MVIN: {"1 1": 1000, "2 2": 2000, "3 3": 3000, "1 2": 0, "1 3": 0, "2 3": 0}
+      YVIN: {"1 1": 1.0e-6, "2 2": 1.0e-6, "3 3": 1.0e-6, "1 2": 0, "1 3": 0, "2 3": 0}

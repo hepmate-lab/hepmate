@@ -1,0 +1,101 @@
+name: RDK (3221 model, self-dual Phi)
+references: [Boucenna:2016wpr, Boucenna:2016qad]
+# SU(2)_1 ("dark", gH1) x SU(2)_2 ("left", gH2) -> SU(2)_L (diagonal) by the bidoublet Phi.
+# SM fermions and H are SU(2)_2 doublets; the vector-like fermions and Hx are SU(2)_1 doublets.
+gauge:
+  - {name: SU3c,  type: SU, N: 3}
+  - {name: SU2_1, type: SU, N: 2}
+  - {name: SU2_2, type: SU, N: 2}
+  - {name: U1Y,   type: U1}
+electric: {T3_of: [SU2_1, SU2_2], Y_of: U1Y}   # Q = T3_1 + T3_2 + Y
+
+fields:
+  # --- Standard Model (left-handed Weyl fermions), SU(2)_2 doublets ---
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3",  SU2_2: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU3c: "1",  SU2_2: "2"}, charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},              charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},              charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: ec, spin: 1/2, gen: 3, rep: {},                        charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  # --- vector-like fermions, SU(2)_1 doublets (2 generations) ---
+  - {name: LL, spin: 1/2, gen: 2, rep: {SU2_1: "2"},              charge: {U1Y: -1/2}, sarah: {name: lL, components: "{vL4, eL4}"}}
+  - {name: LR, spin: 1/2, gen: 2, rep: {SU2_1: "2"},              charge: {U1Y: 1/2},  sarah: {name: lR, components: "{-eR4, vR4}"}}
+  - {name: QL, spin: 1/2, gen: 2, rep: {SU3c: "3",  SU2_1: "2"},  charge: {U1Y: 1/6},  sarah: {name: qL, components: "{uL4, dL4}"}}
+  - {name: QR, spin: 1/2, gen: 2, rep: {SU3c: "3b", SU2_1: "2"},  charge: {U1Y: -1/6}, sarah: {name: qR, components: "{-dR4, uR4}"}}
+  # --- scalars ---
+  - name: H
+    spin: 0
+    rep: {SU2_2: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: phiH, im: sigmaH}}
+  - name: Hx
+    spin: 0
+    rep: {SU2_1: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: Hx, components: "{Hxp, Hx0}", vev: {neutral: Hx0, name: vx, re: phix, im: sigmax, lh_index: 22}}
+  - name: Phi                      # self-dual bidoublet: a real (2,2), 4 real d.o.f.
+    spin: 0
+    real: true
+    rep: {SU2_1: "2", SU2_2: "2"}
+    charge: {U1Y: 0}
+    sarah: {name: Phi, rep: {SU2_2: "-2"},
+            components: "{{Phi0, Phip},{-conj[Phip], conj[Phi0]}}/Sqrt[2]",
+            vev: {neutral: Phi0, name: vP, re: phiPhi, im: sigmaPhi, lh_index: 25}}
+
+lagrangian:
+  # L = -(sum of terms [x factor]), as in RDK.m (self-dual case)
+  - {coupling: mH2,    fields: ["H*", "H"]}
+  - {coupling: mHx2,   fields: ["Hx*", "Hx"]}
+  - {coupling: mPhi21, fields: ["Phi", "Phi*"]}
+  - {coupling: lam1,   fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lam2,   fields: ["Hx*", "Hx", "Hx*", "Hx"], factor: "1/2"}
+  - {coupling: lam3,   fields: ["Phi", "Phi*", "Phi", "Phi*"], factor: "1/2"}
+  - {coupling: lam4,   fields: ["H*", "H", "Hx*", "Hx"]}
+  - {coupling: lam5,   fields: ["H*", "H", "Phi*", "Phi"]}
+  - {coupling: lam6,   fields: ["Hx*", "Hx", "Phi*", "Phi"]}
+  - {coupling: mu1,    fields: ["Hx*", "Phi", "H"]}
+  - {coupling: Yd,     fields: ["H*", "Q", "dc"]}
+  - {coupling: Ye,     fields: ["H*", "L", "ec"]}
+  - {coupling: Yu,     fields: ["H", "Q", "uc"]}
+  - {coupling: Ydt,    fields: ["Hx*", "QL", "dc"]}
+  - {coupling: Yet,    fields: ["Hx*", "LL", "ec"]}
+  - {coupling: Yut,    fields: ["Hx", "QL", "uc"]}
+  - {coupling: lamQ,   fields: ["Phi", "QR", "Q"]}
+  - {coupling: lamL,   fields: ["Phi", "LR", "L"]}
+  - {coupling: mQ,     fields: ["QL", "QR"]}
+  - {coupling: mL,     fields: ["LL", "LR"]}
+
+# benchmark of the reference run (LesHouches.in.RDK); gH1 follows from gH2 and g2(M_Z)
+values: {lam1: 0.26, lam2: 0.30, lam3: 0.50, lam4: 0.10, lam5: 0.05, lam6: 0.05, mu1: -100.0,
+         gH1: 0.8592, gH2: 1.0}
+
+# --- SARAH generator options (they do not affect the checks) ---
+sarah:
+  model_name: RDKHM
+  latex_name: "RDK"
+  gauge_order: [U1Y, SU2_1, SU3c, SU2_2]
+  gauge:
+    U1Y:   {boson: B,  name: hypercharge, coupling: gp, lh_index: 1, latex: "g^\\prime"}
+    SU2_1: {boson: WX, name: dark, coupling: gH1, expand: true, lh_index: 3, latex: "g_1"}
+    SU3c:  {boson: G,  name: color, coupling: g3}
+    SU2_2: {boson: WB, name: left, coupling: gH2, expand: true, lh_index: 2, latex: "g_2"}
+  block: RDK
+  couplings:
+    lam1: {name: "\\[Lambda]1", lh_index: 6}
+    lam2: {name: "\\[Lambda]2", lh_index: 7}
+    lam3: {name: "\\[Lambda]3", lh_index: 8}
+    lam4: {name: "\\[Lambda]4", lh_index: 9}
+    lam5: {name: "\\[Lambda]5", lh_index: 10}
+    lam6: {name: "\\[Lambda]6", lh_index: 11}
+    mu1:  {name: "\\[Mu]1", lh_index: 14}
+    mHx2:   {latex: "m_{H_x}^2", lh_index: 5}
+    mPhi21: {latex: "m_{\\Phi}^2", lh_index: 4}
+    Ydt:    {latex: "\\widetilde Y_d"}
+    Yet:    {latex: "\\widetilde Y_e"}
+    Yut:    {latex: "\\widetilde Y_u"}
+  pdg: {hh: [25, 35, 67], Ah: [0, 0, 53], Hpm: [0, 0, 81], VZp: [31], VWpp: [224],
+        Fd: [1, 3, 5, 7, 56], Fu: [2, 4, 6, 8, 60], Fe: [11, 13, 15, 17, 58], Fv: [12, 14, 16, 18, 20, 63, 64]}
+  spheno:
+    # MINPAR as in the reference input file; MZp = Z' (= W') mass, traded for vP;
+    # TanBeta = v/vx; gH2 is an input, gH1 follows from g2(M_Z)
+    minpar: {1: lam1, 2: lam2, 3: lam3, 4: lam4, 5: lam5, 6: lam6, 12: mu1, 15: TanBeta, 16: gH2, 17: MZp}
+    decays: [Fu, Fe, Fd, Fv, hh, Ah, Hpm, VZp, VWpp]

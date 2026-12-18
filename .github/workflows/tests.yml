@@ -1,0 +1,150 @@
+# Tests of HEPmate on GitHub Actions.
+#
+# Every pull request and every push to main: Linux with Python 3.10 and 3.12, a Linux job set up like the main
+# developer's machine (Python 3.10, Spanish locale, the repository inside a work folder, flavio and smelli, the wheel),
+# and the real installation with install.sh on Linux (on macOS with the other systems).
+# Windows and macOS spend the Actions minutes of a private repository 2 and 10 times faster, so they run only on
+# demand: "Run workflow" in the Actions tab, or the label `all-systems` on a pull request.
+# The physics programs are never installed here: the tests use fake ones. On Windows the tests whose fakes are sh
+# scripts (SPheno, make, ...: programs that need WSL there anyway) are skipped (marker posix_shell, tests/conftest.py).
+
+name: tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all_systems:
+        description: "Also run on Windows and macOS"
+        type: boolean
+        default: true
+      only:
+        description: "Of Windows and macOS, run only this one"
+        type: choice
+        options: [both, windows, macos]
+        default: both
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  BASE_PACKAGES: pyyaml sympy numpy scipy matplotlib pytest gradio>=6,<7 keyring
+
+jobs:
+  linux:
+    name: Linux, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the dependencies
+        run: python -m pip install $BASE_PACKAGES
+      - name: Tests
+        run: python -m pytest -q -rs
+
+  linux-like-user:
+    name: Linux like the developer's machine (Python 3.10, es_ES, work folder, flavio and smelli, wheel)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: hepmate
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: hepmate/pyproject.toml
+      - name: Spanish locale
+        run: sudo locale-gen es_ES.UTF-8
+      - name: Install the dependencies, flavio, wilson, smelli and uv
+        run: python -m pip install $BASE_PACKAGES flavio==2.7.1 wilson==2.5.2 smelli==2.4.3 "particle<0.25" uv
+      - name: Work folder around the repository
+        working-directory: hepmate
+        run: python -m hepmate init ..
+      - name: Tests
+        working-directory: hepmate
+        env:
+          LANG: es_ES.UTF-8
+          LC_ALL: es_ES.UTF-8
+          HEPMATE_TEST_WHEEL: "1"
+        run: python -m pytest -q -rs
+
+  # The real installation (install.sh: uv, HEPmate with its own Python, 'hepmate install') from this checkout:
+  # Claude Code only gives the warning about the app, its command adds the app (Gradio) and keeps Claude Code
+  # (tests/ci/check_install.sh). macOS runs it in other-systems.
+  installer-linux:
+    name: Installer on Linux (install.sh, the app added later)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: install.sh and hepmate install
+        run: sh tests/ci/check_install.sh
+
+  other-systems:
+    name: ${{ matrix.os }}, Python 3.12
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.all_systems) ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'all-systems'))
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.only == 'windows' && '["windows-latest"]' || inputs.only == 'macos' && '["macos-latest"]' || '["windows-latest", "macos-latest"]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the dependencies
+        shell: bash
+        run: python -m pip install $BASE_PACKAGES
+      - name: Tests
+        shell: bash
+        run: python -m pytest -q -rs
+      - name: install.sh and hepmate install, and the application bundle
+        # also when tests failed: the installation does not depend on them
+        if: always() && runner.os == 'macOS'
+        shell: bash
+        run: sh tests/ci/check_install.sh
+      # On Windows HEPmate runs inside WSL (docs/windows.md). The runner has no usable distribution for it, so
+      # install.ps1 must explain how to add WSL and Ubuntu and stop with return code 3 (in Windows PowerShell 5.1,
+      # the one users have).
+      - name: install.ps1 without a WSL distribution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          HEPMATE_WSL_DISTRO: HEPmateNoSuchDistro
+          HEPMATE_SOURCE: ${{ github.workspace }}
+        run: |
+          # the return code 3 is expected: it must not stop this step by itself
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = powershell -NoProfile -ExecutionPolicy ByPass -File install.ps1 2>&1 | Out-String
+          $rc = $LASTEXITCODE
+          Write-Host $out
+          Write-Host "return code: $rc"
+          if ($rc -ne 3) { Write-Host "install.ps1 returned $rc, expected 3"; exit 1 }
+          if ($out -notmatch 'wsl --install') { Write-Host 'install.ps1 did not explain wsl --install'; exit 1 }
+          exit 0

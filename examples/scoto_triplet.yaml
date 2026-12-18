@@ -1,0 +1,282 @@
+# Scotogenic model with a Z2-odd fermion SU(2)_L triplet Sigma (three generations) instead of N.
+# Sigma has a Majorana mass and several generations: hepmate writes it for SARAH as three
+# one-generation fields (see docs/model-format.md); the inputs MSIN / YSIN below are translated.
+# mass_splittings: Sigma+- - Sigma0 = 0.165 GeV imposed on the spectrum (SPheno cannot resolve it).
+# PDG codes: charged Sigma 9000001-3, neutral Sigma 1012, 1014, 1016 (ordered by mass).
+name: Scotogenic model with a fermion triplet (three generations)
+references: [Tao:1996vb, Ma:2006km, Hirsch:2013ola]
+gauge:
+- name: SU3c
+  type: SU
+  N: 3
+- name: SU2L
+  type: SU
+  N: 2
+- name: U1Y
+  type: U1
+global:
+- name: Z2
+  kind: Z
+  n: 2
+electric:
+  T3_of: SU2L
+  Y_of: U1Y
+fields:
+- name: Q
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '3'
+    SU2L: '2'
+  charge:
+    U1Y: 1/6
+  sarah:
+    name: q
+    components: '{uL, dL}'
+- name: uc
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: 3b
+    SU2L: '1'
+  charge:
+    U1Y: -2/3
+  sarah:
+    name: u
+    components: conj[uR]
+- name: dc
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: 3b
+    SU2L: '1'
+  charge:
+    U1Y: 1/3
+  sarah:
+    name: d
+    components: conj[dR]
+- name: L
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: -1/2
+  sarah:
+    name: l
+    components: '{vL, eL}'
+- name: ec
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '1'
+  charge:
+    U1Y: 1
+  sarah:
+    name: e
+    components: conj[eR]
+- name: H
+  spin: 0
+  gen: 1
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: 1/2
+  sarah:
+    name: H
+    components: '{Hp, H0}'
+    vev:
+      neutral: H0
+      name: v
+      re: hh
+      im: Ah
+- name: Sigma
+  spin: 1/2
+  gen: 3
+  rep:
+    SU3c: '1'
+    SU2L: '3'
+  charge:
+    U1Y: 0
+  global:
+    Z2: 1
+  sarah:
+    name: Sig
+    components: '{Sigp, Sig0, Sigm}'
+- name: eta
+  spin: 0
+  gen: 1
+  rep:
+    SU3c: '1'
+    SU2L: '2'
+  charge:
+    U1Y: 1/2
+  global:
+    Z2: 1
+  sarah:
+    name: Et
+    components: '{etp, et0}'
+    inert:
+      neutral: et0
+      re: etR
+      im: etI
+lagrangian:
+- coupling: mu_H2
+  fields:
+  - H*
+  - H
+  factor: '-1'
+  note: V ⊃ -mH2 |H|^2
+- coupling: mu_eta2
+  fields:
+  - eta*
+  - eta
+- coupling: lambda1
+  fields:
+  - H*
+  - H
+  - H*
+  - H
+  factor: 1/2
+- coupling: lambda2
+  fields:
+  - eta*
+  - eta
+  - eta*
+  - eta
+  factor: 1/2
+- coupling: lambda3
+  fields:
+  - H*
+  - H
+  - eta*
+  - eta
+  note: (H†H)(η†η)
+- coupling: lambda4
+  fields:
+  - H*
+  - eta
+  - eta*
+  - H
+  note: (H†η)(η†H)
+- coupling: lambda5
+  fields:
+  - H*
+  - eta
+  - H*
+  - eta
+  factor: 1/2
+  note: (1/2)(H†η)^2 + h.c.
+- coupling: Y_u
+  fields:
+  - uc
+  - Q
+  - H
+  factor: '-1'
+- coupling: Y_d
+  fields:
+  - dc
+  - Q
+  - H*
+  factor: '-1'
+- coupling: Y_e
+  fields:
+  - ec
+  - L
+  - H*
+  factor: '-1'
+- coupling: y_Sigma
+  fields:
+  - Sigma
+  - L
+  - eta
+  factor: '-1'
+- coupling: M_Sigma
+  fields:
+  - Sigma
+  - Sigma
+  factor: -1/2
+sarah:
+  model_name: ScotoTripletHM
+  latex_name: Scotogenic model with a fermion triplet
+  block: HDM
+  neutrino: majorana
+  couplings:
+    mu_H2:
+      name: mH2
+      latex: m_H^2
+    mu_eta2:
+      name: mEt2
+      latex: m_\eta^2
+    lambda5:
+      real: true
+    Y_u:
+      name: Yu
+      latex: Y_u
+    Y_d:
+      name: Yd
+      latex: Y_d
+    Y_e:
+      name: Ye
+      latex: Y_e
+    y_Sigma:
+      name: Ys
+      latex: Y_\Sigma
+      block: YS
+    M_Sigma:
+      name: Ms
+      latex: M_\Sigma
+      block: MS
+  spheno:
+    defaults:
+      lambda1: 0.26
+      lambda2: 0.5
+      lambda3: 0.5
+      lambda4: -0.5
+      lambda5: 8.0e-11
+      mu_eta2: 1.85e5
+    input:
+      MINPAR:
+        1: 0.26
+        2: 0.5
+        3: 0.5
+        4: -0.5
+        5: 1.0e-10
+        6: 50000.0
+      SPHENOINPUT:
+        50: 0
+        55: 1
+        77: 1
+      MSIN:
+        1 1: 1000
+        2 2: 1500
+        3 3: 2000
+        1 2: 100
+        2 1: 100
+        1 3: 0
+        3 1: 0
+        2 3: 0
+        3 2: 0
+      YSIN:
+        1 1: 0.05
+        1 2: 0.02
+        1 3: 0.01
+        2 1: -0.03
+        2 2: 0.08
+        2 3: 0.04
+        3 1: 0.02
+        3 2: -0.05
+        3 3: 0.1
+    mass_splittings:
+    - state: 9000001
+      ref: 1012
+      delta: 0.165
+    - state: 9000002
+      ref: 1014
+      delta: 0.165
+    - state: 9000003
+      ref: 1016
+      delta: 0.165

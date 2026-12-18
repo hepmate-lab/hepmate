@@ -1,0 +1,79 @@
+name: Radiative neutrino masses with a 533 interaction
+# SM + vector-like fermion triplets Sigma_L (Y = 2), Sigma_R (Y = -2), a Majorana fermion
+# 5-plet chi (Y = 0), a scalar doublet Phi (Y = 5/2) and a scalar triplet Delta (Y = 2).
+# The Sigma Delta chi Yukawa needs an explicit SU(2) contraction (5 in 3 x 3).
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}, sarah: {name: q, components: "{uL, dL}"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "2"}, charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: 1/3}, sarah: {name: d, components: "conj[dR]"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: ec, spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "1"}, charge: {U1Y: 1}, sarah: {name: e, components: "conj[eR]"}}
+  # triplets: SARAH's adjoint matrix {{t0/Sqrt[2], t+}, {t-, -t0/Sqrt[2]}}; components from
+  # the highest to the lowest charge
+  - {name: SigmaL, spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "3"}, charge: {U1Y: 2},
+     sarah: {name: SigmaL, components: "{sigmaLppp, sigmaLpp, sigmaLp}"}}
+  - {name: SigmaR, spin: 1/2, gen: 3, rep: {SU3c: "1", SU2L: "3"}, charge: {U1Y: -2},
+     sarah: {name: SigmaR, components: "{sigmaRm, sigmaRmm, sigmaRmmm}"}}
+  # 5-plet: rank-4 symmetric tensor of doublet indices
+  - {name: Chi, spin: 1/2, gen: 1, rep: {SU3c: "1", SU2L: "5"}, charge: {U1Y: 0},
+     sarah: {name: Chi, components: "{chipp, chip, chi0, chim, chimm}"}}
+  - name: H
+    spin: 0
+    gen: 1
+    rep: {SU3c: "1", SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+  - {name: Phi, spin: 0, gen: 1, rep: {SU3c: "1", SU2L: "2"}, charge: {U1Y: 5/2},
+     sarah: {name: Phi, components: "{phippp, phipp}"}}
+  - {name: DeltaS, spin: 0, gen: 1, rep: {SU3c: "1", SU2L: "3"}, charge: {U1Y: 2},
+     sarah: {name: DeltaS, components: "{deltappp, deltapp, deltap}"}}
+
+lagrangian:
+  # L = -(sum of terms [x factor]); signs as in the reference (L = LagHC + LagNoHC there)
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: y,   fields: ["SigmaR", "Phi", "L"], factor: "-1"}
+  # Sigma_R^i_j Delta^k_l chi^{abcd}: covariant indices linked with eps, contravariant with delta
+  - {coupling: Y,   fields: ["SigmaR", "DeltaS", "Chi"], factor: "-1", contraction: "13^2 23^2"}
+  - {coupling: Yp,  fields: ["SigmaL", "DeltaS*", "Chi"], factor: "-1", contraction: "13^2 23^2"}
+  - {coupling: M_Sigma, fields: ["SigmaL", "SigmaR"], factor: "-1"}
+  - {coupling: M_chi,   fields: ["Chi", "Chi"], factor: "-1/2"}
+  - {coupling: m_H2,     fields: ["H*", "H"]}
+  - {coupling: m_Phi2,   fields: ["Phi*", "Phi"]}
+  - {coupling: m_Delta2, fields: ["DeltaS*", "DeltaS"]}
+  - {coupling: mu,       fields: ["Phi*", "DeltaS", "H"]}
+  - {coupling: lambda_H,     fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda_Phi,   fields: ["Phi*", "Phi", "Phi*", "Phi"], factor: "1/2"}
+  - {coupling: lambda_Delta, fields: ["DeltaS*", "DeltaS", "DeltaS*", "DeltaS"], factor: "1/2"}
+  - {coupling: lambda_HPhi,  fields: ["H*", "H", "Phi*", "Phi"]}
+  - {coupling: lambda_HPhip, fields: ["H*", "Phi", "Phi*", "H"]}
+  - {coupling: lambda_HDelta,   fields: ["H*", "H", "DeltaS*", "DeltaS"]}
+  - {coupling: lambda_PhiDelta, fields: ["Phi*", "Phi", "DeltaS*", "DeltaS"]}
+
+sarah:
+  model_name: M533HM
+  latex_name: "Radiative model for neutrino masses including a 533 interaction"
+  couplings:
+    Y_u: {name: Yu}
+    Y_d: {name: Yd}
+    Y_e: {name: Ye}
+    M_Sigma: {name: "M\\[CapitalSigma]"}
+    M_chi: {name: "M\\[Chi]"}
+    m_H2: {name: mH2}
+    m_Phi2: {name: "m\\[CapitalPhi]2"}
+    m_Delta2: {name: "m\\[CapitalDelta]2"}
+    mu: {name: "\\[Mu]"}
+    lambda_H: {name: "\\[Lambda]H"}
+    lambda_Phi: {name: "\\[Lambda]\\[CapitalPhi]"}
+    lambda_Delta: {name: "\\[Lambda]\\[CapitalDelta]"}
+    lambda_HPhi: {name: "\\[Lambda]H\\[CapitalPhi]"}
+    lambda_HPhip: {name: "\\[Lambda]H\\[CapitalPhi]p"}
+    lambda_HDelta: {name: "\\[Lambda]H\\[CapitalDelta]"}
+    lambda_PhiDelta: {name: "\\[Lambda]\\[CapitalPhi]\\[CapitalDelta]"}

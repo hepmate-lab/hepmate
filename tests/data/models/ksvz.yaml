@@ -1,0 +1,20 @@
+name: KSVZ
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y, type: U1}
+global:
+  - {name: PQ, kind: U1, pq: true}
+electric: {T3_of: SU2L, Y_of: U1Y}
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3",  SU2L: "2"}, charge: {U1Y: 1/6}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: -2/3}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: 1/3}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"}, charge: {U1Y: -1/2}}
+  - {name: ec, spin: 1/2, gen: 3, charge: {U1Y: 1}}
+  - {name: H,  spin: 0, rep: {SU2L: "2"}, charge: {U1Y: 1/2}, sarah: {components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}}
+  - {name: QH,  spin: 1/2, gen: 1, rep: {SU3c: "3"},  global: {PQ: 1}}
+  - {name: QHc, spin: 1/2, gen: 1, rep: {SU3c: "3b"}, global: {PQ: 0}}
+  - {name: sigma, spin: 0, global: {PQ: -1}, sarah: {components: s0, vev: {neutral: s0, name: vs, re: sR, im: sI}}}
+lagrangian:
+  - {coupling: yQ, fields: ["sigma", "QH", "QHc"]}

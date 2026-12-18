@@ -1,0 +1,53 @@
+# DFSZ axion model: two Higgs doublets H (up quarks) and chi (down
+# quarks and leptons, a type-II pattern) and a complex singlet sigma, with a global U(1)_PQ broken by the three VEVs.
+# Regression fixture for the EWSB plan with a global symmetry broken by VEVs of two doublets and a singlet: the three
+# CP-even, the three CP-odd and the two charged scalars must mix, the Goldstones are the first states of the mixed
+# CP-odd and charged blocks, the axion is one physical Goldstone, and m_W fixes v^2 + vChi^2, not v^2.
+name: DFSZ axion
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: U1PQ, kind: U1}
+electric: {T3_of: SU2L, Y_of: U1Y}
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6}, sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: -2/3}, global: {U1PQ: -1}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"}, charge: {U1Y: 1/3}, global: {U1PQ: -1}, sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"}, charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3, charge: {U1Y: 1}, global: {U1PQ: -1}, sarah: {name: e, components: "conj[eR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    global: {U1PQ: 1}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hH, im: aH}}
+  - name: chi
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    global: {U1PQ: -1}
+    sarah: {name: Chi, components: "{Cp, C0}", vev: {neutral: C0, name: vChi, re: hChi, im: aChi}}
+  - name: sigma
+    spin: 0
+    global: {U1PQ: 1}
+    sarah: {name: Sig, components: s0, vev: {neutral: s0, name: vSigma, re: hSigma, im: aSigma}}
+lagrangian:
+  - {coupling: mu_H2, fields: ["H*", "H"], factor: "-1"}
+  - {coupling: mu_chi2, fields: ["chi*", "chi"], factor: "-1"}
+  - {coupling: mu_sigma2, fields: ["sigma*", "sigma"], factor: "-1"}
+  - {coupling: lambda_H, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: lambda_chi, fields: ["chi*", "chi", "chi*", "chi"], factor: "1/2"}
+  - {coupling: lambda_sigma, fields: ["sigma*", "sigma", "sigma*", "sigma"], factor: "1/2"}
+  - {coupling: lambda_Hchi, fields: ["H*", "H", "chi*", "chi"]}
+  - {coupling: lambdap_Hchi, fields: ["H*", "chi", "chi*", "H"]}
+  - {coupling: lambda_Hsigma, fields: ["H*", "H", "sigma*", "sigma"]}
+  - {coupling: lambda_chisigma, fields: ["chi*", "chi", "sigma*", "sigma"]}
+  - {coupling: kappa, fields: ["chi*", "H", "sigma*", "sigma*"], factor: "-1"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "chi*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "chi*"], factor: "-1"}
+sarah:
+  model_name: DFSZ
+  spheno: {}                  # SPheno.m with the default decays (Fu, Fe, Fd, VZ, VWp, hh)

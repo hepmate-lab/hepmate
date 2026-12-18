@@ -1,0 +1,60 @@
+# Scalar singlet dark matter with a Higgs portal: a real scalar S, odd under a Z2, coupled to the SM through |H|^2
+# S^2.
+#   V ⊃ -mu_H2 |H|^2 + lambda_H/2 |H|^4 + mu_S2/2 S^2 + lambda_HS/2 |H|^2 S^2 + lambda_S/24 S^4
+#   m_S^2 = mu_S2 + lambda_HS v^2/2
+# Useful stages: SPheno, micrOMEGAs (relic density, direct detection), HiggsTools (h -> S S below m_h/2).
+# Benchmark: m_S ~ 1 TeV with lambda_HS = 0.3.
+name: Scalar singlet dark matter
+references: [Silveira:1985rk, McDonald:1993ex, Burgess:2000yq]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3", SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b"},           charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU2L: "2"},            charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: ec, spin: 1/2, gen: 3,                              charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: hh, im: Ah}}
+  - name: S                          # the dark matter candidate
+    spin: 0
+    real: true
+    global: {Z2: 1}
+    sarah: {name: S, components: s}
+
+lagrangian:
+  - {coupling: mu_H2,     fields: ["H*", "H"], factor: "-1"}
+  - {coupling: lambda_H,  fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: mu_S2,     fields: ["S", "S"], factor: "1/2"}
+  - {coupling: lambda_HS, fields: ["H*", "H", "S", "S"], factor: "1/2"}
+  - {coupling: lambda_S,  fields: ["S", "S", "S", "S"], factor: "1/24"}
+  - {coupling: Y_u, fields: ["uc", "Q", "H"], factor: "-1"}
+  - {coupling: Y_d, fields: ["dc", "Q", "H*"], factor: "-1"}
+  - {coupling: Y_e, fields: ["ec", "L", "H*"], factor: "-1"}
+
+parameters:
+  lambda_H: 0.26
+  mu_S2: 9.909e+5             # m_S ~ 1000 GeV with lambda_HS = 0.3
+  lambda_HS: 0.3
+  lambda_S: 0.5
+
+points:
+  resonance:                  # near the Higgs resonance, m_S ~ 62 GeV
+    mu_S2: 3814
+    lambda_HS: 1.0e-3
+
+sarah:
+  model_name: SSDMHM          # distinct from SARAH's own SSDM
+  latex_name: "Scalar singlet DM"
+  spheno:
+    input:
+      SPHENOINPUT: {50: 0, 77: 1}   # for micrOMEGAs: real mixing matrices, running light-quark masses

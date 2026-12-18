@@ -1,0 +1,114 @@
+name: DarkBS
+references: [AristizabalSierra:2015vqb]
+gauge:
+  - {name: SU3c, type: SU, N: 3}
+  - {name: SU2L, type: SU, N: 2}
+  - {name: U1Y,  type: U1}
+  - {name: U1X,  type: U1}
+global:
+  - {name: Z2, kind: Z, n: 2}
+electric: {T3_of: SU2L, Y_of: U1Y}   # Q = T3 + Y
+
+fields:
+  # --- Standard Model (left-handed Weyl fermions) ---
+  - {name: Q,  spin: 1/2, gen: 3, rep: {SU3c: "3",  SU2L: "2"}, charge: {U1Y: 1/6},  sarah: {name: q, components: "{uL, dL}"}}
+  - {name: L,  spin: 1/2, gen: 3, rep: {SU3c: "1",  SU2L: "2"}, charge: {U1Y: -1/2}, sarah: {name: l, components: "{vL, eL}"}}
+  - {name: dc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: 1/3},  sarah: {name: d, components: "conj[dR]"}}
+  - {name: uc, spin: 1/2, gen: 3, rep: {SU3c: "3b", SU2L: "1"}, charge: {U1Y: -2/3}, sarah: {name: u, components: "conj[uR]"}}
+  - {name: ec, spin: 1/2, gen: 3, rep: {SU3c: "1",  SU2L: "1"}, charge: {U1Y: 1},    sarah: {name: e, components: "conj[eR]"}}
+  # --- vector-like leptons and quarks, charged under U(1)_X ---
+  - {name: LL, spin: 1/2, gen: 1, rep: {SU3c: "1",  SU2L: "2"}, charge: {U1Y: -1/2, U1X: 2},  sarah: {name: lL, components: "{v4, e4}"}}
+  - {name: LR, spin: 1/2, gen: 1, rep: {SU3c: "1",  SU2L: "2"}, charge: {U1Y: 1/2,  U1X: -2}, sarah: {name: lR, components: "{e5, v5}"}}
+  - {name: QL, spin: 1/2, gen: 1, rep: {SU3c: "3",  SU2L: "2"}, charge: {U1Y: 1/6,  U1X: 2},  sarah: {name: qL, components: "{u4, d4}"}}
+  - {name: QR, spin: 1/2, gen: 1, rep: {SU3c: "3b", SU2L: "2"}, charge: {U1Y: -1/6, U1X: -2}, sarah: {name: qR, components: "{d5, u5}"}}
+  # --- scalars ---
+  - name: H
+    spin: 0
+    rep: {SU2L: "2"}
+    charge: {U1Y: 1/2}
+    sarah: {name: H, components: "{Hp, H0}", vev: {neutral: H0, name: v, re: phiH, im: sigmaH}}
+  - name: Phi                      # breaks U(1)_X
+    spin: 0
+    charge: {U1X: 2}
+    sarah: {name: Phi, components: phi, vev: {neutral: phi, name: vP, re: phiP, im: sigmaP, lh_index: 20}}
+  - name: Chi                      # dark matter candidate (Z2-odd)
+    spin: 0
+    charge: {U1X: -1}
+    global: {Z2: 1}
+    sarah: {name: Chi, components: chi}
+
+lagrangian:
+  # L = -(sum of terms [x factor]); in SARAH the order of the fields fixes the pairing
+  # of contractions and the order of the flavour indices.
+  - {coupling: mH2,    fields: ["H*", "H"]}
+  - {coupling: mPhi2,  fields: ["Phi", "Phi*"]}
+  - {coupling: mChi2,  fields: ["Chi", "Chi*"]}
+  - {coupling: lambda, fields: ["H*", "H", "H*", "H"], factor: "1/2"}
+  - {coupling: LamP,   fields: ["Phi", "Phi*", "Phi", "Phi*"], factor: "1/2"}
+  - {coupling: LamC,   fields: ["Chi", "Chi*", "Chi", "Chi*"], factor: "1/2"}
+  - {coupling: LamCP,  fields: ["Phi*", "Phi", "Chi*", "Chi"]}
+  - {coupling: LamHP,  fields: ["H*", "H", "Phi*", "Phi"]}
+  - {coupling: LamHC,  fields: ["H*", "H", "Chi*", "Chi"]}
+  - {coupling: Yd,     fields: ["H*", "dc", "Q"]}
+  - {coupling: Ye,     fields: ["H*", "ec", "L"]}
+  - {coupling: Yu,     fields: ["H", "uc", "Q"]}
+  - {coupling: mQ,     fields: ["QL", "QR"]}
+  - {coupling: mL,     fields: ["LL", "LR"]}
+  - {coupling: lamQ,   fields: ["Phi", "QR", "Q"]}
+  - {coupling: lamL,   fields: ["Phi", "LR", "L"]}
+
+# numerical values for the analyses (potential, running): reference benchmark
+values: {lambda: 0.26, LamP: 0.1, LamC: 1.0e-5, LamCP: 1.0e-5, LamHP: 0.0, LamHC: 0.0, gX: 1.0}
+
+# The point for SPheno and the chain ('base'): the benchmark of the reference input
+# (tests/data/reference/darkbs/LesHouches.in.DarkBS), with the names of the Lagrangian. gX and MZp are
+# MINPAR entries that are not couplings of 'lagrangian:' (the Z' mass replaces the VEV of Phi: vP = MZp/(2 gX)).
+parameters:
+  lambda: 0.26
+  LamP: 0.1
+  LamC: 1.0e-5
+  LamCP: 1.0e-5
+  LamHP: 0
+  LamHC: 0
+  mChi2: 3.0e+6
+  mQ: 1000
+  mL: 1000
+  lamQ: [0, 3.0e-3, 3.0e-3]     # Phi QR Q, one entry per generation of Q
+  lamL: [0, 1, 0]               # Phi LR L, one entry per generation of L
+  gX: 1
+  MZp: 4000
+
+# Named points ('hepmate spheno --point NAME'): only what changes with respect to 'parameters:'.
+# 'zveto' exercises the Z'-explorer veto: a narrow Z' (Gamma/M about 1 %, the vector-like fermions and chi heavier
+# than M_Z'/2) produced from s, c, b through their mixing with QL (lamQ_2 = lamQ_3, so it also has b-s couplings:
+# a test point, not a viable one). A tree-level estimate with Z'-explorer's tables gave S(mumu) of about 7.
+points:
+  zveto:
+    gX: 0.2
+    MZp: 2000
+    lamQ: [0, 0.3, 0.3]
+
+# --- SARAH generator options (they do not affect the checks) ---
+sarah:
+  model_name: DarkBSHM          # distinct from the hand-made 'DarkBS'
+  latex_name: "DarkBS"
+  gauge_order: [U1Y, SU2L, SU3c, U1X]
+  gauge:
+    U1X: {boson: Bp, name: Uchi, coupling: gX}
+  block: DBS
+  couplings:                    # lh_index: output index in block DBS (as in the reference)
+    lambda: {name: "\\[Lambda]", latex: "\\lambda"}
+    mPhi2: {lh_index: 1}
+    mChi2: {lh_index: 2}
+    mQ:    {lh_index: 3}
+    mL:    {lh_index: 4}
+    LamP:  {lh_index: 10}
+    LamC:  {lh_index: 11}
+    LamCP: {lh_index: 12}
+    LamHP: {lh_index: 13}
+    LamHC: {lh_index: 14}
+  pdg: {chi: [50]}
+  spheno:
+    # MINPAR indices as in the reference input file; MZp = Z' mass, traded for vP
+    minpar: {1: lambda, 2: LamP, 3: LamC, 4: LamCP, 5: LamHP, 6: LamHC, 10: mChi2, 11: mQ, 12: mL, 20: gX, 21: MZp}
+    decays: [Fu, Fe, Fd, hh, VZp]
