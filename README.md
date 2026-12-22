@@ -87,14 +87,13 @@ The interface speaks English by default, and also Spanish, German, French, Itali
 
 If you use HEPmate in a scientific publication, please cite:
 
-> A. Vicente, "HEPmate: your AI companion for high energy physics" (the arXiv number will be added here when the
-> paper appears).
+> A. Vicente, "HEPmate: your AI companion for high energy physics",
+> [arXiv:2612.31523](https://arxiv.org/abs/2612.31523) [hep-ph].
 
 Please also cite the programs that HEPmate drives, where much of the real work is done: `hepmate cite
 models/<name>.yaml` lists the references of those your model used (`--bibtex` gives BibTeX).
 
-Every release of HEPmate is archived on Zenodo. GitHub's "Cite this repository" button gives the entry of the
-version you use, from [CITATION.cff](CITATION.cff).
+Every release of HEPmate is archived on Zenodo. GitHub's "Cite this repository" button gives the entry of the paper, from [CITATION.cff](CITATION.cff).
 
 ## License
 
