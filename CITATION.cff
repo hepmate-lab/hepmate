@@ -29,3 +29,15 @@ keywords:
   - dark matter
   - LHC searches
   - AI agents
+preferred-citation:
+  type: generic
+  title: "HEPmate: your AI companion for high energy physics"
+  authors:
+    - family-names: Vicente
+      given-names: Avelino
+      orcid: "https://orcid.org/0000-0002-1137-4695"
+  year: 2026
+  month: 12
+  doi: 10.48550/arXiv.2612.31523
+  url: "https://arxiv.org/abs/2612.31523"
+  notes: "arXiv:2612.31523 [hep-ph]"
