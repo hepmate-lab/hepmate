@@ -266,6 +266,27 @@ def dark_matter_candidates(model):
 # ----------------------------------------------------------------------------
 # Lepton and baryon number
 # ----------------------------------------------------------------------------
+def zero_vev(model, f):
+    """Whether the VEV declared for the field ``f`` is set to 0 in ``parameters:`` (a doublet in the Higgs basis)."""
+    vev = f.sarah.get("vev")
+    v = (getattr(model, "parameters", None) or {}).get(vev.get("name", "v")) if isinstance(vev, dict) else None
+    try:
+        return v is not None and float(v) == 0
+    except (TypeError, ValueError):
+        return False
+
+
+def _broken_by_vevs(model, terms, solvable):
+    """Fields whose VEVs break a number that the Lagrangian conserves; [] if some assignment leaves all of them
+    neutral. ``solvable`` is asked again with the charge of each field with a VEV set to zero."""
+    vevs = [n for n, f in model.fields.items() if "vev" in f.sarah and not zero_vev(model, f)]
+    neutral = [{"fields": [(n, False)]} for n in vevs]
+    if solvable(terms + neutral) is not None:
+        return []
+    alone = [n for n, t in zip(vevs, neutral) if solvable(terms + [t]) is None]
+    return alone or [n for n, t in zip(vevs, neutral) if solvable(terms + [u for u in neutral if u is not t]) is not None]
+
+
 def _number_analysis(model, sm_charges, label):
     sm = sm_fields(model)
     role_of = {v: k for k, v in sm.items()}
@@ -306,6 +327,7 @@ def _number_analysis(model, sm_charges, label):
     if res is not None:
         out.update(conserved=True, assignment={k: str(v) for k, v in (res.get("assignment") or {}).items()},
                    unique=not res.get("free", False))
+        out["broken_by_vev"] = _broken_by_vevs(model, terms, solvable)
         return out
     culprits = [t["coupling"] for t in terms if solvable([u for u in terms if u is not t]) is not None]
     # culprits: each one, if removed, restores a conserved number. If there are several, the

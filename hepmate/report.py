@@ -232,7 +232,8 @@ def summary_rows(model, res, ex=None):
     for key, name in (("L", "Lepton number"), ("B", "Baryon number")):
         x = lb.get(key, {}) if isinstance(lb, dict) else {}
         if x.get("available"):
-            rows.append((name, "", "conserved" if x["conserved"] else
+            rows.append((name, "", "broken by the VEV of " + _code(x["broken_by_vev"]) if x.get("broken_by_vev") else
+                         "conserved" if x["conserved"] else
                          "broken by " + (_code(x["culprits"]) or "a combination of terms")))
     nu = ex.get("neutrino", {})
     if nu.get("available"):
@@ -422,7 +423,9 @@ def render_extras_md(model, ex):
             elif x["conserved"]:
                 a = ", ".join(f"`{k}` = {v}" for k, v in x["assignment"].items())
                 L.append(f"- {name}: **conserved**" + (f" (assignment: {a}" + ("" if x["unique"] else "; not unique")
-                                                       + ")" if a else "") + ".")
+                                                       + ")" if a else "")
+                         + (f" by the Lagrangian, **broken** by the VEV of {_code(x['broken_by_vev'])}"
+                            if x.get("broken_by_vev") else "") + ".")
             else:
                 c = _code(x["culprits"]) or "a combination of several terms"
                 how = "only by the simultaneous presence of " if x.get("joint") else "by "

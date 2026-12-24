@@ -29,33 +29,27 @@ def _vertices(model):
     return out
 
 
-def _zero_vev(model, f):
-    v = (getattr(model, "parameters", None) or {}).get(f.sarah["vev"].get("name", "v"))
-    try:
-        return v is not None and float(v) == 0
-    except (TypeError, ValueError):
-        return False
-
-
 def _partner(model, leg):
     n, c = leg
     return (n, c) if model.fields[n].real else (n, not c)
 
 
 def find_neutrino_mass_diagrams(model, max_loops=2, max_vertices=8, time_limit=20.0, max_results=6):
-    from .analysis import sm_fields, lepton_baryon
+    from .analysis import sm_fields, lepton_baryon, zero_vev
     sm = sm_fields(model)
     if "L" not in sm:
         return {"available": False, "reason": "the SM lepton doublet could not be identified"}
     lb = lepton_baryon(model)["L"]
-    if lb.get("conserved"):
+    broken_by_vev = lb.get("broken_by_vev") or []
+    # L conserved by the Lagrangian but broken by a VEV (gauged B-L, a singlet Majoron) does not forbid the mass
+    if lb.get("conserved") and not broken_by_vev:
         return {"available": True, "lepton_number_conserved": True, "min_loops": None, "diagrams": [],
                 "complete": True}
     Lf = sm["L"]
     ext_L = (Lf, False)
     # a VEV set to 0 in parameters: (a second doublet in the Higgs basis, examples/zee.yaml) is no insertion: with it
     # the Zee model got a "tree-level" mass (12 Dec 2026)
-    vev = {f.name for f in model.fields.values() if "vev" in f.sarah and not _zero_vev(model, f)}
+    vev = {f.name for f in model.fields.values() if "vev" in f.sarah and not zero_vev(model, f)}
     V = _vertices(model)
     by_leg = {}
     for vi, (_, legs) in enumerate(V):
@@ -120,8 +114,8 @@ def find_neutrino_mass_diagrams(model, max_loops=2, max_vertices=8, time_limit=2
                 dfs((vi,), start, 1, 0, [])
                 break
     if not found:
-        return {"available": True, "lepton_number_conserved": False, "min_loops": None, "diagrams": [],
-                "complete": complete[0], "max_loops": max_loops}
+        return {"available": True, "lepton_number_conserved": False, "broken_by_vev": broken_by_vev,
+                "min_loops": None, "diagrams": [], "complete": complete[0], "max_loops": max_loops}
     lmin = min(found)
     # minimal diagrams: for each set of couplings keep the one with fewest vertices, then drop
     # the sets that contain another set (decorations, chains of mass insertions)
@@ -136,5 +130,5 @@ def find_neutrino_mass_diagrams(model, max_loops=2, max_vertices=8, time_limit=2
         verts, internal = best[cs]
         diags.append({"loops": lmin, "couplings": sorted(cs), "vertices": list(verts),
                       "internal": list(internal)})
-    return {"available": True, "lepton_number_conserved": False, "min_loops": lmin, "diagrams": diags,
-            "complete": complete[0], "max_loops": max_loops}
+    return {"available": True, "lepton_number_conserved": False, "broken_by_vev": broken_by_vev,
+            "min_loops": lmin, "diagrams": diags, "complete": complete[0], "max_loops": max_loops}

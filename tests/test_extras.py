@@ -95,6 +95,21 @@ def test_neutrino_mass_order(model, loops, couplings):
     assert set(r["diagrams"][0]["couplings"]) == couplings
 
 
+@pytest.mark.parametrize("model, field, couplings", [
+    (EX / "bl_zprime.yaml", "Phi", {"Y_nu", "y_N"}),
+    (M / "singlet_majoron.yaml", "sigma", {"y_N", "lambda_N"}),
+])
+def test_majorana_mass_when_a_vev_breaks_L(model, field, couplings):
+    """The Lagrangian conserves L, but the VEV of a field with L = 2 gives N its Majorana mass: a type-I seesaw. The
+    check said "no Majorana mass at any order" (24 Dec 2026)."""
+    m = load(model)
+    lb = lepton_baryon(m)
+    assert lb["L"]["conserved"] and lb["L"]["broken_by_vev"] == [field] and lb["B"]["broken_by_vev"] == []
+    r = find_neutrino_mass_diagrams(m)
+    assert r["min_loops"] == 0 and not r["lepton_number_conserved"] and r["broken_by_vev"] == [field]
+    assert set(r["diagrams"][0]["couplings"]) == couplings
+
+
 def test_no_majorana_mass_when_L_conserved():
     r = find_neutrino_mass_diagrams(load(EX / "darkbs.yaml"))
     assert r["lepton_number_conserved"] and r["min_loops"] is None
