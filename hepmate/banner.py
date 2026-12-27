@@ -27,7 +27,7 @@ def install_source(pkg_dir=None) -> str:
                              text=True, timeout=5)
         if top.returncode == 0 and (Path(top.stdout.strip()) / "hepmate" / "__init__.py").resolve() == \
                 (here / "__init__.py").resolve():
-            root = top.stdout.strip()
+            root = str(Path(top.stdout.strip()))          # git writes D:/a/b on Windows
             sha = subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"], capture_output=True,
                                  text=True, timeout=5).stdout.strip()
             dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--untracked-files=no"],
