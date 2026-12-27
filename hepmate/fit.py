@@ -1,14 +1,14 @@
-"""Chi-square fits (best fit, not a posterior): minimise chi2 over parameters of the model.
+"""Chi-square fits (best fit, not a posterior): minimize chi2 over parameters of the model.
 
 The chi2 is that of ``hepmate.likelihood``: smelli by default (-2 Δ log L with respect to the SM, from
 the EFT chain at every point) plus the user's data of the ``likelihood:`` block of the YAML (or, in old
 YAMLs, ``fit.data``). A point where the chain fails, or where the EFT is not valid while smelli is part of
-the likelihood, has no chi2: the optimiser sees ``FAIL_CHI2`` there. chi2 values above ``FAIL_CHI2`` are
-seen as ``FAIL_CHI2`` too (smelli's chi2 of an excluded point can be 1e27), so the optimiser is not driven
+the likelihood, has no chi2: the optimizer sees ``FAIL_CHI2`` there. chi2 values above ``FAIL_CHI2`` are
+seen as ``FAIL_CHI2`` too (smelli's chi2 of an excluded point can be 1e27), so the optimizer is not driven
 by the size of an exclusion.
 
 The history uses the same columns as a scan (plus ``chi2``), so ``hepmate plot`` works on both.
-The evaluation of the chain is ``scan.Evaluator``; the optimiser only sees a function of the
+The evaluation of the chain is ``scan.Evaluator``; the optimizer only sees a function of the
 parameters scaled to [0, 1] (log parameters in log scale).
 
 Parallel evaluation (``--jobs N``, an evaluator of ``hepmate.parallel`` with ``jobs > 1``): differential
@@ -46,7 +46,7 @@ def as_likelihood(like):
 
 def run_fit(outdir, cfg, params, like, evaluate, method="de", max_evals=300, seed=1, x0=None, log=None,
             max_time=None, now=time.monotonic, final=None):
-    """Minimise chi2 with scipy. ``evaluate(values, tag) -> (status, obs, info)`` as in a scan.
+    """Minimize chi2 with scipy. ``evaluate(values, tag) -> (status, obs, info)`` as in a scan.
 
     ``final(values) -> (status, obs, info)``, if given, re-evaluates the best point with every smelli sector
     (the run itself used only the sectors kept by the screening); the result goes to ``best['all_sectors']``.

@@ -104,7 +104,7 @@ def script_text(model_name, process, proc_dir, param_card, ebeam=6500.0, nevents
              # gfortran >= 15 rejects at run time the legacy formats of MadGraph <= 3.5
              # (gensym: 'Missing comma between descriptors (F3.1$)'); -std=legacy accepts them.
              # MadGraph lowercases the value, so '-O' cannot be given here (it would become
-             # '-o'); matrix_flag (-O3 by default) still optimises the matrix elements
+             # '-o'); matrix_flag (-O3 by default) still optimizes the matrix elements
              "set global_flag -std=legacy"]
     lines += [f"set {s}" for s in extra_set]
     lines += ["0", ""]
@@ -165,7 +165,7 @@ def sanitise_param_card(text):
 
 
 def write_param_card(spc, card):
-    """Write the sanitised spectrum ``spc`` to ``card``; returns the report of sanitise_param_card."""
+    """Write the sanitized spectrum ``spc`` to ``card``; returns the report of sanitise_param_card."""
     text, report = sanitise_param_card(Path(spc).read_text(encoding="utf-8", errors="replace"))
     Path(card).write_text(text, encoding="utf-8")
     return report

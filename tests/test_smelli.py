@@ -40,7 +40,7 @@ def test_likelihood_file_and_short():
 def test_sector_rows_and_verdict():
     rows = ss.sector_rows(OUT)
     assert rows[0][0] == "global" and rows[0][3] == 44 + 31 + 306
-    assert rows[1][0] == "likelihood_lfv.yaml"                       # most disfavoured sector first
+    assert rows[1][0] == "likelihood_lfv.yaml"                       # most disfavored sector first
     assert ss.verdict(-0.5) == tr("worse than the SM") and ss.verdict(0.5) == tr("better than the SM")
     assert ss.verdict(0.01) == tr("indistinguishable from the SM")
     assert ss.short("lfv.yaml") == "lfv" and ss.short("fast_likelihood_quarks.yaml") == "fast:quarks"

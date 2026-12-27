@@ -33,6 +33,28 @@ def test_names_and_canonical_spelling():
     assert rl.normalise("1.e-3*M_N[1, 1] + 2E5") == "1.e-3*M_N[1,1] + 2E5"
 
 
+def test_imaginary_parts_in_expressions():
+    """Im(...) is read on the right of a relation too, and in the conditions and the derived columns (24 Dec 2026)."""
+    from hepmate import likelihood as lk
+    assert rl.parse_relations(["y_N[1,3]=2*Im(y_N[1,2])", "Im(y_N[1,3]) = -Im( y_N[1, 2] )/r"]) == [
+        ("y_N[1,3]", "2*Im(y_N[1,2])"), ("Im(y_N[1,3])", "-Im(y_N[1,2])/r")]
+    assert rl.parse_require("Im(y_N[1,2])**2 < 1") == ["Im(y_N[1,2])**2 < 1"]
+    # y_N[1,3] = (0.5 + 2i) y_N[1,2], with y_N[1,2] itself given by relations, in any order
+    rel = rl.parse_relations({"y_N[1,3]": "0.5*y_N[1,2] - 2*Im(y_N[1,2])", "Im(y_N[1,3])": "0.5*Im(y_N[1,2]) + 2*y_N[1,2]",
+                              "y_N[1,2]": "a*cos(phi)", "Im(y_N[1,2])": "a*sin(phi)"})
+    pr = rl.PointRules({"relations": rel, "require": rl.parse_require("Im(y_N[1,3]) > 0")}, MODEL, scanned=["a", "phi"])
+    pr.check(eft=True)
+    ok, vals, _ = pr.full({"a": 0.3, "phi": 0.7})
+    z = (0.5 + 2j) * 0.3 * complex(math.cos(0.7), math.sin(0.7))
+    assert ok and (vals["y_N[1,3]"], vals["Im(y_N[1,3])"]) == pytest.approx((z.real, z.imag))
+    assert not pr.full({"a": 0.3, "phi": 0.7 + math.pi})[0]
+    d = lk.read_derived({"mod": "sqrt(y_N[1,2]**2 + Im(y_N[1,2])**2)"})
+    assert lk.evaluate(d["mod"], {"y_N[1,2]": 3.0, "Im(y_N[1,2])": 4.0}) == pytest.approx(5)
+    for bad in ("x=Im(2*a)", "x=Im(a, b)", "x=Re(y_N[1,2])", "x=Im()"):
+        with pytest.raises(ValueError):
+            rl.parse_relations([bad])
+
+
 def test_parse_relations_conditions_slha_tune():
     assert rl.parse_relations(["M_N[2] = 2*M_N[1]"]) == [("M_N[2]", "2*M_N[1]")]
     assert rl.parse_relations({"M_N[3]": 3000}) == [("M_N[3]", "3000")]

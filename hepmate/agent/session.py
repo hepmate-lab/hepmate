@@ -593,8 +593,8 @@ class Session:
                 prog = j.progress_text()                # scans, fits and profiles: a bar with the points done
                 if prog:
                     text += " · " + prog
-            elif st == "cancelled":
-                text = f"■ {t('cancelled')} · {j.seconds:.0f} s"
+            elif st == "canceled":
+                text = f"■ {t('canceled')} · {j.seconds:.0f} s"
             else:
                 text = (f"✓ {j.seconds:g} s" if rc == 0 else f"✗ {j.seconds:g} s · {t('exit')} {rc}")
             rows.append([j.id, time.strftime("%H:%M:%S", time.localtime(j.start)), j.label, text])

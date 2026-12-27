@@ -331,6 +331,60 @@ def test_lone_one_state_block_keeps_its_matrix():
     assert "{{chimm}, {chipp}}" in t and "ZCHI" in t
 
 
+def _vector_like_doublet(**opts):
+    """The SM plus one generation of a vector-like doublet with Y = -3/2: X^- mixes with e, X^-- is alone."""
+    d = yaml.safe_load(Path(EX, "vll.yaml").read_text(encoding="utf-8"))
+    d["fields"] = [f for f in d["fields"] if f["name"] not in ("E", "Ec")]
+    d["fields"] += [{"name": "X", "spin": "1/2", "gen": 1, "rep": {"SU2L": "2"}, "charge": {"U1Y": "-3/2"},
+                     "sarah": {"name": "X", "components": "{Xm, Xmm}", **opts}},
+                    {"name": "Xc", "spin": "1/2", "gen": 1, "rep": {"SU2L": "2"}, "charge": {"U1Y": "3/2"},
+                     "sarah": {"name": "Xc", "components": "{Xcpp, Xcp}", **opts}}]
+    d["lagrangian"] = [t for t in d["lagrangian"] if t["coupling"] not in ("M_E", "y_E", "m_Ee")]
+    d["lagrangian"] += [{"coupling": "M_X", "fields": ["X", "Xc"]}, {"coupling": "y_X", "fields": ["ec", "X", "H"]}]
+    d["parameters"] = {"lambda_H": 0.26, "M_X": 2000, "y_X": [0, 0.1, 0]}
+    from hepmate.spec import model_from_dict
+    return model_from_dict(d)
+
+
+def test_lone_state_of_a_vector_like_pair_has_no_matrix():
+    # with a 1x1 matrix the SPheno code of SARAH did not compile: rank mismatch of 'mfx' (23 Dec 2026)
+    t = _ewsb(_vector_like_doublet())
+    assert "FX -> {Xmm, conj[Xcpp]}" in t and "{{Xmm}, {Xcpp}}" not in t
+    assert "{{{eL, Xm}, {conj[eR], Xcp}}, {{EL, Ve}, {ER, Ue}}}" in t          # X^- still mixes with e
+    assert "{{{Xmm}, {Xcpp}}, {" in _ewsb(_vector_like_doublet(unmixed=False))
+
+
+def test_neutrinos_are_majorana_when_lepton_number_is_broken():
+    """Written as massless (Fv -> {vL, 0}), SPheno gives them no loop mass and says nothing (23 Dec 2026)."""
+    from hepmate.spec import model_from_dict
+    d = yaml.safe_load(Path(EX, "scotogenic.yaml").read_text(encoding="utf-8"))
+    kept = _ewsb(model_from_dict(d))
+    del d["sarah"]["neutrino"]
+    assert _ewsb(model_from_dict(d)) == kept and "Fv -> {VL, conj[VL]}" in kept
+    d["sarah"]["neutrino"] = "massless"
+    assert "Fv -> {vL, 0}" in _ewsb(model_from_dict(d))
+    assert "Fv -> {vL, 0}" in _ewsb(load_model(os.path.join(EX, "vll.yaml")))     # L conserved
+
+
+def test_neutrinos_are_majorana_when_a_vev_breaks_lepton_number():
+    """The scotogenic model with the mass of N from the VEV of a singlet with L = 2: the Lagrangian conserves L, but
+    the neutrinos get their loop masses all the same (24 Dec 2026)."""
+    from hepmate.analysis import lepton_baryon
+    from hepmate.spec import model_from_dict
+    d = yaml.safe_load(Path(EX, "scotogenic.yaml").read_text(encoding="utf-8"))
+    del d["sarah"]["neutrino"]
+    d["fields"].append({"name": "sigma", "spin": 0, "sarah": {
+        "name": "Sig", "components": "s0", "vev": {"neutral": "s0", "name": "vS", "re": "hS", "im": "aS"}}})
+    d["lagrangian"] = [t for t in d["lagrangian"] if t["coupling"] != "M_N"]
+    d["lagrangian"] += [{"coupling": "y_S", "fields": ["N", "N", "sigma"], "factor": "-1/2"},
+                        {"coupling": "mu_S2", "fields": ["sigma*", "sigma"]},
+                        {"coupling": "lambda_S", "fields": ["sigma*", "sigma", "sigma*", "sigma"], "factor": "1/2"}]
+    m = model_from_dict(d)
+    lb = lepton_baryon(m)["L"]
+    assert lb["conserved"] and lb["broken_by_vev"] == ["sigma"]
+    assert "Fv -> {VL, conj[VL]}" in _ewsb(m)
+
+
 def test_unmixed_option_can_target_one_kind():
     t = _ewsb(_one_gen_triplet(unmixed="majorana"))
     assert "{{Sig0}, {SIG0" not in t and "{{{Sigm}, {Sigp}}, {{SIGL, ZSIG}" in t

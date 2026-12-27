@@ -51,8 +51,8 @@ sudo apt install build-essential gfortran libx11-dev cmake
 
 Mathematica (for SARAH, Matchete, DsixTools and Sym2Int) must be the **Linux** version, installed inside Ubuntu:
 download the Linux installer from your Wolfram account into the Windows Downloads folder and run it from Ubuntu
-(`bash /mnt/c/Users/<you>/Downloads/Mathematica_..._LINUX.sh`), then activate it with your licence. Whether your
-licence allows this second installation depends on the licence (campus licences usually do). If it does not, tell
+(`bash /mnt/c/Users/<you>/Downloads/Mathematica_..._LINUX.sh`), then activate it with your license. Whether your
+license allows this second installation depends on the license (campus licenses usually do). If it does not, tell
 us: using the Mathematica of Windows from WSL needs work in HEPmate (planned after version 1.0).
 
 Then the programs, as on Linux: `hepmate get` ([install](install.md)). SARAH and SPheno come from sites that let only
@@ -84,6 +84,6 @@ On a new computer, these are the things worth looking at once:
 4. `hepmate doctor` in Ubuntu: the WSL row with the Windows Downloads folder.
 5. Compilers and `hepmate get` for SPheno, micrOMEGAs 5.3.41, MadGraph, Z'-explorer and HiggsTools; SARAH and SPheno
    downloaded with the Windows browser and found by `hepmate get` in the Windows Downloads folder.
-6. Mathematica for Linux in Ubuntu (does the licence allow it?), then the Scotogenic example with `hepmate all`, and
+6. Mathematica for Linux in Ubuntu (does the license allow it?), then the Scotogenic example with `hepmate all`, and
    its numbers against [validation](validation.md).
 7. A short scan with `--jobs 2`, and stopping a job from the app.

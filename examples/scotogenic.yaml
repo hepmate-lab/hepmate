@@ -70,7 +70,7 @@ fields:
 
 lagrangian:
   # L = -(sum of terms [x factor]); in SARAH the order of the fields fixes
-  # the pairing of contractions and the order of the flavour indices.
+  # the pairing of contractions and the order of the flavor indices.
   # Signs and factors reproduce the hand-made SARAH implementation of the validation (tests/data/reference/scotogenic).
   - {coupling: mu_H2,   fields: ["H*", "H"], factor: "-1", note: "V ⊃ -mH2 |H|^2"}
   - {coupling: mu_eta2, fields: ["eta*", "eta"]}

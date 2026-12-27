@@ -20,7 +20,8 @@ Keep both scripts in the same folder: the bundler imports the format code of the
 
 Files listed by `git ls-files` (a filesystem walk if the folder is not a git repository), that are UTF-8 text of
 a source type (`.py .yaml .yml .json .md .tex .toml .cfg .txt .cff .ini .sh .m .wl`, `CLAUDE.md`, `AGENTS.md`,
-`LICENSE`, `.gitignore`, `.claude/skills/**`, `.claude/settings.json`, `tests/data/**`). The files are taken as
+`LICENSE`, `.gitignore`, `.claude/skills/**`, `.claude/agents/**`, `.claude/settings.json`, `tests/data/**`).
+The files are taken as
 they are on disk, so a **dirty working tree is bundled as is**, and the bundle says so.
 
 Never included, and listed with the reason when the bundler runs: binaries (NUL bytes or not UTF-8), the build

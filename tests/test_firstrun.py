@@ -228,7 +228,7 @@ def test_guide_handlers(work, confdir, tmp_path, monkeypatch):
     assert out[0] == "✓ Copied to models/: scotogenic.yaml" and out[-1]["value"] == "models/scotogenic.yaml"
     summary = app.guide_summary(None)
     assert "Language model: ollama" in summary[0] and "Models in models/: scotogenic.yaml" in summary[0]
-    assert summary[1]["value"] == "Run the checks of models/scotogenic.yaml and summarise them."
+    assert summary[1]["value"] == "Run the checks of models/scotogenic.yaml and summarize them."
     leave = app.guide_finish(summary[1]["value"], None)
     assert leave[0]["visible"] is False and leave[1]["visible"] is True and leave[2]["open"] is True
     assert leave[3] == summary[1]["value"] and leave[4]["value"] == "models/scotogenic.yaml"

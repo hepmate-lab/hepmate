@@ -7,7 +7,7 @@
 * ``("text", content)``: a plain answer (also used for JSON-mode replies, written as text);
 * ``("think", reasoning, content)``: an answer with reasoning in the ``reasoning`` field;
 * ``("status", code, message)``: an HTTP error;
-* ``("raw", code, body, headers)``: any HTTP answer, ``body`` serialised as JSON (e.g. Gemini's error list);
+* ``("raw", code, body, headers)``: any HTTP answer, ``body`` serialized as JSON (e.g. Gemini's error list);
 * a callable ``f(body) -> entry``: decided from the request.
 
 Every request body is kept in ``requests``. ``reject_tools=True`` answers 400 to any request with ``tools`` (a

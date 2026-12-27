@@ -1,7 +1,7 @@
 """The operators allowed by the symmetries of a model, from Sym2Int (with GroupMath), compared with ``check``.
 
 Sym2Int (a Mathematica package that uses GroupMath) lists every gauge- and Lorentz-invariant operator type of a
-list of fields up to a mass dimension, with the number of independent operators of each type (flavour included)
+list of fields up to a mass dimension, with the number of independent operators of each type (flavor included)
 and their permutation symmetry. This step translates the YAML into Sym2Int's input, runs
 ``GenerateListOfCouplings`` with wolframscript on the private copy in ``tools/Sym2Int`` (folders ``Sym2Int/`` and
 ``GroupMath/``), and compares the result with the operators of ``hepmate check`` (``checks.enumerate_allowed``).
@@ -9,10 +9,10 @@ and their permutation symmetry. This step translates the YAML into Sym2Int's inp
 Conventions
 -----------
 * Every fermion of the YAML is a left-handed Weyl spinor: Lorentz representation ``"L"``; scalars ``"S"``. A
-  scalar with ``real: true`` is ``"R"`` (real), everything else ``"C"``. The number of flavours is ``gen``.
+  scalar with ``real: true`` is ``"R"`` (real), everything else ``"C"``. The number of flavors is ``gen``.
 * SU(N) representations are given to Sym2Int as Dynkin labels (``{0, 1}`` for the anti-triplet of SU(3)), so the
   sign convention of conjugate representations does not matter; U(1) charges as they are in the YAML (any
-  normalisation). The group order is the SU factors of ``gauge:`` and then the U(1) factors, both in YAML order.
+  normalization). The group order is the SU factors of ``gauge:`` and then the U(1) factors, both in YAML order.
 * Global symmetries (Z_n and U(1)) are not given to Sym2Int: each operator type has a fixed field content, so it is
   either allowed or forbidden as a whole, and the types that break a global charge are removed here. (Sym2Int 2.3
   still accepts the old ``DiscreteSym`` option but does not use it; checked on 5 Dec 2026 in its source.)
@@ -27,9 +27,9 @@ Conventions
   included), a feature of its own, not compared with anything.
 * The comparison with ``check``: the same operator types (field content up to an overall conjugation) and, for
   each type, the same number of independent contractions in the convention of ``check``: the gauge singlets of the
-  tensor product when a repeated field has at least as many flavours as repetitions, of the symmetric power for a
-  single flavour (for 1 < flavours < repetitions ``check`` treats the product as a tensor product and says it is
-  approximate; the comparison uses the same convention, and Sym2Int's exact count with flavour is in
+  tensor product when a repeated field has at least as many flavors as repetitions, of the symmetric power for a
+  single flavor (for 1 < flavors < repetitions ``check`` treats the product as a tensor product and says it is
+  approximate; the comparison uses the same convention, and Sym2Int's exact count with flavor is in
   ``n_operators``). Only types with at most two fermions are compared by their count: ``check`` does not count
   Lorentz contractions, which are unique there but not with four fermions (dimension 6 and higher), whose types
   are compared but not their counts (``types_compared_only``).
@@ -281,9 +281,9 @@ def _contractions(model, ids, names, sym):
             f = model.fields[names[abs(ids[grp[0] - 1]) - 1]]
             k = len(grp)
             if f.gen == 1 and k > 1:
-                factor *= 1 if len(lam) == 1 else 0     # one flavour: only the fully symmetric combination
+                factor *= 1 if len(lam) == 1 else 0     # one flavor: only the fully symmetric combination
             else:
-                factor *= dim_sn(lam)                   # distinct flavours (check: tensor product)
+                factor *= dim_sn(lam)                   # distinct flavors (check: tensor product)
         total += count * factor
     return total
 
@@ -357,7 +357,7 @@ def markdown(summary):
     lines = [f"# Sym2Int: operators of {s['model']} up to dimension {s['max_dim']}", "",
              f"Sym2Int {s['versions'].get('Sym2Int') or '?'}, GroupMath {s['versions'].get('GroupMath') or '?'}. "
              "Fermions are left-handed Weyl spinors; an operator and its hermitian conjugate are listed once. "
-             "`#` is Sym2Int's count of independent operators (flavour included; complex unless the type is "
+             "`#` is Sym2Int's count of independent operators (flavor included; complex unless the type is "
              "self-conjugate) and `real` the real parameters, before field redefinitions.", ""]
     if s.get("globals_filtered"):
         lines += ["Global symmetries applied here (not by Sym2Int): " + ", ".join(s["globals_filtered"]) +

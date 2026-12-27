@@ -17,7 +17,7 @@ as for `hepmate all --smelli`.
 chi2 = dchi2_smelli + dchi2_hs + sum of the terms of the data of the user
 ```
 
-- **smelli (the default).** `dchi2_smelli` is −2 Δ log L of smelli with respect to the SM: flavour, LFV, electroweak
+- **smelli (the default).** `dchi2_smelli` is −2 Δ log L of smelli with respect to the SM: flavor, LFV, electroweak
   precision and Higgs data, as in the installed smelli and flavio (their versions are stored with the results).
   It needs no input from the user. It is computed at every point by the EFT chain below.
 - **Data of the user (optional).** The `likelihood:` block of the YAML adds what smelli does not contain (relic
@@ -85,7 +85,7 @@ With the stage `smelli` (added automatically when the likelihood uses smelli), e
 1. **Validity of the EFT.** The lightest new state of the SPheno spectrum (every mass of block MASS whose PDG code
    is not one of the SM particles) must be at least `eft_min_mass` (`--eft-min-mass`, default 1 TeV). If it is not,
    Matchete and smelli are not run, the point is marked `eft_valid = 0` and it has no χ² when smelli is part of the
-   likelihood (in plots it is tinted light grey). For such points use `--likelihood user` with your own data for the
+   likelihood (in plots it is tinted light gray). For such points use `--likelihood user` with your own data for the
    observables that SPheno computes at fixed order.
 2. **Matchete**, in a persistent Mathematica kernel: the symbolic matching is done once (the traces are shared with
    `hepmate matchete`) and each point is a numerical evaluation (about 4 s at dimension 6). The matching scale is the
@@ -125,7 +125,7 @@ Columns added to every row:
 | `mnu_1`, `mnu_2`, `mnu_3` | light-neutrino masses (eV) from the Weinberg coefficient, m_ν = −C_llHH v², at the matching scale (no running) |
 | `dm2_21`, `dm2_3l` | Δm² (eV²): Δm²₃₁ for normal ordering, Δm²₃₂ (negative) for inverted |
 | `mass_shift` | largest relative difference between a heavy mass of the Lagrangian and its SPheno mass (above) |
-| `s2_12`, `s2_13`, `s2_23`, `nu_ordering` | mixing angles and ordering (+1 normal, −1 inverted), in the flavour basis of the model (charged-lepton mass basis, as the LFV observables of the chain) |
+| `s2_12`, `s2_13`, `s2_23`, `nu_ordering` | mixing angles and ordering (+1 normal, −1 inverted), in the flavor basis of the model (charged-lepton mass basis, as the LFV observables of the chain) |
 
 Neutrino data are not imposed by construction: give them in `likelihood: data:` (e.g. `{observable: dm2_21, value:
 ..., sigma: ...}`) if you want them in the χ².
@@ -167,7 +167,7 @@ and clip.
   **The runner (`--runner`).** Matchete gives the SMEFT coefficients at the matching
   scale; by default **DsixTools** runs them to the electroweak scale, matches onto the LEFT and runs the LEFT down to the
   scale where flavio computes each observable (1 GeV for muon observables, 1.8 GeV for tau ones, flavio's own scales;
-  2 GeV for the others), and flavio computes the observables from that LEFT (WCxf, WET, JMS basis). With only observables with no SM part (lepton-flavour violation:
+  2 GeV for the others), and flavio computes the observables from that LEFT (WCxf, WET, JMS basis). With only observables with no SM part (lepton-flavor violation:
   μ→eγ, μ→3e, μ–e conversion, τ→3μ, K_L→eμ, B→Kμτ, ...; also baryon- and lepton-number violation, which flavio does
   not have yet) DsixTools runs once per point, with no SM run ([flavio](steps/flavio.md)). DsixTools stays
   open in its own Mathematica kernel during the run and solves the RGEs with NDSolve. Its matching includes the SM
@@ -278,7 +278,7 @@ With the real HiggsTools 1.3 on the Scotogenic example, a scan at `base` over μ
 126.9 GeV) is allowed by HiggsBounds everywhere (largest observed ratio 0.64–0.91); a 4 × 4 profile at `tev` is
 vetoed at every node with a spectrum (m_h from 129.8 to 183.7 GeV); with λ1 = 0.176 (`--set MINPAR.1=0.176`) only the
 column μ_η² ≈ 4·10⁷ GeV² survives. When the nodes with χ² do not form a single triangle of the grid (as there), the
-plot draws them as squares in the colour of their band instead of contouring regions (`regions: nodes_only` in the
+plot draws them as squares in the color of their band instead of contouring regions (`regions: nodes_only` in the
 report).
 
 ## Z'-explorer at every point
@@ -340,6 +340,10 @@ parameters). Nothing else is evaluated.
   python -m hepmate scan models/scoto.yaml --param a=0:1 --param phi=0:6.2832 \
       --tie "y_N[1,2]=a*cos(phi)" --tie "Im(y_N[1,2])=a*sin(phi)" --label phase
   ```
+
+  Expressions are real: a complex relation is written as two, one for the real part and one for the imaginary part,
+  and `Im(...)` of a parameter can be used in them. y_N[1,3] = (1 + 2i) y_N[1,2] is
+  `--tie "y_N[1,3]=y_N[1,2]-2*Im(y_N[1,2])" --tie "Im(y_N[1,3])=Im(y_N[1,2])+2*y_N[1,2]"`.
 - **Conditions** (`--require CONDITION`, repeatable; `require:`): `EXPR < EXPR` (also `<=`, `>`, `>=`, `==`, `!=`)
   on parameters, variables of the run and relations, checked before anything runs. A scan draws points until it has
   as many as were asked for that satisfy all of them (`random`, `sobol`, `lhs`; a grid only loses nodes), and says how
@@ -514,7 +518,7 @@ python -m hepmate fit models/scoto.yaml --point tev --param "mu_eta2=1e6:1e8:log
 
 A χ² **minimum**, not a posterior. `--method de` (differential evolution, global, default) or `nelder-mead` (local;
 good after a scan with `--from-scan <label>`). `--max-evals` (300) bounds the evaluations of the chain. Points
-without χ² (EFT not valid, chain failed) are seen by the optimiser as χ² = 10⁸.
+without χ² (EFT not valid, chain failed) are seen by the optimizer as χ² = 10⁸.
 
 Output in `results/<Model>/fit/<label>/`: `best.json` (parameters, χ², the terms of your data with their pulls,
 `dchi2_smelli`, `all_sectors`, and with smelli alone `sm`: Δχ² of the best point minus the SM and its significance
@@ -576,18 +580,18 @@ python -m hepmate profile models/scoto.yaml --point tev --x "mu_eta2=1e6:1e8:log
 
 χ² on a grid of two parameters (`--grid N` or `NXxNY`, default 12; or the `profile:` block of the YAML with `x`, `y`,
 `grid`, `adapt`, `max_refine`, `params`, `stages`). By default the other parameters keep the values of the point;
-`--param NAME=min:max` minimises χ² over them at every node (a profile likelihood: `--evals-per-node` (40)
+`--param NAME=min:max` minimizes χ² over them at every node (a profile likelihood: `--evals-per-node` (40)
 evaluations per node, so up to 40 times more expensive; try a coarse grid first).
 
 The regions are the nodes with $\chi^2 - \chi^2_{\rm ref}$ below the $\Delta\chi^2$ of **1, 2 and 3 σ for two parameters** (2.30, 6.18 and
 11.83): outside the n σ region the model is excluded at n σ. χ²_ref is the lowest χ² found (the grid plus a short
-minimisation from the best node, `--best-evals` 20); with smelli alone it is at most 0, the SM, which the model
+minimization from the best node, `--best-evals` 20); with smelli alone it is at most 0, the SM, which the model
 reproduces in its decoupling limit, so the regions are measured from the SM when no point does better. Then
 `allowed_region_only` is among the warnings and the plot shows no best-fit star.
 
 **Adaptive refinement** (`--adapt`, default 2 passes): after the grid, the cell that holds the best fit and every
 cell whose corners lie on both sides of a contour (in the first pass also of the border of the validity of the EFT)
-are split in four, adding the centre and the middle of the sides. The extra points go along the contours, where they
+are split in four, adding the center and the middle of the sides. The extra points go along the contours, where they
 change the picture; nothing is smoothed. `--max-refine` bounds the new nodes (default: as many as the grid has);
 when it does not reach every cell, the 2 σ contour goes first, then 1 and 3 σ, then the border of validity.
 
@@ -595,7 +599,7 @@ Files in `results/<Model>/profile/<label>/`: `profile.json`, `points.jsonl` (eve
 `grid.csv` (one row per node), `screening.json`, `best.json` (best point, reference, number of nodes in each region,
 warnings) and `plots/plane.png`, `plots/plane.pdf`. `--resume` continues an interrupted profile.
 
-With Z'-explorer at every node, `best.json` also has `zp_edge`: the edge S_max = 1 between neighbouring nodes of a
+With Z'-explorer at every node, `best.json` also has `zp_edge`: the edge S_max = 1 between neighboring nodes of a
 column (`along: "y"`) or a row (`along: "x"`), with log₁₀ S_max interpolated linearly in the coordinate of the axis
 (log for a log axis), as the smooth plot draws it; the profile prints a few of its points. Nodes without a verdict
 take no part in it: the edge is never drawn across them. They are counted in `nodes_zp_no_verdict` and listed in
@@ -630,7 +634,7 @@ python -m hepmate plot models/scoto.yaml --figures                            # 
 ```
 
 The label can be a scan, a fit or a profile. For a profile the default is the plot of its regions (filled 1, 2 and
-3 σ, only the bands that have nodes, and an entry when part of the plane is excluded beyond 3 σ; light grey where
+3 σ, only the bands that have nodes, and an entry when part of the plane is excluded beyond 3 σ; light gray where
 the EFT is not valid; light red where the chain failed, e.g. no SPheno spectrum, so that the plot always
 covers the whole plane (each zone reaches the first nodes with χ², so the unresolved half cell at a border is
 never left white); the edge of each datum of the user, ±1 σ or the limit; a star at the best fit). `--contours` on a scan or a fit bins the points (`--bins`) and keeps the lowest χ² of each bin: cheaper
@@ -651,7 +655,9 @@ legend on the right. `--style paper` (the default of the `plots:` block) is for 
 Computer Modern through matplotlib's mathtext (no LaTeX installation needed; `--usetex` uses yours), 10 pt (11 pt
 for the width of the page; the legend 2 pt smaller), ticks inside, no title (`--title` adds one), the legend below the
 axes (`--legend right|below|inside|none`), TrueType fonts embedded in the PDF and 300 dpi for PNG. The text of a
-paper figure is always in English, whatever `--lang` says.
+paper figure is always in English, whatever `--lang` says. Labels of yours may have `<`, `>`, `|`, `_`, `{`, `}` and `\`
+outside `$...$`: the font has other characters in their places, so HEPmate writes them as mathematics. With `--usetex` it
+also escapes `%`, `#`, `&` and `^`; a label with a backslash is taken as LaTeX of yours.
 
 The two styles draw the regions of a plane differently:
 
@@ -659,7 +665,7 @@ The two styles draw the regions of a plane differently:
 |---|---|---|
 | 1, 2, 3 σ | filled regions (`--no-fill`: lines) | lines (solid, dashed, dotted) and a faint tint inside 1 σ (`--fill`: filled regions) |
 | contours | on the triangles of the nodes, as computed (`--smooth` to change) | from a fine grid (`--no-smooth` to change) |
-| zones without χ² or vetoed | light tints with a border: grey (EFT not valid), red (chain failed), blue (HiggsBounds), purple (Z′ searches) | the same |
+| zones without χ² or vetoed | light tints with a border: gray (EFT not valid), red (chain failed), blue (HiggsBounds), purple (Z′ searches) | the same |
 
 The smooth drawing interpolates every quantity of the nodes (Δχ², the column of an iso-line, the edge of a datum)
 with a C¹ piecewise-cubic interpolant (Clough–Tocher) on a 320 × 320 grid in the unit square of the plot (log axes
@@ -681,7 +687,7 @@ cd exchange && python fig1.py                     # draws fig1.pdf and fig1.png
 `--export STEM` (with the regions of a plane) also writes, inside the work folder:
 
 - `STEM.npz`: the grids as drawn (Δχ², the zones, the iso-lines, the edges of the data, the overlays);
-- `STEM.json`: the layers in order (what each one is, its levels, colours, line styles, the texts of the labels and
+- `STEM.json`: the layers in order (what each one is, its levels, colors, line styles, the texts of the labels and
   where they go), the named fields that annotations may use (`fields`), the axes (labels in LaTeX, scales, limits,
   ticks), the legend, and the provenance (the command and the runs with the sha256 of the tables they read);
 - `STEM.py`: a short script that draws the figure from those two files with numpy and matplotlib only;
@@ -689,8 +695,8 @@ cd exchange && python fig1.py                     # draws fig1.pdf and fig1.png
   (one place for the fonts and sizes of all the figures of a paper; it is never overwritten).
 
 HEPmate draws the data the same way every time. The script is where the figure is made to tell them well, by
-judgement rather than by rule: an agent preparing figures for a paper is expected to edit it on its own initiative
-(CLAUDE.md, skill `scan-and-fit`), and so may you. Anything about how the figure looks can change (colours, line
+judgment rather than by rule: an agent preparing figures for a paper is expected to edit it on its own initiative
+(CLAUDE.md, skill `scan-and-fit`), and so may you. Anything about how the figure looks can change (colors, line
 widths, fonts and sizes, the wording and place of the legend, the size of the figure, panels), and any element that
 helps a reader can be added with matplotlib code: names of regions, arrows, callouts, a highlighted point or line,
 shading between levels the figure draws, a box with the fixed parameters, an inset. What it shows stays that of the
@@ -753,8 +759,8 @@ of the user with its source (`--curve`).
 With `--contours` (or a profile) some layers can be drawn on top of the regions. They use only what the run
 stored: nothing is computed again.
 
-- `--iso COLUMN[=v1,v2][;label=TEXT]` (repeatable): labelled iso-lines of any numeric column of the nodes (an
-  observable, `flavio:BR(mu->egamma)`, `m(etR)`, `mnu_3`, a derived column, a parameter that was minimised over).
+- `--iso COLUMN[=v1,v2][;label=TEXT]` (repeatable): labeled iso-lines of any numeric column of the nodes (an
+  observable, `flavio:BR(mu->egamma)`, `m(etR)`, `mnu_3`, a derived column, a parameter that was minimized over).
   Without levels HEPmate chooses them: whole decades when the values span two decades or more (contoured in log10),
   otherwise round numbers; a level outside the range of the values on the plane is skipped (`iso[].drawn` in the
   JSON). An iso-line is the value at the nodes interpolated linearly between them: on a coarse grid it is as
@@ -763,13 +769,14 @@ stored: nothing is computed again.
   of the plane (a point that does not set one of them is an error), or any point with `--mark "BP;x=2e7;y=3000"`.
   A point outside the plane is not drawn and is reported.
 - `--overlay PROFILE[;label=TEXT]` (repeatable, profiles only): the 1, 2 and 3 σ contours of another profile of the
-  same two parameters, as lines of one colour (each with its own reference χ²). Use it to compare likelihoods
+  same two parameters, as lines of one color (each with its own reference χ²). Use it to compare likelihoods
   (smelli alone against smelli + Ω h²) or points (`--point base` against `tev`).
 - `--curve FILE[;label=TEXT;shade=above|below;x_factor=F;y_factor=F]` (repeatable; also on scatter plots): a curve of
   your own, two columns in the units of the axes (`x_factor`, `y_factor` convert, e.g. `y_factor=1e36` for cm² to
   pb), in the order of the file (an exclusion contour may turn back; a blank line starts a new piece). `shade` tints
-  the side that the curve excludes. Curves never change the frame set by the points. HEPmate ships no curves: write
-  the source of each next to it.
+  the side that the curve excludes, over the regions and under the lines; a zone (EFT not valid, excluded by a search,
+  ...) stays on top of it; on a scatter plot so do the points. Curves never change the frame set by the points. HEPmate
+  ships no curves: write the source of each next to it.
 
 ### Corner plots
 
@@ -780,7 +787,7 @@ python -m hepmate plot models/scoto.yaml s3,f3 --corner [--params a,b,c] [--bins
 The profile likelihood of N parameters from the points of one or more scans, fits or profiles together (the label
 can be a list). On the diagonal, Δχ² of each parameter profiled over the others: the lowest χ² of the points in each
 bin, with lines at Δχ² = 1, 4, 9 (1, 2, 3 σ for one parameter). Below it, each pair of parameters with the lowest
-Δχ² of each cell and the regions of two parameters (2.30, 6.18, 11.83). Light grey cells have no point; rose
+Δχ² of each cell and the regions of two parameters (2.30, 6.18, 11.83). Light gray cells have no point; rose
 cells have points but no χ² (EFT not valid or the chain failed). Δχ² is measured from the lowest χ² of all the
 points, and with smelli alone from at most the SM, as in a profile; then no best fit is drawn.
 
@@ -791,7 +798,7 @@ points near the minimum: combine both (`s3,f3`). The output says what fraction o
 and scales (lin or log) of the parameters come from the runs; `--params` chooses and orders them (default: all the
 parameters of the runs). The runs must use the same likelihood (`--likelihood` to force one); runs with different
 smelli sectors are compared with a warning. For two parameters a profile (`hepmate profile`) is better: it
-minimises at fixed nodes and refines along the contours.
+minimizes at fixed nodes and refines along the contours.
 
 ### Figures for a paper (`plots:`)
 
@@ -837,7 +844,7 @@ deletes it).
 
 ### LaTeX labels
 
-Axes are labelled with LaTeX (matplotlib's own mathtext). HEPmate knows `omega_h2`, `m_dm`, `sigma_SI_p`, `chi2`,
+Axes are labeled with LaTeX (matplotlib's own mathtext). HEPmate knows `omega_h2`, `m_dm`, `sigma_SI_p`, `chi2`,
 `dchi2_smelli`, `BR(mu->egamma)`, the neutrino columns, `flavio:` and `dlogL:` columns, and derives `m(<label>)` as
 `m_{label}` in GeV. The parameters of the Lagrangian get the `latex` of `sarah.couplings` (or a guess from the
 name: `lambda5` → λ₅), with the indices of a matrix element (`M_N[1]` → (M_N)₁₁), `Im` and the units of the term
@@ -877,17 +884,18 @@ stays usable (smelli alone would use about 3 cores).
 - The rows of `points.jsonl` are written in the order in which the points finish; `index` is the position in the scan
   (a scan) or the order of completion (a profile). The tables are the same as with one worker.
 - `HEPMATE_SPHENO_SHARED=1` in the environment makes SPheno run one at a time in the SPheno folder (behind a lock),
-  if SPheno ever misbehaves when several copies run at the same time in different folders.
-- A profile with other free parameters (`--param`) starts the minimisation of a node from the nearest nodes already
+  if SPheno ever misbehaves when several copies run at the same time in different folders. The lock is between the
+  workers of one run: do not start two runs at the same time with it.
+- A profile with other free parameters (`--param`) starts the minimization of a node from the nearest nodes already
   done when it starts: with several workers the result depends on the order in which the nodes finish (the grid and
-  the contours at the end do not, within the noise of the minimisation). The best-fit minimisation from the best
+  the contours at the end do not, within the noise of the minimization). The best-fit minimization from the best
   node is sequential.
 - `fit` with differential evolution: with `--jobs` above 1 the population is updated once per generation
   (`updating="deferred"` of scipy) instead of after every candidate (`"immediate"`, the default with one worker), and
   the candidates of a generation are evaluated N at a time. The rows of `history.jsonl` are numbered and written in
   the order of the candidates, so for a given seed the fit is the same with 2, 4 or 8 workers (only the time
   changes). `--jobs 1` keeps the immediate update; a fit
-  with `--jobs 1` and one with `--jobs 4` follow different paths for the same seed (both are valid minimisations;
+  with `--jobs 1` and one with `--jobs 4` follow different paths for the same seed (both are valid minimizations;
   according to scipy the immediate update can converge faster). `fit.json` and `best.json` record `jobs`
   and `updating`. If `--max-evals` falls inside a generation only the candidates up to it are evaluated; with
   `--max-time` no new candidate is started and the ones in flight are finished. Each generation waits for its

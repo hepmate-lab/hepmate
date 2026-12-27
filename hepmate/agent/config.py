@@ -1,6 +1,6 @@
 """Which language model the assistant uses.
 
-The models are entries of the user's file ``~/.config/hepmate/assistant.yaml`` (``$XDG_CONFIG_HOME`` is honoured;
+The models are entries of the user's file ``~/.config/hepmate/assistant.yaml`` (``$XDG_CONFIG_HOME`` is honored;
 ``HEPMATE_CONFIG_DIR`` overrides the folder)::
 
     default: local

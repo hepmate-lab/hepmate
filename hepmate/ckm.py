@@ -141,7 +141,7 @@ def warning(res):
     shown = ", ".join(f"|{n}| = {v:.3g} (SM {r:.3g})" for n, v, r in res["worst"][:2]
                       if abs(v - r) > TOLERANCE * r)
     return t("⚠ CKM matrix from UULMIX and UDLMIX far from the SM: {0}. The quarks of this point are not the observed "
-             "ones: quark-flavour observables and the production of new states from quarks are not reliable there",
+             "ones: quark-flavor observables and the production of new states from quarks are not reliable there",
              shown) + " [spheno.ckm_vector_like] (" + _doc_link("spheno.ckm_vector_like") + ")"
 
 

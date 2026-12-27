@@ -1,13 +1,15 @@
 """``hepmate ui``: the HEPmate assistant as a local web app (Gradio), on the same loop as ``hepmate chat``.
 
 Layout (sketch of 16 Nov 2026): a sidebar with the work folder, the models of ``models/``, the language-model
-selector with its privacy line and the status of the programs; the chat in the centre (LaTeX rendered by Gradio's
+selector with its privacy line and the status of the programs; the chat in the center (LaTeX rendered by Gradio's
 KaTeX, tool calls as collapsible blocks, confirmations as a card with buttons); a panel with the jobs, the results
 of the selected model (each number with the program that computed it), its plots and its YAML.
 
 The app listens on 127.0.0.1 only and never opens a public link (``share``); Gradio's usage statistics are switched
-off before Gradio is imported. One conversation on screen per app (a single user on their own computer): reloading
-the page shows the same conversation, also while a turn is running. Every conversation is saved in the work folder
+off before Gradio is imported. One conversation on screen per app (a single user): every page open on it, also on
+another device of the user (``docs/assistant.md``, "From your phone"), shows the same conversation. The page that
+sends a message streams the answer; the others notice within a tick of the timer (``sync``). An optional password
+(``--set-password``, ``ui_password.py``) is asked on every page. Every conversation is saved in the work folder
 (``conversations.py``) and can be reopened from the sidebar. Leaving the app (Ctrl-C, or the button "Close HEPmate")
 stops the running jobs, as leaving ``hepmate chat`` does.
 
@@ -33,6 +35,7 @@ from . import aptitude as apt
 from . import firstrun
 from .providers import PRESETS
 from .session import Session, gemini_note, key_results, model_files, programs_markdown, results_of
+from . import ui_password
 from .ui_logo import THEME_ON_LOAD_JS, THEME_TOGGLE_JS, favicon_path, sidebar_header_html
 
 LATEX = [{"left": "$$", "right": "$$", "display": True}, {"left": "\\[", "right": "\\]", "display": True},
@@ -50,6 +53,19 @@ CSS = """
 #hm-close-ask {border: 2px solid var(--error-border-color, var(--color-accent)); border-radius: var(--radius-lg);
                padding: 4px 8px;}
 """
+# On a narrow screen (a phone) the open sidebar covers the chat: close it when the page loads and when the guide
+# ends. Several attempts, because the sidebar opens a moment after the event.
+CLOSE_SIDEBAR_JS = """
+() => {
+  if (window.innerWidth >= 768) return;
+  const close = () => { const b = document.querySelector('.sidebar.open .toggle-button'); if (b) b.click(); };
+  close();
+  setTimeout(close, 250);
+  setTimeout(close, 700);
+}
+"""
+# Whether the page is open on another device (through Tailscale, say) and not on the computer that runs HEPmate.
+REMOTE_JS = "() => !['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)"
 
 
 def parser():
@@ -76,6 +92,10 @@ def parser():
                    help=t("add HEPmate to the menu of applications (the Start menu on Windows, Applications on "
                           "macOS), to start this work folder without a terminal; with --model, that model"))
     g.add_argument("--remove-launcher", action="store_true", help=t("remove that entry of the menu"))
+    g.add_argument("--set-password", action="store_true",
+                   help=t("choose a password that the app will ask for in the browser (typed here, not shown; only "
+                          "a hash is stored)"))
+    g.add_argument("--remove-password", action="store_true", help=t("stop asking for that password"))
     return ap
 
 
@@ -101,6 +121,13 @@ def ui_main(argv):
         from . import launcher
         gone = launcher.remove_shortcuts(_windows_mac_shortcuts())
         print("\n".join(t("Removed {0}", p) for p in gone) if gone else t("There was no launcher to remove."))
+        return 0
+    if a.set_password:
+        return ui_password.set_from_terminal()
+    if a.remove_password:
+        gone = ui_password.remove()
+        print(t("The app no longer asks for a password (from its next start).") if gone else
+              t("The app had no password."))
         return 0
     from .chat import _work_folder
     try:
@@ -142,12 +169,19 @@ def ui_main(argv):
         return 1
     if a.port is None and port != PORT:
         print(t("  Port {0} is taken; using {1}.", PORT, port), file=sys.stderr)
+    try:
+        auth = ui_password.checker()
+    except ui_password.PasswordFileError as e:          # never start open when a password was chosen
+        print(f"✗ {e}", file=sys.stderr)
+        return 2
     session = Session(ws.root, a.model, wait=a.wait, max_steps=a.max_steps)
-    app = App(session, gr)
+    app = App(session, gr, auth=auth)
     demo = app.build()
     print(t("HEPmate assistant · work folder {0}", ws.root), file=sys.stderr)
     print(t("  Open http://{0}:{1} in your browser (only this computer can reach it). Ctrl-C to leave.", HOST,
             port), file=sys.stderr)
+    if auth is not None:
+        print(t("  It asks for your password (any user name)."), file=sys.stderr)
     _write_instance(ws.root, port)
     _stop_on_signals()
     try:
@@ -321,12 +355,13 @@ def running_instance(root):
 
 
 def _is_hepmate(port):
-    """Whether the app on 127.0.0.1:port is a HEPmate interface (its Gradio config has our title)."""
+    """Whether the app on 127.0.0.1:port is a HEPmate interface (its web app manifest has our title; unlike
+    Gradio's /config, it is served also when the app has a password)."""
     import urllib.request
     try:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # never through a proxy
-        with opener.open(f"http://{HOST}:{port}/config", timeout=3) as r:
-            return json.loads(r.read().decode("utf-8", "replace")).get("title") == "HEPmate"
+        with opener.open(f"http://{HOST}:{port}/manifest.json", timeout=3) as r:
+            return json.loads(r.read().decode("utf-8", "replace")).get("name") == "HEPmate"
     except Exception:
         return False
 
@@ -379,8 +414,9 @@ def port_problem(port):
 class App:
     """The Gradio app around one Session. The handlers are methods, so the tests call them without a browser."""
 
-    def __init__(self, session, gr):
+    def __init__(self, session, gr, auth=None):
         self.s, self.gr = session, gr
+        self.auth = auth                   # check(user, password) of ui_password, or None
         self.programs = {"body": None, "ok": 0, "n": 0, "error": None, "version": 0, "running": False,
                          "results": None}
         self.found = {"paths": None, "version": 0, "running": False}     # installations detected (firstrun.detect)
@@ -400,7 +436,8 @@ class App:
         mono = [gr.themes.Font("ui-monospace"), "monospace"]
         return dict(server_name=HOST, server_port=port, share=False, inbrowser=inbrowser, quiet=quiet,
                     prevent_thread_lock=prevent_thread_lock, footer_links=[], css=CSS, ssr_mode=False,
-                    favicon_path=favicon_path(), js=THEME_ON_LOAD_JS,
+                    favicon_path=favicon_path(), js=THEME_ON_LOAD_JS, pwa=True,      # pwa: "Install app" on a phone
+                    auth=self.auth, auth_message=t("Your HEPmate password (any user name).") if self.auth else None,
                     theme=gr.themes.Soft(primary_hue="blue", font=font, font_mono=mono),
                     allowed_paths=[str(results_dir(self.s.root))])
 
@@ -435,7 +472,8 @@ class App:
 
     # ------------------------------------------------------------------ the conversation
     def view(self, snap):
-        """Values of [chatbot, confirm box, confirm text, status, send, stop] for a snapshot."""
+        """Values of [chatbot, confirm box, confirm text, status, send, stop, seen] for a snapshot. ``seen`` is its
+        version, kept by the page: what it sends back is what it has really received."""
         gr = self.gr
         p = snap.pending
         text = ""
@@ -444,7 +482,16 @@ class App:
                    (f"\n\n```\n{p.details.strip()}\n```" if p.details.strip() else "")
         status = f"⋯ {snap.status}" if snap.busy and snap.status else ""
         return [snap.chat, gr.update(visible=p is not None), text, status,
-                gr.update(interactive=not snap.busy), gr.update(interactive=snap.busy)]
+                gr.update(interactive=not snap.busy), gr.update(interactive=snap.busy), snap.version]
+
+    def sync(self, seen):
+        """[*view, conversation list] when the conversation is no longer the one the page shows: a turn started, a
+        confirmation answered or another conversation opened from another page, or a page that lost its connection
+        (a phone that was locked). One look per tick of the timer, so the page that streams a turn is not slowed."""
+        snap = self.s.snapshot()
+        if snap.version == seen:
+            return [self.gr.update()] * 8
+        return self.view(snap) + [self.gr.update() if snap.busy else self.conversation_list()]
 
     def follow(self):
         """Yield the view until the running turn ends (at once if none is running)."""
@@ -573,11 +620,13 @@ class App:
                       key, i18n.get_language()]
 
     # ------------------------------------------------------------------ closing the app
-    def ask_close(self):
-        """[box visible, question]."""
+    def ask_close(self, remote=False):
+        """[box visible, question]. ``remote``: asked from another device, which cannot start the app again."""
         n = len(self.s.toolbox.jobs.running())
         text = t("Close HEPmate?") + (" " + t("{0} running job(s) will be stopped.", n) if n else "") + " " + \
             t("The conversations are saved.")
+        if remote:
+            text += "\n\n⚠ " + t("You are on another device: HEPmate can only be started again at its computer.")
         return [self.gr.update(visible=True), text]
 
     def close_app(self):
@@ -1507,12 +1556,12 @@ class App:
                  m["llm_id"]]
         for btn in (g["skip"], g["start"]):
             btn.click(lambda mf: self.guide_finish("", mf), [m["model_file"]], leave).then(
-                lambda: gr.Timer(active=False), None, [g["timer"]]).then(
+                lambda: gr.Timer(active=False), None, [g["timer"]], js=CLOSE_SIDEBAR_JS).then(
                 self.model_panels, [m["model_file"]], m["panels"], show_progress="hidden").then(
                 self.chain_panels, [m["model_file"]], m["chain"], show_progress="hidden")
         for btn in g["ask"]:
             btn.click(self.guide_finish, [btn, m["model_file"]], leave).then(
-                lambda: gr.Timer(active=False), None, [g["timer"]]).then(
+                lambda: gr.Timer(active=False), None, [g["timer"]], js=CLOSE_SIDEBAR_JS).then(
                 self.model_panels, [m["model_file"]], m["panels"], show_progress="hidden").then(
                 self.chain_panels, [m["model_file"]], m["chain"], show_progress="hidden")
         programs = [g["table"], g["prog"], g["path"], g["cmd"]]
@@ -1743,7 +1792,9 @@ class App:
             timer = gr.Timer(2.0)
 
             finished = gr.State(0)
-            view = [chatbot, confirm_box, confirm_text, status, send, stop]
+            seen = gr.Number(value=-1, precision=0, visible=False)     # held by the page, not a State of the server
+            remote = gr.Checkbox(value=False, visible=False)
+            view = [chatbot, confirm_box, confirm_text, status, send, stop, seen]
             panels = [yaml_code, key, summary_choice, summary_json, gallery]
             reports = [report_state, report_choice, report_md, report_tex, report_files]
             chain = [chain_md, chain_choice, chain_cmd] + reports
@@ -1768,7 +1819,7 @@ class App:
             delete_conv.click(self.ask_delete, [convs], [delete_box, delete_text])
             delete_no.click(lambda: self.gr.update(visible=False), None, [delete_box])
             delete_yes.click(self.delete_conversation, [convs], [delete_box, chatbot, convs])
-            close.click(self.ask_close, None, [close_box, close_text])
+            close.click(self.ask_close, [remote], [close_box, close_text])
             close_no.click(lambda: self.gr.update(visible=False), None, [close_box])
             close_yes.click(self.close_app, None, [close_box, closed_text])
             llm.change(self.choose_llm, [llm], [privacy]).then(self.aptitude_line, None, [apt_md],
@@ -1812,6 +1863,9 @@ class App:
             timer.tick(self.tick, [job_id, programs_version, finished, model_file],
                        [jobs_md, job_id, job_log, programs, programs_version, finished] + chain + [apt_md],
                        show_progress="hidden")
+            timer.tick(self.sync, [seen], view + [convs], show_progress="hidden")
+            demo.load(None, None, None, js=CLOSE_SIDEBAR_JS)
+            demo.load(None, None, [remote], js=REMOTE_JS)
             demo.load(self.redraw, [model_file], texts, show_progress="hidden").then(
                 self.model_panels, [model_file], panels, show_progress="hidden").then(
                 self.chain_panels, [model_file], chain, show_progress="hidden")
@@ -1850,7 +1904,7 @@ PROGRAMS_INTRO = ("If you already have a program, add it here: HEPmate copies it
                   "(wolframscript and the Python of flavio are used where they are).")
 DOWNLOAD_INTRO = ("Or let HEPmate download it: choose the program, look for its versions and pick one (the one "
                   "validated with HEPmate is marked). Before downloading you see where it comes from, where it goes "
-                  "and its size. Mathematica is not downloaded (it needs your licence); compilers and libraries are "
+                  "and its size. Mathematica is not downloaded (it needs your license); compilers and libraries are "
                   "installed by you.")
 
 

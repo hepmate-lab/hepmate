@@ -44,7 +44,7 @@ _KEY = re.compile(r"^(\w+)\[(.*)\]$")
 
 # Symmetry classes of the four-fermion operators whose index permutations give the *same* operator
 # (classes as in wilson.util.smeftutil.C_symm_keys). Matchete writes the Lagrangian as a sum over all
-# flavour indices, with symmetric coefficients (e.g. C_ll[2223] = C_ll[2322], both multiplying the
+# flavor indices, with symmetric coefficients (e.g. C_ll[2223] = C_ll[2322], both multiplying the
 # same operator). WCxf lists each operator once: its coefficient is the sum of all the equivalent
 # entries, i.e. the Matchete value times the number of distinct equivalent index orderings
 # (wilson divides by that same number when it rebuilds the symmetric arrays). Hermitian-conjugate

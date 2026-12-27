@@ -76,7 +76,7 @@ def parse_rep(label, n):
     elif s == "adj":
         a = [1] + [0] * (n - 3) + [1]
     else:
-        raise ValueError(tr("Representation '{0}' not recognised for SU({1})", label, n))
+        raise ValueError(tr("Representation '{0}' not recognized for SU({1})", label, n))
     if len(a) != n - 1:
         raise ValueError(tr("Dynkin {0} does not belong to SU({1})", a, n))
     return dynkin_to_partition(a)
@@ -178,14 +178,14 @@ def singlet_mult(ch, ns):
 # Indices for anomalies (per SU(N) factor)
 # --------------------------------------------------------------------------
 def dynkin_index(ch, n):
-    """T(R), normalised so that T(fundamental) = 1/2."""
+    """T(R), normalized so that T(fundamental) = 1/2."""
     h = [1, -1] + [0] * (n - 2)
     s = sum(m * sum(wi * hi for wi, hi in zip(w, h)) ** 2 for w, m in ch.items())
     return Fraction(s, 4)
 
 
 def cubic_index(ch, n):
-    """A(R), normalised so that A(fundamental) = 1 (n >= 3; zero for SU(2))."""
+    """A(R), normalized so that A(fundamental) = 1 (n >= 3; zero for SU(2))."""
     if n < 3:
         return Fraction(0)
     h = list(range(1, n)) + [-(n * (n - 1) // 2)]

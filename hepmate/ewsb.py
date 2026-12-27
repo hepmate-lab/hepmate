@@ -11,12 +11,15 @@ Conserved quantum numbers used here:
   a Majoron model apart);
 * gauge U(1)s that no VEV breaks;
 * for complex scalars only: the continuous phase symmetries of the *declared* Lagrangian
-  (accidental ones included) that no VEV breaks. A neutral, colourless complex scalar with
+  (accidental ones included) that no VEV breaks. A neutral, colorless complex scalar with
   no such charge is split into CP-even and CP-odd real fields (CP conservation assumed).
 
-Fermions: neutral fields in a real colour representation mix as Majorana states; the
-others form Dirac pairs (Weyl fields of charge Q with those of charge -Q). The names of
-the SM blocks (Fd, Fu, Fe, Fv, hh, Ah, ...) follow SARAH's SM; new blocks take their names
+Opposite charges are the same quantum numbers for the conjugate field: under a residual Z_8, a
+scalar of charge 6 mixes with the conjugate of one of charge 2.
+
+Fermions: neutral fields in a real color representation with only self-conjugate charges (0, or N/2 of a
+Z_N) mix as Majorana states; the others form Dirac pairs (Weyl fields of charges q with those of charges -q). The
+names of the SM blocks (Fd, Fu, Fe, Fv, hh, Ah, ...) follow SARAH's SM; new blocks take their names
 from the field's ``sarah`` options or get defaults.
 
 Not covered (an error or a comment is produced): CP violation in the scalar sector,
@@ -37,6 +40,7 @@ SM_DIRAC = {  # SM component in the block -> (Dirac spinor, left state, right st
     "dL": ("Fd", "DL", "DR", "Vd", "Ud"),
     "uL": ("Fu", "UL", "UR", "Vu", "Uu"),
     "eL": ("Fe", "EL", "ER", "Ve", "Ue"),
+    "vL": ("Fv", "VL", "VR", "Vv", "Uv"),        # Dirac neutrinos
 }
 SM_PDG = {"Fd": [1, 3, 5], "Fu": [2, 4, 6], "Fe": [11, 13, 15], "Fv": [12, 14, 16]}
 SM_PDG_IX = {"Fd": -110890200, "Fu": 110100400, "Fe": -110000600, "Fv": -110000000}
@@ -276,6 +280,38 @@ def _neg_par(par, model):
     return tuple((-p) % n if k == "Z" else -p for p, (_, k, n) in zip(par, residual_globals(model)))
 
 
+def _neutral_fermion_blocks(model, comps, notes):
+    """Blocks of the fermions with Q = 0 and a real color representation.
+
+    Returns (majorana, dirac): two lists, of [components] and of (left, right). Self-conjugate conserved charges
+    allow a Majorana mass; otherwise the mass terms join the fields of charges q with those of charges -q, a Dirac
+    pair (25 Dec 2026: the neutral states of a vector-like doublet with a dark U(1) were two blocks, without the
+    mass term M Xc X). With different numbers of states on the two sides (lepton number conserved and three
+    nu_L, three N^c and three S) some states stay massless and SARAH has no such Dirac block: all of them go to one
+    Majorana block, which gives the same masses, each massive Dirac state as two degenerate Majorana ones."""
+    groups = {}
+    for c in comps:
+        key = (c.color, c.parities, c.u1)
+        neg = (_conj_color(c.color), _neg_par(c.parities, model), _neg(c.u1))
+        if key not in groups and neg != key and neg in groups:
+            groups[neg][1].append(c)
+        else:
+            groups.setdefault(key, ([], []))[0].append(c)
+    majorana, dirac = [], []
+    for left, right in groups.values():
+        nl, nr = sum(c.gen for c in left), sum(c.gen for c in right)
+        if not right:
+            majorana.append(left)
+        elif nl == nr:
+            swap = any(c.name == "vL" for c in right)          # Fv -> {VL, conj[VR]}, whatever the order of the fields
+            dirac.append((right, left) if swap else (left, right))
+        else:
+            majorana.append([c for c in comps if c in left or c in right])
+            notes.append(f"{', '.join(c.entry for c in majorana[-1])}: {nl} + {nr} neutral states of opposite charges, "
+                         f"written as one Majorana block ({abs(nl - nr)} massless, the others in degenerate pairs)")
+    return majorana, dirac
+
+
 # ----------------------------------------------------------------------------
 def build_plan(model):
     from .split import for_sarah
@@ -313,8 +349,9 @@ def build_plan(model):
                     vevs.append((c.name, "0", None, re_))
                     real_states.append(("even", re_, c))
                     continue
+            # a charge N/2 of a Z_N (every charge of a Z_2) allows phi^2, which splits the two real parts
             conserved = any(x != 0 for x in c.acc) or any(x != 0 for x in c.u1) or \
-                any(p != 0 for p, (_, k, n) in zip(c.parities, residual_globals(model)) if k != "Z" or n > 2)
+                _neg_par(c.parities, model) != c.parities
             if c.Q == 0 and _real_color(c.color) and not conserved:
                 ine = f.sarah.get("inert", {})
                 re_ = ine.get("re", c.name + "R") if ine.get("neutral", c.name) == c.name else c.name + "R"
@@ -357,7 +394,11 @@ def build_plan(model):
         par = _neg_par(c.parities, model) if flip else c.parities
         u1 = _neg(c.u1) if flip else c.u1
         ac = _neg(c.acc) if flip else c.acc
-        cgroups.setdefault((Q, color, par, u1, ac), []).append((entry, c))
+        key = (Q, color, par, u1, ac)
+        neg = (-Q, _conj_color(color), _neg_par(par, model), _neg(u1), _neg(ac))
+        if key not in cgroups and neg in cgroups:   # neutral states with opposite Z_N charges (25 Dec 2026)
+            key, entry = neg, entry[5:-1] if entry.startswith("conj[") else f"conj[{entry}]"
+        cgroups.setdefault(key, []).append((entry, c))
     for (Q, color, par, u1, ac), items in cgroups.items():
         b = Block(kind="complex", states=[e for e, _ in items], n=len(items), Q=Q,
                   fields=[c.field for _, c in items])
@@ -375,16 +416,16 @@ def build_plan(model):
 
     # ---------------- fermions
     fermion_blocks = []
-    maj, left, right = {}, {}, {}
+    neutral, left, right = [], {}, {}
     for f in model.fields.values():
         if not f.is_fermion:
             continue
         for c in field_comps(model, f, acc):
             if c.Q == 0 and _real_color(c.color):
-                maj.setdefault((c.color, c.parities, c.u1), []).append(c)
+                neutral.append(c)
                 continue
-            # Dirac orientation: complex colour -> the '3'-like side is "left";
-            # real colour (singlet, octet) -> the negatively charged side is "left"
+            # Dirac orientation: complex color -> the '3'-like side is "left";
+            # real color (singlet, octet) -> the negatively charged side is "left"
             is_left = (not c.color.startswith("-")) if not _real_color(c.color) else c.Q < 0
             # states with different accidental (unbroken) charges cannot mix
             if is_left:
@@ -392,15 +433,17 @@ def build_plan(model):
             else:
                 key = (-c.Q, _conj_color(c.color), _neg_par(c.parities, model), _neg(c.u1), _neg(c.acc))
                 right.setdefault(key, []).append(c)
-    for key in list(left) + [k for k in right if k not in left]:
-        L, R = left.get(key, []), right.get(key, [])
+    maj, neutral_dirac = _neutral_fermion_blocks(model, neutral, notes)
+    pairs = [(key[0], left.get(key, []), right.get(key, []))
+             for key in list(left) + [k for k in right if k not in left]]
+    for Q, L, R in pairs + [(Fraction(0), L, R) for L, R in neutral_dirac]:
         nl, nr = sum(c.gen for c in L), sum(c.gen for c in R)
         if nl != nr:
-            raise ValueError(f"Dirac block with charge {key[0]} has {nl} left and {nr} right Weyl "
+            raise ValueError(f"Dirac block with charge {Q} has {nl} left and {nr} right Weyl "
                              f"states ({[c.entry for c in L]} vs {[c.entry for c in R]}): a massless "
                              "chiral state would remain; check the field content")
         b = Block(kind="dirac", states=[], left=[c.entry for c in L], right=[c.entry for c in R],
-                  n=nl, Q=key[0], fields=[c.field for c in L + R])
+                  n=nl, Q=Q, fields=[c.field for c in L + R])
         sm = next((SM_DIRAC[c.name] for c in L if c.name in SM_DIRAC), None)
         if sm:
             b.dirac, b.mass, b.mass_r, b.matrix, b.matrix_r = sm
@@ -410,13 +453,13 @@ def build_plan(model):
             b.dirac, b.mass, b.mass_r = nm["dirac"], nm["mass"], nm["mass_r"]
             b.matrix, b.matrix_r = nm["mixing"], nm["mixing_r"]
         fermion_blocks.append(b)
-    for key, cs in maj.items():
+    for cs in maj:
         b = Block(kind="majorana", states=[c.entry for c in cs], n=sum(c.gen for c in cs),
                   fields=[c.field for c in cs])
         names = [c.name for c in cs]
         if "vL" in names:
             b.sm, b.dirac = True, "Fv"
-            if names == ["vL"] and model.sarah.get("neutrino", "massless") != "majorana":
+            if names == ["vL"] and neutrino_kind(model) != "majorana":
                 b.kind, b.mass = "massless", "vL"
             else:
                 b.mass, b.matrix = "VL", model.sarah.get("neutrino_mixing",
@@ -525,26 +568,44 @@ def _unique_names(blocks):
                 b.matrix_r += q
 
 
+def neutrino_kind(model):
+    """'majorana' or 'massless': how SARAH writes left-handed neutrinos that mix with no other state. ``sarah:
+    {neutrino: ...}`` decides; without it, Majorana when the Lagrangian or a VEV breaks lepton number: written as
+    massless (Fv -> {vL, 0}), SPheno computes no loop mass for them and says nothing."""
+    kind = model.sarah.get("neutrino")
+    if kind:
+        return kind
+    from .analysis import lepton_baryon
+    lb = lepton_baryon(model)["L"]
+    return "massless" if lb.get("conserved", True) and not lb.get("broken_by_vev") else "majorana"
+
+
 def _apply_unmixed(model, fermion_blocks):
     """One-state fermion blocks without a mixing matrix (the Weyl fields are the mass states).
 
     ``sarah: {unmixed: true | "dirac" | "majorana" | false}`` on the field decides. Default (not set):
     a field whose multiplet gives SEVERAL non-SM blocks, all with one state (the Sigma+- and Sigma0 of a
     single fermion triplet), is written without matrices, as in a hand-made model with one generation
-    of a triplet; a lone one-state block (m533's doubly charged Dirac state) keeps its 1x1 matrix."""
+    of a triplet, and so is the lone state of a vector-like pair of one generation (the doubly charged one of a
+    doublet with Y = -3/2, whose other component mixes with the charged leptons): with a 1x1 matrix the SPheno code
+    of SARAH does not compile ("Rank mismatch in argument 'mfx'", 23 Dec 2026). So is a lone Majorana state, such as one
+    singlet N that mixes with nothing (the same error for 'mxn', 25 Dec 2026). A lone Dirac state of one single
+    field (m533's doubly charged state of a real 5-plet) keeps its 1x1 matrix."""
     one = [b for b in fermion_blocks if not b.sm and b.kind in ("dirac", "majorana") and b.n == 1]
     for b in one:
         f = b.fields[0]
         opt = model.fields[f].sarah.get("unmixed", None)
         if opt is None:
             same = [x for x in fermion_blocks if not x.sm and x.fields and x.fields[0] == f]
-            auto = len(same) >= 2 and all(x.n == 1 for x in same)
-            ok = auto
+            pair = b.kind == "dirac" and len(set(b.fields)) == 2
+            ok = pair or b.kind == "majorana" or (len(same) >= 2 and all(x.n == 1 for x in same))
         else:
             ok = opt is True or (isinstance(opt, str) and opt.lower() == b.kind)
         if not ok:
             continue
         if b.kind == "dirac":
+            if b.Q == 0 and b.left[0].startswith("conj[") and not b.right[0].startswith("conj["):
+                b.left, b.right = b.right, b.left      # F -> {x0L, x0R}, whatever the order of the fields
             b.mass, b.mass_r, b.matrix, b.matrix_r = b.left[0], b.right[0], "", ""
         else:
             b.mass, b.matrix = b.states[0], ""

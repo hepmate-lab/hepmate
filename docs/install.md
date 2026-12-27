@@ -16,7 +16,7 @@ flavio, smelli, Sym2Int) are
 not installed by this line: a work folder starts without them. `hepmate doctor` says which ones are found,
 `hepmate init` adds an installation you already have (see [workspace](workspace.md)), and `hepmate get` downloads
 one (below, [The physics programs](#the-physics-programs-hepmate-get)). Mathematica is never downloaded: it needs
-your licence.
+your license.
 
 ## The line to paste
 
@@ -94,8 +94,8 @@ Every choice gets a work folder: `workspace.yaml` (no programs yet), `models/`, 
 | Choice | What is written | How to start |
 |---|---|---|
 | The app | a launcher: the menu of applications on Linux (`~/.local/share/applications/hepmate.desktop`), the Start menu and the desktop on Windows (`HEPmate.lnk`), `~/Applications/HEPmate.app` on macOS | open **HEPmate** from the menu; or `hepmate ui`. The first time, a guide sets up the language model, adds the physics programs you already have and copies an example model ([assistant](assistant.md#the-first-run)) |
-| Claude Code | `CLAUDE.md`, `.claude/skills/`, `.claude/settings.json` (permissions and the status line), `docs/`, `examples/` | open a terminal in the work folder and type `claude` |
-| Codex | `AGENTS.md`, `.agents/skills/`, `docs/`, `examples/` | open a terminal in the work folder and type `codex` |
+| Claude Code | `CLAUDE.md`, `.claude/skills/`, `.claude/agents/`, `.claude/settings.json` (permissions and the status line), `docs/`, `examples/` | open a terminal in the work folder and type `claude` |
+| Codex | `AGENTS.md`, `.agents/skills/`, `.codex/agents/`, `docs/`, `examples/` | open a terminal in the work folder and type `codex` |
 
 The agent files are the ones of the repository with `python -m hepmate` replaced by the installed command
 `hepmate`, so Claude Code, Codex and the app follow the same rules. Claude Code and Codex themselves are not
@@ -149,7 +149,7 @@ hepmate get micromegas --url file:///home/you/Downloads/micromegas_5.3.41.tgz --
 hepmate get higgstools --version 1.3   # the code and its two datasets, compiled into a virtual environment
 hepmate get zprime --version main      # Z'-explorer from GitHub (no releases: its default branch)
 hepmate get sym2int --version 2.4      # Sym2Int and the GroupMath that goes with it
-hepmate get mathematica           # only explains: Mathematica needs your licence
+hepmate get mathematica           # only explains: Mathematica needs your license
 ```
 
 `hepmate get PROGRAM` downloads a program and adds it to the work folder you are in (or `--workspace`). It always
@@ -157,7 +157,7 @@ asks which version: it lists the versions offered by the program's site, newest 
 marks the one HEPmate was validated with (proposed with Enter); any other one is shown as "not tested with HEPmate".
 Long lists show the 15 newest plus the validated one (`--list --all` shows them all); any version of the full list
 can be given with `--version`.
-Then it shows where the archive comes from, its size, its licence, where it is unpacked and what it replaces, and asks
+Then it shows where the archive comes from, its size, its license, where it is unpacked and what it replaces, and asks
 before doing anything. Without a terminal it does nothing unless `--version` and `--yes` are given; with `--json`
 and without `--yes` it only returns that plan (what an agent shows the user before asking).
 
@@ -303,13 +303,15 @@ The automatic tests use the Anubis page as hepforge served it (also with HTTP 40
 ## Updating and removing
 
 ```
+hepmate --version       # which HEPmate runs, and where it comes from
 hepmate update          # a new HEPmate, then the agent files and launchers of every work folder
 hepmate uninstall       # launchers and unchanged agent files, then HEPmate itself
 ```
 
 `update` reinstalls HEPmate (with the app's packages if they are installed) and then runs
 `hepmate update --files-only` with the new version. What it installs depends on where HEPmate came from (uv keeps
-the address): from a release, the latest release on GitHub (nothing is installed when it is already the latest one;
+the address; `hepmate --version` shows it under the version, for example `(github.com/hepmate-lab/hepmate v1.0.0)`,
+a local folder, or `(git COMMIT, FOLDER)` for a copy of the repository): from a release, the latest release on GitHub (nothing is installed when it is already the latest one;
 if GitHub cannot be asked, the installed release stays); from `main`, `main` again; from another address (a local
 folder, `git+https://...`), the same address again. `hepmate update --version 1.1.0` installs a given release,
 `--version latest` the latest one (also to move from `main` to the releases) and `--version main` the development
@@ -350,8 +352,8 @@ From a copy of the repository, nothing needs installing: `pip install -r require
 files from the repository; `hepmate update` then only rewrites the work folders (update the copy with `git pull`).
 
 The package is described in `pyproject.toml` (build backend hatchling). An installed HEPmate has no repository, so
-the wheel carries a copy of `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, `.claude/settings.json`, `docs/` and
-`examples/` in `hepmate/_shared/`; `hepmate/resources.py` finds them in either place.
+the wheel carries a copy of `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`,
+`docs/` and `examples/` in `hepmate/_shared/`; `hepmate/resources.py` finds them in either place.
 
 ## What has been tested
 

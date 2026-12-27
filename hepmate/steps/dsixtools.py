@@ -275,7 +275,7 @@ def matrix(blocks, name, n=3):
 
 def br_mu_to_e_gamma(Legamma):
     """BR(mu -> e gamma) from the LEFT coefficients L_{e gamma}^{pr} (3x3, GeV^-1):
-    Gamma = m_mu^3/(4 pi) (|L_12|^2 + |L_21|^2), normalised to Gamma(mu -> e nu nu)."""
+    Gamma = m_mu^3/(4 pi) (|L_12|^2 + |L_21|^2), normalized to Gamma(mu -> e nu nu)."""
     gamma = M_MU ** 3 / (4 * math.pi) * (abs(Legamma[0, 1]) ** 2 + abs(Legamma[1, 0]) ** 2)
     gamma_mu = G_F ** 2 * M_MU ** 5 / (192 * math.pi ** 3)
     return gamma / gamma_mu
@@ -367,9 +367,9 @@ NO_SM_SECTORS = ("lfv", "bnv", "lnv")
 
 
 def lfv_observable(obs):
-    """True for a flavio observable whose amplitude comes only from coefficients that violate lepton flavour, with
+    """True for a flavio observable whose amplitude comes only from coefficients that violate lepton flavor, with
     no SM part: a muon or a tau that decays or converts with no neutrino in the final state (mu->egamma, mu->eee,
-    CR(mu->e, Au), tau->mumumu, tau->phimu), or a meson that decays to two charged leptons of different flavour
+    CR(mu->e, Au), tau->mumumu, tau->phimu), or a meson that decays to two charged leptons of different flavor
     (KL->emu,mue, B+->Kmutau, Bs->emu, J/psi->etau, Upsilon(1S)->mutaugamma). Decays of Z, W, h and t are not
     counted: flavio computes them from the SMEFT, not from the LEFT."""
     m = _DECAY.match(obs.replace(" ", ""))
@@ -427,7 +427,7 @@ def no_sm_coefficient(name, sectors):
 
 
 def lfv_coefficient(name):
-    """True for a coefficient of the LEFT (WCxf name, WET basis JMS) that violates lepton flavour, counted on the
+    """True for a coefficient of the LEFT (WCxf name, WET basis JMS) that violates lepton flavor, counted on the
     charged leptons and the neutrinos together: VeeLL_1112, VeuLL_1211, egamma_12, VnueduLL_2111. Such a coefficient
     has no SM part, so a run of DsixTools needs no SM run to subtract when only these are wanted. Operators that
     violate baryon number (three kinds of fields) are not counted."""

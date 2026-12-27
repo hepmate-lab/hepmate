@@ -7,16 +7,16 @@ with ``ShiftRenCouplings``), stores the non-vanishing matching conditions and ev
 numerically at the parameter point of the YAML (``eft:`` block).
 
 Supported by the translation (more can be added):
-  * new scalars: SU(2) singlets and doublets (complex or real), colour singlets, triplets and antitriplets (a 3b
+  * new scalars: SU(2) singlets and doublets (complex or real), color singlets, triplets and antitriplets (a 3b
     field is declared with Bar@SU3c[fund], as in Matchete's S1S3LQs model), 1 or 3 generations; their mass is the
     coefficient of the bilinear term in the YAML;
   * new fermions: Majorana singlets (a Majorana mass term), and vector-like pairs E, Ec (a mass term between two
-    new fields; one Dirac field, as in Matchete's E_VLL model), SU(2) singlets or doublets, colour singlets,
-    triplets or antitriplets; 1 or 3 generations, with a flavour-diagonal mass;
+    new fields; one Dirac field, as in Matchete's E_VLL model), SU(2) singlets or doublets, color singlets,
+    triplets or antitriplets; 1 or 3 generations, with a flavor-diagonal mass;
   * interactions: scalar terms and Yukawas of any two left-handed Weyl fermions (SM or new) with scalars
     (N L eta, f L L h and g ec ec k* of the Zee-Babu model, Q L S1, uc ec S1*, Ec L H*, ...; see _term);
     SU(2) contractions as in SARAH (pairwise, in the order of the fields) or from the term's ``contraction``;
-    colour as triplet times antitriplet. A bilinear of a heavy and an SM fermion (mass mixing, m_Ee ec E) is left
+    color as triplet times antitriplet. A bilinear of a heavy and an SM fermion (mass mixing, m_Ee ec E) is left
     out and must be 0 at the point (it can be rotated away).
 The SM part (gauge, Yukawas, Higgs potential) is Matchete's own SM; YAML terms with SM
 fields only are left out. A model with any other gauge group is refused (``extra_gauge_groups``): Matchete's parent
@@ -83,7 +83,7 @@ def _mass_terms(model):
 
 
 def _colour(model, f):
-    """+1 for a colour triplet, -1 for an antitriplet, 0 for a colour singlet; None for anything else."""
+    """+1 for a color triplet, -1 for an antitriplet, 0 for a color singlet; None for anything else."""
     from ..groups import parse_rep
     cg = next((g for g, n in model.su if n == 3), None)
     if cg is None:
@@ -132,7 +132,7 @@ def _prepare(model):
             raise Unsupported(tr("{0}: for now only SU(2) singlets and doublets in the translation to Matchete", f.name))
         col = _colour(model, f)
         if col is None:
-            raise Unsupported(tr("{0}: only colour singlets, triplets and antitriplets in the translation to "
+            raise Unsupported(tr("{0}: only color singlets, triplets and antitriplets in the translation to "
                                  "Matchete", f.name))
         if f.gen not in (1, 3):
             raise Unsupported(tr("{0}: {1} generations (only 1 or 3)", f.name, f.gen))
@@ -143,7 +143,7 @@ def _prepare(model):
             names_ = [n for n, _ in model.declared[masses[f.name]]["fields"]]
             if names_[0] != names_[1]:
                 # a vector-like pair (f, partner): one Dirac field Psi whose left-handed part is the field that is
-                # not an antitriplet (the first of the mass term for colourless ones), as Matchete's E_VLL and
+                # not an antitriplet (the first of the mass term for colorless ones), as Matchete's E_VLL and
                 # S1S3LQs models do; the other one is the conjugate of its right-handed part
                 partner = names_[1] if names_[0] == f.name else names_[0]
                 pf = model.fields[partner]
@@ -158,7 +158,7 @@ def _prepare(model):
                 raise Unsupported(tr("{0}: new fermions only Majorana singlets or vector-like pairs (a mass term "
                                      "between two fields)", f.name))
         sym = _sym(f.name)
-        info[f.name] = {"sym": sym, "mass": "M" + sym, "d": d, "y": y, "flav": f.gen == 3, "colour": col,
+        info[f.name] = {"sym": sym, "mass": "M" + sym, "d": d, "y": y, "flav": f.gen == 3, "color": col,
                         "mass_term": masses[f.name], "fermion": f.is_fermion, "real": bool(f.real),
                         "partner": partner}
     if not info:
@@ -177,6 +177,19 @@ def _heavy_of(info, name):
     return None
 
 
+def _doublet_partner_sign(model, info, name):
+    """+1 or -1 for the partner Xc of a vector-like pair of SU(2) doublets, None for any other field.
+
+    The mass term is M eps_ab X_a Xc_b, and the Dirac field Psi of Matchete has a mass M Psibar Psi, so the conjugate
+    of its right-handed part is Psi_R^dagger_a = eps_ab Xc_b, an antidoublet: Xc_b = s eps_ab Psi_R^dagger_a with s = +1
+    when the mass term is written X Xc and -1 when it is written Xc X (eps_12 = +1)."""
+    h = _heavy_of(info, name)
+    if h is None or h[1] != "Rc" or info[h[0]]["d"] != 2:
+        return None
+    first = model.declared[info[h[0]]["mass_term"]]["fields"][0][0]
+    return -1 if first == name else 1
+
+
 def _mixing_terms(model, info):
     """Indices of the bilinears of a heavy fermion with an SM fermion (mass mixing, as m_Ee ec E): left out of the
     model file, as they can be rotated away; their value must be 0 (see ``point``)."""
@@ -193,8 +206,8 @@ def _mixing_terms(model, info):
 # Model file
 # ----------------------------------------------------------------------------
 def _field_expr(model, info, name, conj, idx, flav, cidx=None):
-    """Matchete expression of one field occurrence (Bar@ when conjugated); indices in Matchete's order: colour,
-    SU(2), flavour. The partner of a vector-like pair is written with the symbol of its Dirac field."""
+    """Matchete expression of one field occurrence (Bar@ when conjugated); indices in Matchete's order: color,
+    SU(2), flavor. The partner of a vector-like pair is written with the symbol of its Dirac field."""
     h = _heavy_of(info, name)
     if h:
         s = info[h[0]]["sym"]
@@ -221,14 +234,14 @@ def _part(model, info, name):
 
 
 def _colour_links(model, t, conj):
-    """{position: colour index name} pairing each triplet of the term with an antitriplet (after conjugation), in
-    the order of the fields; Unsupported for any other colour structure (three quarks with epsilon, octets)."""
+    """{position: color index name} pairing each triplet of the term with an antitriplet (after conjugation), in
+    the order of the fields; Unsupported for any other color structure (three quarks with epsilon, octets)."""
     open_, links = [], {}
     for j, (n, _) in enumerate(t["fields"]):
         c = _colour(model, model.fields[n])
         if not c:
             if c is None:
-                raise Unsupported(tr("{0}: only colour singlets, triplets and antitriplets in the translation to "
+                raise Unsupported(tr("{0}: only color singlets, triplets and antitriplets in the translation to "
                                      "Matchete", n))
             continue
         c = -c if conj[j] else c
@@ -239,13 +252,13 @@ def _colour_links(model, t, conj):
             a, _ = open_.pop(k)
             links[a] = links[j] = f"c{a}"
     if open_:
-        raise Unsupported(tr("{0}: colour contracted only as triplet times antitriplet in the translation to "
+        raise Unsupported(tr("{0}: color contracted only as triplet times antitriplet in the translation to "
                              "Matchete", t["coupling"]))
     return links
 
 
 def _term(model, info, t, k):
-    """Matchete expression of a YAML term (without coupling and factor), the coupling's flavour
+    """Matchete expression of a YAML term (without coupling and factor), the coupling's flavor
     indices, all index symbols used, and whether the expression is that of the hermitian conjugate
     of the term (then the coupling and the factor enter conjugated). ``k`` makes the index names
     unique.
@@ -261,12 +274,15 @@ def _term(model, info, t, k):
     The projector is written only when a heavy fermion is in the product (Matchete's SM fermions are chiral). The
     charge-conjugate field is written only as Bar[CConj[x]] ** y, the form of the example Lagrangians of Matchete
     0.6, so a term with two Rc fermions is passed as its hermitian conjugate: PlusHc[T] = PlusHc[T^dagger], with the
-    coupling conjugated (Bar), the factor conjugated and the scalars conjugated (k* -> k). The sum over both flavour
+    coupling conjugated (Bar), the factor conjugated and the scalars conjugated (k* -> k). The sum over both flavor
     indices is the one of the YAML term (sum over all a, b of c_ab O_ab): the coupling is given as its whole matrix
     (both halves, as hepmate.params writes it), so no factor 1/2 or 2 appears; only the part of c_ab with the
     symmetry of O_ab contributes.
 
-    Colour: a field in the 3b is declared with Bar@SU3c[fund], as in Matchete's S1S3LQs model, and each triplet of
+    SU(2): the partner of a vector-like doublet is an antidoublet in Matchete's field (``_doublet_partner_sign``), so
+    eps_ij L_i Xc_j is Bar[X[i]] l[i], with no epsilon, and Xc_i phi*_i has one.
+
+    Color: a field in the 3b is declared with Bar@SU3c[fund], as in Matchete's S1S3LQs model, and each triplet of
     the term shares its index with an antitriplet (``_colour_links``)."""
     from ..contractions import parse
     fields = t["fields"]
@@ -303,11 +319,21 @@ def _term(model, info, t, k):
     used = {j for l in links for j in l}
     if any(dbl[j] and j not in used for j in range(len(fields))):
         raise Unsupported(tr("{0}: incomplete SU(2) contraction", t['coupling']))
-    cg = []
+    cg, sign = [], 1
+    # the partner of a heavy vector-like doublet is written with the conjugate field, an antidoublet; with
+    # Xc_b = s eps_ab Xbar_a, eps_ij A_i Xc_j = s A_i Xbar_i, eps_ij Xc_i A_j = -s Xbar_j A_j,
+    # Xc_i phi*_i = s eps_ai Xbar_a phi*_i and eps_ij Xc_i Yc_j = s s' eps_ab Xbar_a Ybar_b
+    partner = [_doublet_partner_sign(model, info, n) for n, _ in fields]
+    low = [cj != (s is not None) for cj, s in zip(conj, partner)]
     for a, b in links:
-        if conj[a] != conj[b]:
+        sign *= (partner[a] or 1) * (partner[b] or 1)
+        if fields[a][1] == fields[b][1]:
+            sign *= -1 if partner[a] is not None and partner[b] is None else 1
+        else:
+            sign *= -1 if partner[b] is not None else 1
+        if low[a] != low[b]:
             idx[b] = idx[a]                                  # Bar@X[i] Y[i]
-        elif conj[a]:
+        elif low[a]:
             cg.append(f"CG[eps[SU2L],{{{idx[a]},{idx[b]}}}]")      # two conjugated doublets
         else:
             cg.append(f"Bar@CG[eps[SU2L],{{{idx[a]},{idx[b]}}}]")  # two unconjugated doublets
@@ -325,12 +351,12 @@ def _term(model, info, t, k):
         if (ka, kb) in (("Rc", "L"), ("L", "Rc")):
             parts.append(fx(a, True) + ("**PL**" if heavy else "**") + fx(b, False))
         else:
-            # L L, or the hermitian conjugate of Rc Rc; the first copy carries the first flavour (and SU(2)) index,
+            # L L, or the hermitian conjugate of Rc Rc; the first copy carries the first flavor (and SU(2)) index,
             # as in the YAML (and SARAH) order
             proj = ("**PR**" if dagger else "**PL**") if heavy else "**"
             parts.append("Bar@CConj[" + fx(a, False) + "]" + proj + fx(b, False))
     syms = sorted({x for x in idx + flav + col if x})
-    return " ".join(cg + parts), [f for f in flav if f], syms, dagger
+    return " ".join((["(-1)"] if sign < 0 else []) + cg + parts), [f for f in flav if f], syms, dagger
 
 
 def _conj_factor(factor):
@@ -352,7 +378,7 @@ def render_model(model):
     L = ["(* Generated by hepmate (matchete.py) from the YAML model. *)",
          "(* SM part: Matchete's own SM model file. *)", "", 'ParentModel["SM"];', ""]
     for n, i in info.items():
-        ind = ({1: ["SU3c[fund]"], -1: ["Bar@SU3c[fund]"]}.get(i["colour"], []) +
+        ind = ({1: ["SU3c[fund]"], -1: ["Bar@SU3c[fund]"]}.get(i["color"], []) +
                (["SU2L[fund]"] if i["d"] == 2 else []) + (["Flavor"] if i["flav"] else []))
         opts = [f"Indices->{{{', '.join(ind)}}}"]
         if i["y"] != 0:
@@ -464,11 +490,11 @@ def point(model, point=None, values=None, per_point_scale=False):
             raise ValueError(tr("eft.point: the value of {0} is missing (mass of {1})", t['coupling'], n))
         v, fac = p[t["coupling"]], float(Fraction(t["factor"]))
         if i["fermion"] and i["partner"]:
-            # Dirac mass of a vector-like pair: flavour diagonal; its phases go into the partner (Ec -> Ec e^{-i phi})
+            # Dirac mass of a vector-like pair: flavor diagonal; its phases go into the partner (Ec -> Ec e^{-i phi})
             a = np.array(v, dtype=complex)
             if a.ndim == 2:
                 if a.shape[0] != a.shape[1] or np.max(np.abs(a - np.diag(np.diag(a)))) > 1e-12 * max(1.0, np.max(np.abs(a))):
-                    raise ValueError(tr("{0}: the Dirac mass of {1} must be flavour-diagonal in the translation to "
+                    raise ValueError(tr("{0}: the Dirac mass of {1} must be flavor-diagonal in the translation to "
                                         "Matchete", t['coupling'], n))
                 a = np.diag(a)
             m = fac * np.atleast_1d(a)
@@ -691,8 +717,8 @@ def _prelude(matchete_dir, model_file, out_dir, eft_order, loop_order, pdir, cap
 
 def _numeric_setup(coef_timeout, t):
     """Mathematica lines that prepare the numerical evaluation and do not depend on the point: the
-    flavour indices of the matching conditions expanded, the temporary couplings of
-    AppendEffectiveCouplingsDefs substituted and the SM Yukawas renamed to the renormalisable ones
+    flavor indices of the matching conditions expanded, the temporary couplings of
+    AppendEffectiveCouplingsDefs substituted and the SM Yukawas renamed to the renormalizable ones
     (``mcFl0``), and the evaluation function ``mcNum`` (numbers first, loop functions
     afterwards, as ExportWCxf does). A symbolic Coupling[...] is held so that N does not turn its
     integer indices into reals."""
@@ -711,7 +737,7 @@ def _numeric_setup(coef_timeout, t):
          'mcFl = KeyDrop[mcFl, Keys[mcTmpRules]];',
          'mcFl = (# //. mcTmpRules) & /@ mcFl;',
          'mcSMn = Names["*`NumericReplacementsSM"]; mcSMp = Names["*`ParametersSM"];',
-         # SM Yukawas of the matching conditions = the renormalisable Yukawas (celH, cquH, cdqH) that
+         # SM Yukawas of the matching conditions = the renormalizable Yukawas (celH, cquH, cdqH) that
          # NumericReplacementsSM fixes from the masses (their difference is of higher loop order)
          'mcFl0 = (# /. {Coupling[Ye, i_, o_] :> Coupling[celH, i, o], Coupling[Yu, i_, o_] :> Coupling[cquH, i, o], '
          'Coupling[Yd, i_, o_] :> Coupling[cdqH, i, o]}) & /@ mcFl;',
@@ -745,7 +771,7 @@ def _numeric_setup(coef_timeout, t):
          '  If[!ListQ[mcSM], mcEmit["HEPMATE_NOSM"]; mcSM = {}];',
          # NumericReplacementsSM names the Higgs parameters as in the EFT (cH2 = mu_EW^2 = m_h^2/2, cH4 = m_h^2/v^2);
          # the UV model has those of Matchete's SM (mu2, lambda; V = -mu2 |H|^2 + lambda/2 |H|^4, the same
-         # normalisation). Without them every coefficient with a Higgs-mass insertion stayed symbolic and did not
+         # normalization). Without them every coefficient with a Higgs-mass insertion stayed symbolic and did not
          # reach DsixTools (12 Dec 2026, vector-like lepton: C_Hl1, the leading one)
          # (the values from ParametersSM, as NumericReplacementsSM takes them; the symbols matched by their names,
          # whatever their context, as for hbar; ToExpression["cH2"] did not find them)
@@ -1162,7 +1188,7 @@ def scotogenic_weinberg(lam5, yN, MN, Meta, v=246.22):
 V_EW = 246.22   # GeV, <H0> = v/sqrt(2)
 
 # Warsaw-basis Wilson coefficients in Matchete's SMEFT_Warsaw model (the other keys of the
-# matching conditions are shifts of renormalisable couplings: cH2, cH4, Yukawas, gauge)
+# matching conditions are shifts of renormalizable couplings: cH2, cH4, Yukawas, gauge)
 DIM5 = {"cllHH"}
 DIM6 = {"cG", "cGt", "cW", "cWt", "cHG", "cHGt", "cHW", "cHWt", "cHB", "cHBt", "cHWB", "cHWtB", "cH",
         "cHBox", "cHD", "ceH", "cuH", "cdH", "ceW", "ceB", "cuG", "cuW", "cuB", "cdG", "cdW", "cdB",
@@ -1241,7 +1267,7 @@ def neutrino_observables(values, v=V_EW):
     """Light-neutrino masses and mixing from the Weinberg coefficient of a point: m_ν = -C_llHH v²
     at the matching scale (no running), brought to the mass basis by a Takagi factorization.
 
-    The flavour indices are those of the model (charged-lepton mass basis, as for the LFV observables
+    The flavor indices are those of the model (charged-lepton mass basis, as for the LFV observables
     of the chain). Masses in ascending order a < b < c: normal ordering (1, 2, 3) = (a, b, c) when
     m_b² - m_a² < m_c² - m_b², else inverted ordering (3, 1, 2) = (a, b, c). Then, as usual,
     s13² = |U_e3|², s12² = |U_e2|²/(1 - s13²), s23² = |U_μ3|²/(1 - s13²), Δm²_21 = m2² - m1² and

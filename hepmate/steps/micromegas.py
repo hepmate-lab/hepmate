@@ -181,7 +181,7 @@ def dd_limit_functions(mo_dir):
 def add_dd_limits(text, functions):
     """The driver with a block that prints sigma_SI on xenon and the limits ``functions`` at the dark-matter mass
     (before it closes its files), and whether it changed. sigma_SI on xenon: the amplitudes on protons and neutrons
-    weighted with Z = 54, A - Z = 77 (A = 131), with the normalisation of SARAH's driver."""
+    weighted with Z = 54, A - Z = 77 (A = 131), with the normalization of SARAH's driver."""
     if not functions or DD_MARK in text:
         return text, False
     m = re.search(r"\n[ \t]*fclose\(channels\);", text)

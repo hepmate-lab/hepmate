@@ -222,7 +222,7 @@ def warnings(model):
         out.append(tr("The VEVs break {0} global continuous symmetry(ies) of the Lagrangian spontaneously (a Majoron, an "
                       "axion, ...): {0} massless CP-odd state(s) at tree level besides the electroweak Goldstones. "
                       "SPheno's two-loop Higgs corrections give them a mass, so hepmate spheno turns them off "
-                      "(SPHENOINPUT 7 = 1); a massless state makes SPheno's flavour observables unreliable, and "
+                      "(SPHENOINPUT 7 = 1); a massless state makes SPheno's flavor observables unreliable, and "
                       "hepmate spheno checks the spectrum.", n)
                    + " [spheno.majoron] (" + doc_link("spheno.majoron") + ")")
     return out
@@ -822,7 +822,7 @@ def particle_entries(model):
     for b in p.fermion_blocks:
         if b.kind in ("majorana", "dirac") and (b.matrix or b.sm):
             for w in ([b.mass] + ([b.mass_r] if b.kind == "dirac" else [])):
-                if not b.sm or w == "VL":
+                if not b.sm or w in ("VL", "VR"):
                     weyl.append(f'  {{{w}, {{LaTeX -> "{w}"}}}}')
     # scalar mixing blocks of the SM Higgs and their Goldstones
     over = model.sarah.get("pdg", {}) or {}
@@ -1087,7 +1087,7 @@ def sarah_symbols(model):
 
 
 def block_local_names(model):
-    """The names the model gives SARAH that SARAH localises with Block[] while it computes the vertices
+    """The names the model gives SARAH that SARAH localizes with Block[] while it computes the vertices
     (SARAH_BLOCK_LOCALS): sorted, empty when there are none."""
     try:
         names = set(sarah_symbols(model))

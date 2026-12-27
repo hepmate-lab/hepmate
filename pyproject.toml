@@ -52,6 +52,7 @@ packages = ["hepmate"]
 "CLAUDE.md" = "hepmate/_shared/CLAUDE.md"
 "AGENTS.md" = "hepmate/_shared/AGENTS.md"
 ".claude/skills" = "hepmate/_shared/skills"
+".claude/agents" = "hepmate/_shared/agents"
 ".claude/settings.json" = "hepmate/_shared/claude-settings.json"
 "docs" = "hepmate/_shared/docs"
 "examples" = "hepmate/_shared/examples"

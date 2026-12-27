@@ -2,7 +2,7 @@
 
 Physics results come from the programs of the chain. Around them there is often a calculation to do: an input to
 prepare (a unit conversion, a coupling fixed by a relation, a loop integral, a Yukawa matrix from a
-parametrisation) or outputs to combine (a ratio, a difference, a comparison with a limit). A language model must not
+parametrization) or outputs to combine (a ratio, a difference, a comparison with a limit). A language model must not
 do it in its head, so this command does it and shows what it did.
 
 The statements are parsed with :mod:`ast` and only a whitelist is evaluated, by this module (there is no ``eval``):
@@ -131,7 +131,7 @@ def _linalg(f):
 
 
 def _takagi(m):
-    """takagi(M) = (masses, U) with U^T M U = diag(masses), masses >= 0 (HEPmate's own factorisation)."""
+    """takagi(M) = (masses, U) with U^T M U = diag(masses), masses >= 0 (HEPmate's own factorization)."""
     from .params import takagi
     U, masses = takagi(_matrix(m))
     return masses, U
@@ -233,7 +233,7 @@ def _B0(p2, m1s, m2s, mu2, notes):
     if m1s < 0 or m2s < 0:
         raise CalcError("B0: the squared masses must not be negative")
     if p2 == 0 and m1s == 0 and m2s == 0:
-        raise CalcError("B0(0, 0, 0) is scaleless (zero in dimensional regularisation: the IR and UV poles cancel)")
+        raise CalcError("B0(0, 0, 0) is scaleless (zero in dimensional regularization: the IR and UV poles cancel)")
     a, b, c = p2, m1s - m2s - p2, m2s                     # Δ(x) = a x² + b x + c
     roots = []
     if a != 0:

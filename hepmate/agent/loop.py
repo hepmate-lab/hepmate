@@ -9,7 +9,7 @@ instructions during long scans), and at the step limit the model is asked once m
 stands. The front end
 (terminal or interface) sees what happens through ``on_event(kind, **data)`` and answers confirmations through
 ``confirm(reason, details) -> bool``. An interface stops a turn with ``cancel()`` (from another thread): ``ask``
-then raises ``Cancelled`` at the next piece of the model's answer, before the next step or tool, or while a tool
+then raises ``Canceled`` at the next piece of the model's answer, before the next step or tool, or while a tool
 waits for a command (the command itself keeps running as a background job).
 """
 import json
@@ -67,7 +67,7 @@ class Agent:
         self.messages = [{"role": "system", "content": self.system}]
 
     def ask(self, text):
-        """Process one user message; returns the final answer (tool calls happen on the way). Raises Cancelled
+        """Process one user message; returns the final answer (tool calls happen on the way). Raises Canceled
         if ``cancel()`` is called meanwhile; the conversation is then left consistent for the next message."""
         self.cancel_event.clear()
         rearm = getattr(self.provider, "rearm", None)

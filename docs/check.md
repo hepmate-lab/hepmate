@@ -35,9 +35,10 @@ The exit code is 0 if anomalies and declared terms are fine, 1 otherwise.
 - **Accidental symmetries**: global U(1)s and discrete factors (Smith normal form).
 - **Symmetries after breaking**: the phase group that leaves the VEVs invariant; **dark symmetries**
   (trivial on the SM), their sectors, the stable state and the neutral dark-matter candidates (with a
-  warning if a sector has only charged or coloured states).
+  warning if a sector has only charged or colored states).
 - **L and B**: whether conserved (with the assignment to the new fields) or which terms break them, and
-  whether the breaking needs their simultaneous presence; (−1)^L parity; the Weinberg operator;
+  whether the breaking needs their simultaneous presence; the fields whose VEVs break a number that the
+  Lagrangian conserves (a gauged B−L, a singlet Majoron); (−1)^L parity; the Weinberg operator;
   dimension-6 B-violating operators (proton decay).
 - **Neutrino masses**: searches diagrams with the declared vertices; minimal order (tree, 1 loop,
   2 loops) and the couplings and internal fields of the minimal diagram.

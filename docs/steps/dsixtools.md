@@ -46,7 +46,7 @@ DsixTools is also the runner of the EFT chain of `hepmate flavio` and of scans, 
 a WCxf file written with full precision. That path does not read the SLHA files of this step, and it should not: in
 DsixTools 2.1 the block `WCeeVLR` of `Output_EWmatcher.dat` and `Output_LEFTrunner.dat` is not usable (its writer uses
 the index list of a general 3×3×3×3 array, its comments say `neelr`, and its rows show values of other operators, such
-as those of `WCNUVLR`, at lepton-flavour-violating positions, as seen on a point of the Zee-Babu model). This step
+as those of `WCNUVLR`, at lepton-flavor-violating positions, as seen on a point of the Zee-Babu model). This step
 only reads the dipole `WCEGAMMA` and the Weinberg operator ([`dsixtools.eevlr_slha`](../known-limitations.md#dsixtools.eevlr_slha)).
 
 Running the SMEFT between 5 TeV and M_Z lowers the neutrino mass by 9 % and the BR by 13 % in the Scotogenic

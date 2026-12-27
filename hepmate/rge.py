@@ -57,7 +57,7 @@ def beta_coefficients(model, only=None):
 
 
 def _alpha_inv_mz(model, values):
-    """alpha^-1(M_Z) per gauge group name (hypercharge in its own, non-GUT normalisation)."""
+    """alpha^-1(M_Z) per gauge group name (hypercharge in its own, non-GUT normalization)."""
     y, w = model.electric.get("Y_of"), model.electric.get("T3_of")
     if isinstance(w, (list, tuple)):            # SU(2)_L is a diagonal subgroup: no factor is SU(2)_L
         w = None
@@ -93,7 +93,7 @@ def running(model, values=None, threshold=MZ):
         b_low[u] = low["u1"][(u, u)]
     a0 = _alpha_inv_mz(model, vals)
     y = model.electric.get("Y_of")
-    gut = {}                                  # GUT normalisation of the hypercharge (5/3)
+    gut = {}                                  # GUT normalization of the hypercharge (5/3)
     lt = math.log(max(threshold, MZ) / MZ)
 
     def alpha_inv(g, mu):

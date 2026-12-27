@@ -336,6 +336,23 @@ def test_status_knows_the_salts_of_the_stages(ws, monkeypatch):
     assert rows(ws)["micromegas"]["state"] == runinfo.OK
 
 
+@pytest.mark.posix_shell
+@pytest.mark.skipif(shutil.which("make") is None, reason="make not available")
+def test_status_outdates_the_sarah_output_of_version_1_0_0(ws):
+    """Its records have the salt "5." (none for ``sarah``), so SARAH and what reads its files are outdated."""
+    simulate(ws, "sarah:spheno")
+    assert hm.main(["spheno", "models/scoto.yaml", "--build", "--run"]) == 0
+    r = rows(ws)
+    assert all(r[k]["state"] == runinfo.OK for k in ("sarah:spheno", "spheno:build", "spheno"))
+    ledger = ws.root / "results" / NAME / "runs.json"
+    data = json.loads(ledger.read_text(encoding="utf-8"))
+    data["sarah:spheno"]["salt"] = "5."
+    ledger.write_text(json.dumps(data), encoding="utf-8")
+    r = rows(ws)
+    assert all(r[k]["state"] == runinfo.OUTDATED for k in ("sarah:spheno", "spheno:build", "spheno"))
+    assert "HEPmate changed what this stage computes" in r["sarah:spheno"]["reasons"]
+
+
 def test_salt_since_follows_the_salts():
     """Whoever bumps a salt updates SALT_SINCE (the date its value came in), and ``all`` hashes the same salts."""
     from hepmate import pipeline

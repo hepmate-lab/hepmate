@@ -184,7 +184,7 @@ def test_set_value(model):
 
 
 def test_sarah_index_order_differs_from_yaml(tmp_path):
-    """A flavoured scalar comes first in SARAH's index order: the SLHA key is permuted."""
+    """A flavored scalar comes first in SARAH's index order: the SLHA key is permuted."""
     def change(d):
         for f in d["fields"]:
             if f["name"] == "eta":
@@ -284,7 +284,7 @@ def test_eft_point_non_diagonal_majorana_mass(model, tmp_path):
     y = np.array(pm.number(pt["y_N"]), dtype=complex)
     r = np.random.default_rng(5)
     Q, _ = np.linalg.qr(r.normal(size=(3, 3)) + 1j * r.normal(size=(3, 3)))
-    # flavour basis: N' = Q^T-rotated, M_flav = Q* D Q^dagger (so Q^T M_flav Q = D), y_flav = Q* y
+    # flavor basis: N' = Q^T-rotated, M_flav = Q* D Q^dagger (so Q^T M_flav Q = D), y_flav = Q* y
     # (the YAML's mass term is -(-1/2) M N N: B = M)
     Mf = Q.conj() @ np.diag(D) @ Q.conj().T
     yf = Q.conj() @ y
@@ -692,7 +692,7 @@ def test_split_refuses_an_antisymmetric_pair(tmp_path):
     p.write_text(yaml.safe_dump(d, sort_keys=False, allow_unicode=True), encoding="utf-8")
     m = load_model(str(p))
     assert pm.pair_symmetry(m, [t for t in m.declared if t["coupling"] == "y_T"][0]) == "antisymmetric"
-    with pytest.raises(NotImplementedError, match="symmetric in flavour"):
+    with pytest.raises(NotImplementedError, match="symmetric in flavor"):
         for_sarah(m)
 
 

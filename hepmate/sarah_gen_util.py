@@ -29,7 +29,7 @@ RESERVED = {
     "Dimensions", "Array", "Diagonal", "Eigenvalues", "Eigenvectors", "Integrate", "Derivative", "Exponent",
 }
 
-# Symbols that SARAH localises with Block[] (dynamic scope) in routines that evaluate the model: while they run, a
+# Symbols that SARAH localizes with Block[] (dynamic scope) in routines that evaluate the model: while they run, a
 # particle, field or parameter of the same name loses its definitions. MakeVertexListFun (Package/deriveModel.m,
 # Block[{s1,s2,s3,s4,s5,s6,fin,iteration,starttime}], SARAH 4.15) computes every vertex: a leptoquark whose
 # component was called s1 got no vertex at all, so SPheno had no coupling of it (no decays, no loop corrections, no
@@ -177,7 +177,7 @@ def short_plain(sym, room=6):
 
 
 def _strip_norm(t):
-    """Remove an overall normalisation like '/Sqrt[2]' after a matrix of components."""
+    """Remove an overall normalization like '/Sqrt[2]' after a matrix of components."""
     return re.sub(r"\}\s*/\s*Sqrt\[\d+\]\s*$", "}", str(t).strip())
 
 
@@ -269,7 +269,7 @@ def _binom(n, k):
 def nplet_info(model, f):
     """Symmetric-tensor form of an SU(2)_L multiplet with d >= 4 components, as SARAH needs it
     (the multiplet is a rank d-1 tensor with doublet indices; entry with k indices equal to
-    2 holds the component with T3 = (d-1)/2 - k, normalised by 1/sqrt(binomial(d-1, k))).
+    2 holds the component with T3 = (d-1)/2 - k, normalized by 1/sqrt(binomial(d-1, k))).
 
     For a real multiplet (Y = 0, d odd) the negative-charge components are the conjugates of
     the positive ones and the phases satisfy T* = s eps...eps T (s = -(-1)^((d-1)/2)), so that
@@ -379,7 +379,7 @@ def _triplet_info(model, f):
 
 
 def _singlet_component(model, f):
-    """The component of a scalar SU(2) singlet (gauge singlet, or with colour or charge) without 'components': the field's name in small letters (S -> s, as
+    """The component of a scalar SU(2) singlet (gauge singlet, or with color or charge) without 'components': the field's name in small letters (S -> s, as
     in SARAH's own singlet models), or with a 0 if that is the same name. It cannot be the name of the field: with
     field and component both called S, SARAH's MakeCHep stopped on Extract::psl1 and then hung for an hour
     (singlet dark matter written by an agent, 14 Dec 2026; MakeSPheno was not affected). Nor one of
@@ -407,7 +407,7 @@ def components(model, f):
     if not f.is_fermion and gauge_singlet:
         return _singlet_component(model, f)
     if not f.is_fermion and model.electric.get("T3_of") and str(f.reps.get(model.electric["T3_of"], "1")) == "1":
-        # an SU(2) singlet with colour or charge (the leptoquark S1, a charged singlet): the same rule (S1 -> s10,
+        # an SU(2) singlet with color or charge (the leptoquark S1, a charged singlet): the same rule (S1 -> s10,
         # since s1 is one of SARAH_BLOCK_LOCALS); 14 Dec 2026, an agent had to add the component by hand
         return _singlet_component(model, f)
     if not f.is_fermion and model.electric.get("T3_of"):

@@ -70,7 +70,7 @@ def test_wheel_contains_the_shared_files(tmp_path):
     assert r.returncode == 0, r.stderr
     names = zipfile.ZipFile(next(tmp_path.glob("*.whl"))).namelist()
     for n in ("hepmate/_shared/CLAUDE.md", "hepmate/_shared/AGENTS.md", "hepmate/_shared/claude-settings.json",
-              "hepmate/_shared/skills/analyze-model/SKILL.md", "hepmate/_shared/examples/scotogenic.yaml",
+              "hepmate/_shared/skills/analyze-model/SKILL.md", "hepmate/_shared/agents/model-runner.md", "hepmate/_shared/examples/scotogenic.yaml",
               "hepmate/_shared/docs/model-format.md", "hepmate/locales/es.json", "hepmate/data/references.json"):
         assert n in names, n
     assert not [n for n in names if "__pycache__" in n]
@@ -80,12 +80,13 @@ def test_wheel_contains_the_shared_files(tmp_path):
 def test_agent_files_use_the_installed_command():
     files = installer.files_for(["claude", "codex"])
     for rel in ("CLAUDE.md", "AGENTS.md", ".claude/settings.json", ".claude/skills/analyze-model/SKILL.md",
-                ".agents/skills/scan-and-fit/SKILL.md", "docs/model-format.md", "docs/steps/spheno.md",
+                ".agents/skills/scan-and-fit/SKILL.md", ".claude/agents/model-runner.md",
+                ".codex/agents/result-reviewer.toml", "docs/model-format.md", "docs/steps/spheno.md",
                 "examples/scotogenic.yaml"):
         assert rel in files, rel
     assert not [r for r in files if r.startswith("docs/manual") or r.startswith("docs/assets") or r.endswith(".py")]
     for rel, data in files.items():
-        if rel.endswith((".md", ".json")) and not rel.startswith("docs/"):
+        if rel.endswith((".md", ".json", ".toml")) and not rel.startswith("docs/"):
             assert b"python -m hepmate" not in data and b"python3 -m hepmate" not in data, rel
     assert files["CLAUDE.md"].startswith(b"<!-- Written by 'hepmate install'")
     assert files[".claude/skills/analyze-model/SKILL.md"].startswith(b"---\n")     # front matter stays first
@@ -95,6 +96,45 @@ def test_agent_files_use_the_installed_command():
     assert {"Bash(hepmate clean:*)", "Bash(hepmate reset:*)"} <= set(st["permissions"]["ask"])
     assert {"Bash(hepmate install:*)", "Bash(hepmate uninstall:*)", "Edit(./docs/**)"} <= set(st["permissions"]["deny"])
     assert set(installer.files_for(["ui"])) == set()
+
+
+def toml_strings(text):
+    """The keys of a file of .codex/agents/ (Python 3.10 has no tomllib)."""
+    import re
+    d = {k: json.loads(v) for k, v in re.findall(r'^(\w+) = (".*")$', text, re.M)}
+    d["developer_instructions"] = re.search(r"^developer_instructions = '''\n(.*)'''\n\Z", text, re.M | re.S).group(1)
+    try:
+        import tomllib
+    except ImportError:
+        return d
+    assert tomllib.loads(text) == d
+    return d
+
+
+def test_subagents():
+    """The two roles for work with several agents (25 Dec 2026): the same text for Claude Code and Codex, no tool that
+    writes, and used only when the user asks."""
+    import yaml
+    files = installer.files_for(["claude", "codex"])
+    names = {Path(r).stem for r in files if r.startswith(".claude/agents/")}
+    assert names == {"model-runner", "result-reviewer"} == {Path(r).stem for r in files if r.startswith(".codex/agents/")}
+    for name in names:
+        head, body = files[f".claude/agents/{name}.md"].decode("utf-8").split("---\n", 2)[1:]
+        meta = yaml.safe_load(head)
+        codex = toml_strings(files[f".codex/agents/{name}.toml"].decode("utf-8"))
+        assert meta["name"] == name and codex["name"] == name.replace("-", "_")
+        assert codex["description"] == meta["description"] and codex["developer_instructions"] == body.strip() + "\n"
+        assert "only when the user explicitly asks" in meta["description"]
+        tools = {x.strip() for x in meta["tools"].split(",")}
+        assert not tools & {"Write", "Edit", "NotebookEdit", "Agent"}
+        assert ("Bash" in tools) == (name == "model-runner")
+        for skill in str(meta.get("skills") or "").split():
+            assert f".claude/skills/{skill}/SKILL.md" in files
+        for rules in ("CLAUDE.md", "AGENTS.md"):
+            text = files[rules].decode("utf-8")
+            assert f"`{name}`" in text and f"`{codex['name']}`" in text and "only when the user asks" in text
+    only = installer.files_for(["claude"])
+    assert ".claude/agents/model-runner.md" in only and not [r for r in only if r.startswith(".codex")]
 
 
 def test_parse_targets():
@@ -116,6 +156,7 @@ def test_prepare_update_and_remove(home, monkeypatch):
     rep = installer.prepare(root, ["ui", "claude"], "es")
     assert rep["created"] and (root / "workspace.yaml").is_file() and (root / "models").is_dir()
     assert (root / "CLAUDE.md").is_file() and (root / ".claude" / "skills" / "write-model-yaml" / "SKILL.md").is_file()
+    assert (root / ".claude" / "agents" / "model-runner.md").is_file() and not (root / ".codex").exists()
     assert not (root / "AGENTS.md").exists()
     desktop = home / "share" / "applications" / "hepmate.desktop"
     assert rep["shortcuts"] == [str(desktop)] and str(root) in desktop.read_text(encoding="utf-8")
@@ -142,11 +183,12 @@ def test_prepare_update_and_remove(home, monkeypatch):
     rep = installer.prepare(root, ["codex"], "es")                            # Claude Code dropped
     assert not (root / "CLAUDE.md").exists() and not (root / ".claude").exists()
     assert (root / "docs").is_dir() and (root / "AGENTS.md").is_file()
+    assert (root / ".codex" / "agents" / "model-runner.toml").is_file()
 
     (root / "AGENTS.md").write_text("changed\n", encoding="utf-8")
     assert installer.uninstall_main(["--yes", "--keep-package"]) == 0
     assert (root / "AGENTS.md").read_text(encoding="utf-8") == "changed\n"                    # changed by the user: kept
-    assert not (root / "docs").exists() and not (root / ".agents").exists() and not (root / ".hepmate-install.json").exists()
+    assert not (root / "docs").exists() and not (root / ".agents").exists() and not (root / ".codex").exists() and not (root / ".hepmate-install.json").exists()
     assert (root / "models" / "m.yaml").is_file() and (root / "workspace.yaml").is_file()
     assert not (home / "config" / "install.json").exists()
 

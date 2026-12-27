@@ -75,7 +75,7 @@ _L = [
                "be the point chosen), this points to an error in the matching of the generated SPheno code or in "
                "the model; the numbers of this spectrum are not reliable"),
     Limitation("spheno.light_states", "SPheno", "unreliable", "warns",
-               "SPheno's flavour observables (FlavorKit: blocks FlavorKitQFV, FlavorKitLFV, SPhenoLowEnergy) integrate "
+               "SPheno's flavor observables (FlavorKit: blocks FlavorKitQFV, FlavorKitLFV, SPhenoLowEnergy) integrate "
                "out every new state at zero momentum: a new boson lighter than the B meson enters as 1/m^2, and those "
                "observables are not reliable (a massless axion gave BR(B_s->mu mu) above 1)"),
     Limitation("spheno.splittings", "SPheno", "unreliable", "warns",
@@ -95,7 +95,7 @@ _L = [
                "SPheno does not compute h -> Z gamma: HiggsTools gets the SM value"),
     Limitation("spheno.hgg", "SPheno", "unreliable", "works_around",
                "with SPHENOINPUT 522 = 1 (SARAH's default) SPheno's effective hgg coupling is about 2 % above 1 even "
-               "without new coloured states, because the loop of the b quark takes the Yukawa coupling at the Higgs "
+               "without new colored states, because the loop of the b quark takes the Yukawa coupling at the Higgs "
                "mass with the mass m_b(m_b); HEPmate sets 522 = 0"),
     Limitation("spheno.filenames", "SPheno", "environment", "works_around",
                "SPheno keeps only 120 characters of a file name"),
@@ -105,9 +105,13 @@ _L = [
                "CheckModel[] (PossibleTerms) is not reliable for non-supersymmetric models: it can report terms that "
                "are zero or not Lorentz invariant as missing"),
     Limitation("sarah.block_names", "SARAH", "stop", "stops",
-               "SARAH localises the symbols s1 to s6, fin, iteration and starttime with Block[] while it computes the "
+               "SARAH localizes the symbols s1 to s6, fin, iteration and starttime with Block[] while it computes the "
                "vertices (MakeVertexList): a particle, field or coupling with one of these names gets no vertex at all, "
                "and SPheno then has no coupling of it, with no error; HEPmate refuses these names"),
+    Limitation("sarah.complex_matrices", "SARAH", "stop", "works_around",
+               "the SPheno code of SARAH 4.15.5 reads the imaginary part of a non-square complex matrix (a Yukawa of two new "
+               "fermions with the three lepton doublets, say) as a square one, and SPheno stops while reading the input; HEPmate "
+               "corrects the size in its copy of the code before compiling"),
     Limitation("spheno.no_couplings", "SARAH/SPheno", "unreliable", "warns",
                "the generated SPheno code has no coupling of a new state: SPheno treats it as a free particle (no "
                "decays, no loop corrections to its mass, no contribution to any observable), so the numbers that "
@@ -393,7 +397,7 @@ def _couples_to_leptons(model):
 def lepton_flavours_coupled(model):
     """The lepton generations (1-based) that the couplings of new fields to L or ec reach with a non-zero value, at
     the base point or at any point of ``points:``; None when it cannot be told (then assume several). With one
-    generation there is no lepton flavour violation, so ℓ -> 3ℓ is zero and spheno.lto3l does not matter."""
+    generation there is no lepton flavor violation, so ℓ -> 3ℓ is zero and spheno.lto3l does not matter."""
     import numpy as np
     from .analysis import sm_fields
     from . import params as pm
@@ -682,7 +686,7 @@ def for_model(model):
     except Exception:
         pass
     sarah = model.sarah or {}
-    if lfv_possible(model):              # 15 Dec 2026: only when ℓ -> 3ℓ can be non-zero (several lepton flavours)
+    if lfv_possible(model):              # 15 Dec 2026: only when ℓ -> 3ℓ can be non-zero (several lepton flavors)
         out.append(("spheno.lto3l", None))
     if couples_quarks_to_leptons(model):        # every model gets SPheno code, with or without sarah.spheno
         out.append(("spheno.bsnunu", None))

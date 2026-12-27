@@ -8,7 +8,7 @@
 * discrete gauge anomalies (Ibanez-Ross) and Peccei-Quinn anomaly coefficients.
 
 Phase symmetries are those of the *declared* Lagrangian (accidental ones included), acting
-with one phase per field (flavour-universal).
+with one phase per field (flavor-universal).
 """
 from fractions import Fraction
 from itertools import combinations_with_replacement, product
@@ -42,7 +42,7 @@ def _qn(model, f):
 def sm_fields(model):
     """{role: field name} for the SM fields, identified by their quantum numbers under SU(3)_c x SU(2)_L x U(1)_Y
     alone: charges under extra U(1)s and global or discrete symmetries do not stop a field from being an SM one
-    (gauged B-L, 16 Dec 2026: the SM fermions carry B-L and only H was recognised). Fermions need 3 generations.
+    (gauged B-L, 16 Dec 2026: the SM fermions carry B-L and only H was recognized). Fermions need 3 generations.
     When several fields have the quantum numbers of a role, those neutral under the extra U(1)s and the symmetries
     are preferred; if none is and more than one is left, the role stays unassigned (mark the SM field with
     ``sm: true``). ``sm: true/false`` in the YAML overrides the guess. The Higgs is the first Y=1/2 doublet with a VEV
@@ -245,13 +245,13 @@ def residual_symmetries(model):
                             "candidates": cand, "charged_states": other,
                             "warning": (None if cand or not model.electric.get("Y_of") else
                                         "no neutral candidate: the lightest state of the sector would be a "
-                                        "stable charged or coloured relic")})
+                                        "stable charged or colored relic")})
     return {"fields": names, "u1": u1, "zn": zn, "dark_u1": du1, "dark_zn": dzn,
             "sectors": sectors, "sm": sm, "vev_fields": vev}
 
 
 def dark_matter_candidates(model):
-    """Neutral, colourless states made stable by a symmetry (the 'Dark symmetry' row of the checks): a list of
+    """Neutral, colorless states made stable by a symmetry (the 'Dark symmetry' row of the checks): a list of
     labels, empty when no new state is stable by symmetry; None when it cannot be decided (no electric charge
     defined, or the analysis failed), which callers must not read as "no candidate"."""
     if not model.electric.get("Y_of"):
@@ -266,6 +266,27 @@ def dark_matter_candidates(model):
 # ----------------------------------------------------------------------------
 # Lepton and baryon number
 # ----------------------------------------------------------------------------
+def zero_vev(model, f):
+    """Whether the VEV declared for the field ``f`` is set to 0 in ``parameters:`` (a doublet in the Higgs basis)."""
+    vev = f.sarah.get("vev")
+    v = (getattr(model, "parameters", None) or {}).get(vev.get("name", "v")) if isinstance(vev, dict) else None
+    try:
+        return v is not None and float(v) == 0
+    except (TypeError, ValueError):
+        return False
+
+
+def _broken_by_vevs(model, terms, solvable):
+    """Fields whose VEVs break a number that the Lagrangian conserves; [] if some assignment leaves all of them
+    neutral. ``solvable`` is asked again with the charge of each field with a VEV set to zero."""
+    vevs = [n for n, f in model.fields.items() if "vev" in f.sarah and not zero_vev(model, f)]
+    neutral = [{"fields": [(n, False)]} for n in vevs]
+    if solvable(terms + neutral) is not None:
+        return []
+    alone = [n for n, t in zip(vevs, neutral) if solvable(terms + [t]) is None]
+    return alone or [n for n, t in zip(vevs, neutral) if solvable(terms + [u for u in neutral if u is not t]) is not None]
+
+
 def _number_analysis(model, sm_charges, label):
     sm = sm_fields(model)
     role_of = {v: k for k, v in sm.items()}
@@ -306,6 +327,7 @@ def _number_analysis(model, sm_charges, label):
     if res is not None:
         out.update(conserved=True, assignment={k: str(v) for k, v in (res.get("assignment") or {}).items()},
                    unique=not res.get("free", False))
+        out["broken_by_vev"] = _broken_by_vevs(model, terms, solvable)
         return out
     culprits = [t["coupling"] for t in terms if solvable([u for u in terms if u is not t]) is not None]
     # culprits: each one, if removed, restores a conserved number. If there are several, the

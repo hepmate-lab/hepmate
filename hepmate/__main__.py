@@ -8,6 +8,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from . import load_model, run_all, render_markdown
+from .childenv import restore_user_path
 from .i18n import t
 
 
@@ -502,13 +503,18 @@ def spheno_main(argv):
                 return _no_tool(ws, "SARAH", "sarah-src")
             ap.error(t("--build needs --sarah-dir (or a work folder)"))
         try:
-            r = sp.build_spheno(name, sarah_dir, spheno_dir, a.make, force=a.force)
+            r = sp.build_spheno(name, sarah_dir, spheno_dir, a.make, force=a.force, on_wait=lambda: print(
+                t("  Another compilation of SPheno is running in this folder: waiting for it to finish"), flush=True))
         except (FileExistsError, FileNotFoundError) as e:
             return _fail(str(e), 3)
         print(t("  Code: {0} → {1}", _rel(r['source'], ws), _rel(r['dest'], ws)))
         if r.get("compiler"):
             print("  ℹ " + t("SPheno's Makefile asks for {0}, which is not on this computer: compiled with {1}",
                              r["compiler"]["makefile"], r["compiler"]["used"]))
+        if r.get("fixes"):
+            print("  ℹ [sarah.complex_matrices] " + t(
+                "SARAH's code reads the imaginary part of a non-square matrix with the wrong size; corrected in this copy: {0}",
+                ", ".join(f"{x['matrix']} ({x['wrong']} → {x['right']})" for x in r["fixes"])))
         if r.get("backup"):
             print(t("  Previous folder saved in {0}", _rel(r['backup'], ws)))
         _row(t("make Model={0}", name), r["built"], r["seconds"],
@@ -528,18 +534,20 @@ def spheno_main(argv):
             return 1
     if a.run:
         cli = [sp.parse_assignment(x) for x in a.set]
+        run_dir = sp.run_folder(dest, spheno_dir)        # SPheno runs here: one folder per model and point
+        first_in = run_dir / f"LesHouches.in.{name}"
         if a.input and not Path(a.input).expanduser().is_file():
             return _fail(t("Input file does not exist: {0}", a.input), 2)
         if a.input:
             a.input = str(Path(a.input).expanduser().resolve())
-            inp = sp.prepare_input(name, spheno_dir, cli, template=a.input, model=model) if cli else a.input
+            inp = sp.prepare_input(name, spheno_dir, cli, out=first_in, template=a.input, model=model) if cli else a.input
             origin = _rel(a.input, ws)
         else:
             try:
                 ya = sp.yaml_assignments(model, a.eft_point, a.point)
             except ValueError as e:
                 return _fail(str(e), 2)
-            inp = sp.prepare_input(name, spheno_dir, ya + cli, model=model)
+            inp = sp.prepare_input(name, spheno_dir, ya + cli, out=first_in, model=model)
             legacy = a.eft_point and isinstance((model.eft or {}).get("point"), dict)
             shown = pm.eft_point(model) if a.eft_point else pname
             origin = (t("SARAH template + parameters: + spheno.input of the YAML") if model.parameters
@@ -564,7 +572,7 @@ def spheno_main(argv):
                                      "quartic at 0 ends in \"negative mass squared\"); give them a value.",
                                      ", ".join(unset)))
         print(t("  Input: {0}", origin) + (t("  (changes: {0})", ', '.join(a.set)) if a.set else ""))
-        r = sp.run_spheno(name, spheno_dir, inp)
+        r = sp.run_spheno(name, spheno_dir, inp, run_dir / f"SPheno.spc.{name}", cwd=run_dir)
         kept = {}
         if dest:                         # keep input, spectrum, messages and log in results/<Model>/spheno
             dest.mkdir(parents=True, exist_ok=True)
@@ -608,9 +616,9 @@ def spheno_main(argv):
             # SPheno zeroes the neutrino masses/mixing when it computes the low-energy
             # observables (nuMasses is not filled): take them from a run without them
             aux_in = sp.prepare_input(name, spheno_dir, [sp.parse_assignment("SPHENOINPUT.57=0")],
-                                      out=Path(spheno_dir) / f"LesHouches.in.{name}_noLE", template=inp)
-            r2 = sp.run_spheno(name, spheno_dir, aux_in, Path(spheno_dir) / f"SPheno.spc.{name}_noLE",
-                               tag="_noLE")
+                                      out=run_dir / f"LesHouches.in.{name}_noLE", template=inp)
+            r2 = sp.run_spheno(name, spheno_dir, aux_in, run_dir / f"SPheno.spc.{name}_noLE", tag="_noLE",
+                               cwd=run_dir)
             ok2 = r2["ok"]
             if ok2:
                 fv = next((st for st in bsm_states(model) if st["name"] == "Fv"), None)
@@ -872,10 +880,8 @@ def micromegas_main(argv):
             cmd = f"{_cli()} spheno {a.spec} --run" + (" --matchete-point" if a.eft_point else f" --point {pname}")
             return _fail(t("{0} is missing: first run '{1}'", _rel(spc, ws), cmd), 2)
     else:
-        cands = ([ws.results(name, "spheno") / f"SPheno.spc.{name}"] if ws else []) + \
-                ([ws.spheno / f"SPheno.spc.{name}"] if ws and ws.spheno else [])
-        spc = next((c for c in cands if c.is_file()), None)
-        if spc is None:
+        spc = ws.results(name, "spheno") / f"SPheno.spc.{name}" if ws else None
+        if spc is None or not spc.is_file():
             return _fail(t("No spectrum: first run 'hepmate spheno <model>.yaml --run' or use --spc"), 2)
     if not spc.is_file():
         return _fail(t("Spectrum does not exist: {0}", spc), 2)
@@ -1047,10 +1053,8 @@ def madgraph_main(argv):
     if a.spc:
         spc = Path(a.spc).expanduser().resolve()
     else:
-        cands = ([ws.results(name, "spheno") / f"SPheno.spc.{name}"] if ws else []) + \
-                ([ws.spheno / f"SPheno.spc.{name}"] if ws and ws.spheno else [])
-        spc = next((c for c in cands if c.is_file()), None)
-        if spc is None:
+        spc = ws.results(name, "spheno") / f"SPheno.spc.{name}" if ws else None
+        if spc is None or not spc.is_file():
             return _fail(t("No spectrum: first run 'hepmate spheno <model>.yaml --run' or use --spc"), 2)
     if not spc.is_file():
         return _fail(t("Spectrum does not exist: {0}", spc), 2)
@@ -1228,14 +1232,14 @@ def _matchete_results(model, name, a, r, values, scale, point_name, dest, ws, ma
     if r["epsilon"]:
         print(t("  Warning: ε terms remained after removing the poles; they were set to zero"))
     if not r["flavor_expanded"]:
-        print(t("  Warning: the flavour indices could not be expanded (see the log)"))
+        print(t("  Warning: the flavor indices could not be expanded (see the log)"))
     if not r["sm_numeric"]:
         print(t("  Warning: Matchete's SM values could not be obtained; they remain symbolic"))
     vals = r["values"]
     kind = lambda c: 5 if c in mt.DIM5 else 6 if c in mt.DIM6 else 4
     print()
     n = {d: sum(1 for (c, _) in vals if kind(c) == d) for d in (4, 5, 6)}
-    print(t("  Numerical coefficients: {0} of dim. 5, {1} of dim. 6, {2} shifts of renormalisable couplings", n[5], n[6], n[4]) + (t(";  symbolic: {0}", len(r['symbolic'])) if r["symbolic"] else ""))
+    print(t("  Numerical coefficients: {0} of dim. 5, {1} of dim. 6, {2} shifts of renormalizable couplings", n[5], n[6], n[4]) + (t(";  symbolic: {0}", len(r['symbolic'])) if r["symbolic"] else ""))
     sym6 = sorted({c for (c, _) in r["symbolic"] if kind(c) > 4})
     if sym6:
         # a coefficient that stays symbolic is not passed to DsixTools (12 Dec 2026: Matchete's SM mass parameter
@@ -1749,7 +1753,7 @@ def flavio_main(argv):
     from .steps import flavio_step as fs
     from .sarah_gen import model_name
     ap = argparse.ArgumentParser(prog="hepmate flavio",
-                                 description=t("Flavour observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'): DsixTools runs the SMEFT, matches onto the LEFT and runs it to the scale of each observable, and flavio computes the observables (with --runner wilson, flavio's library wilson does the running and the matching)"))
+                                 description=t("Flavor observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'): DsixTools runs the SMEFT, matches onto the LEFT and runs it to the scale of each observable, and flavio computes the observables (with --runner wilson, flavio's library wilson does the running and the matching)"))
     ap.add_argument("spec", help=t("YAML file with the model"))
     ap.add_argument("--obs", action="append", metavar="OBSERVABLE",
                     help=t("flavio observable, e.g. 'BR(mu->egamma)' (repeatable; def.: muon and tau LFV)"))
@@ -1932,7 +1936,7 @@ def smelli_main(argv):
     from .steps import smelli_step as ss
     from .sarah_gen import model_name
     ap = argparse.ArgumentParser(prog="hepmate smelli",
-                                 description=t("Global likelihood of the flavour and electroweak data versus the SM (smelli) for the SMEFT Wilson coefficients computed by 'matchete'. It may take several minutes"))
+                                 description=t("Global likelihood of the flavor and electroweak data versus the SM (smelli) for the SMEFT Wilson coefficients computed by 'matchete'. It may take several minutes"))
     ap.add_argument("spec", help=t("YAML file with the model"))
     ap.add_argument("--include", action="append", metavar="SECTOR",
                     help=t("only these smelli sectors, e.g. lfv, ewpt, lept (repeatable)"))
@@ -2283,7 +2287,7 @@ def sym2int_main(argv):
                                                "(and GroupMath): up to dimension 4 compared with those of the "
                                                "checks, with the allowed terms the Lagrangian lacks; with --max-dim "
                                                "above 4, also the list of the operators of higher dimension. Also "
-                                               "the number of parameters of each operator, flavour included"))
+                                               "the number of parameters of each operator, flavor included"))
     ap.add_argument("spec", help=t("YAML file with the model"))
     ap.add_argument("--max-dim", type=int, default=4,
                     help=t("list the operators up to this dimension (def. 4); the comparison with the checks is "
@@ -2392,7 +2396,7 @@ def sym2int_main(argv):
     high = [o for o in an["operators"] if o["allowed"] and o["dim"] > si.CHECK_DIM]
     if high:
         print(t("  Operators of dimension {0} to {1} (allowed by the symmetries; # independent operators with "
-                "flavour, real parameters):", si.CHECK_DIM + 1, a.max_dim))
+                "flavor, real parameters):", si.CHECK_DIM + 1, a.max_dim))
         for dim in sorted({o["dim"] for o in high}):
             rows = [o for o in high if o["dim"] == dim]
             print("    " + t("dimension {0}:", dim))
@@ -2732,7 +2736,7 @@ def _start_higgstools(a, model, ws, name, pname, outdir, out, like, stages):
         mh = ht.higgs_mass(spc.read_text(encoding="utf-8", errors="replace"))
         if mh is not None and abs(mh - ht.SM_MASS) > unc:
             print(t("  ⚠ At the point {0} SPheno gives m_h = {1:.2f} GeV, more than {2:g} GeV from {3:g} GeV: HiggsSignals "
-                    "will penalise it and HiggsBounds may exclude it. If a coupling of the scalar potential is an input "
+                    "will penalize it and HiggsBounds may exclude it. If a coupling of the scalar potential is an input "
                     "(λ1 in the Scotogenic model), adjust it (for example as a parameter of the run)",
                     pname or "base", mh, unc, ht.SM_MASS), file=out)
     return hs, {"higgstools": {"mass_unc": unc, "sm_mass": ht.SM_MASS,
@@ -3548,7 +3552,7 @@ def fit_main(argv):
                     help=t("named point of the points: block whose values the parameters that are not fitted take (def.: the base point)"))
     ap.add_argument("--method", choices=ft.METHODS, help=t("de (differential evolution, global, def.) or nelder-mead (local)"))
     ap.add_argument("--max-evals", type=int, help=t("maximum number of evaluations of the chain (def.: 300)"))
-    ap.add_argument("--seed", type=int, help=t("seed of the optimiser (def.: 1)"))
+    ap.add_argument("--seed", type=int, help=t("seed of the optimizer (def.: 1)"))
     ap.add_argument("--stages", help=t("what to compute at each point: spheno, micromegas, smelli (def.: fit.stages or spheno; smelli is added when the likelihood uses it)"))
     ap.add_argument("--set", action="append", metavar="BLOCK.i[.j]=value", default=[],
                     help=t("fixed change to the SPheno input, on top of the YAML (repeatable)"))
@@ -3757,7 +3761,7 @@ def profile_main(argv):
     ap.add_argument("--x", metavar="NAME=min:max[:log]", help=t("parameter on the x axis, e.g. \"M_N[1]=1000:5000:log\" (def.: profile.x of the YAML)"))
     ap.add_argument("--y", metavar="NAME=min:max[:log]", help=t("parameter on the y axis (def.: profile.y of the YAML)"))
     ap.add_argument("--param", action="append", metavar="NAME=min:max[:log]", default=[],
-                    help=t("other parameter to minimise chi2 over at every node (repeatable; def.: profile.params of the YAML, or none: the other parameters keep the values of the point)"))
+                    help=t("other parameter to minimize chi2 over at every node (repeatable; def.: profile.params of the YAML, or none: the other parameters keep the values of the point)"))
     ap.add_argument("--grid", help=t("nodes per axis, N or NXxNY (def.: profile.grid of the YAML, or 12)"))
     ap.add_argument("--adapt", type=int, help=t("passes of refinement along the contours (def.: profile.adapt of the YAML, or 2; 0: none)"))
     ap.add_argument("--max-refine", type=int, metavar="N",
@@ -3824,7 +3828,7 @@ def profile_main(argv):
            "derived": like.derived, "created": time.strftime("%Y-%m-%dT%H:%M:%S"), **notes}
     if pname != pm.BASE:
         cfg["point"] = pname
-    print(t("  Profile {0}: plane {1} x {2}, {3} x {4} nodes, {5} refinement passes; likelihood {6}; minimised over: {7}",
+    print(t("  Profile {0}: plane {1} x {2}, {3} x {4} nodes, {5} refinement passes; likelihood {6}; minimized over: {7}",
             label, px.name, py.name, nx, ny, adapt, like.mode, ", ".join(p.name for p in free) or "-"), file=out)
     if free:
         print(t("  Up to {0} evaluations of the chain on the grid ({1} per node): try a coarse grid first", nx * ny * per, per), file=out)
@@ -3898,7 +3902,7 @@ def profile_main(argv):
             print(t("  Warning: {0}", w), file=out)
         if res.get("zp_edge"):
             e = res["zp_edge"]
-            print(t("  Edge of the zone of the Z' searches (S_max = 1, log10 S interpolated between neighbouring nodes of a "
+            print(t("  Edge of the zone of the Z' searches (S_max = 1, log10 S interpolated between neighboring nodes of a "
                     "column or a row): {0} points in best.json (zp_edge)", len(e)), file=out)
             show = [r for r in e if r["along"] == "y"] or e
             step = max(1, len(show) // 8)
@@ -3955,17 +3959,17 @@ def _plot_parser():
     from . import likelihood as lk
     from . import plot as pl
     ap = argparse.ArgumentParser(prog="hepmate plot",
-                                 description=t("Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with colour, a histogram, the regions of a plane (--contours) or a corner plot (--corner); --figures draws the figures of the plots: block of the YAML"))
+                                 description=t("Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with color, a histogram, the regions of a plane (--contours) or a corner plot (--corner); --figures draws the figures of the plots: block of the YAML"))
     ap.add_argument("spec", help=t("YAML file with the model"))
     ap.add_argument("label", nargs="?", help=t("label of the scan, the fit or the profile (folder in results/<Model>/scan, fit or profile); with --corner, several separated by commas"))
     ap.add_argument("--x", help=t("column for the x axis (a scanned entry or an observable, e.g. MINPAR.5, m(etR))"))
     ap.add_argument("--y", help=t("column for the y axis, e.g. BR(mu->egamma), omega_h2"))
-    ap.add_argument("--color", help=t("column for the colour of the points, e.g. omega_h2 or chi2"))
+    ap.add_argument("--color", help=t("column for the color of the points, e.g. omega_h2 or chi2"))
     ap.add_argument("--hist", metavar="COLUMN", help=t("histogram of a column instead of an x-y plot"))
     ap.add_argument("--bins", type=int, default=None, help=t("number of bins: histogram (def. 30), --contours on a scan or fit (def. 20), --corner (def. 15)"))
     ap.add_argument("--logx", action="store_true", help=t("logarithmic x axis"))
     ap.add_argument("--logy", action="store_true", help=t("logarithmic y axis"))
-    ap.add_argument("--logc", action="store_true", help=t("logarithmic colour scale"))
+    ap.add_argument("--logc", action="store_true", help=t("logarithmic color scale"))
     ap.add_argument("--where", action="append", metavar="COLUMN<value", default=[],
                     help=t("keep only the points that satisfy the condition (repeatable; <, <=, >, >=, ==, !=)"))
     ap.add_argument("--allowed", action="store_true",
@@ -3988,7 +3992,7 @@ def _plot_parser():
     ap.add_argument("--no-smooth", dest="smooth", action="store_false",
                     help=t("with --contours: draw the contours on the triangles of the nodes (default of --style diagnostic)"))
     ap.add_argument("--iso", action="append", default=[], metavar="COLUMN[=v1,v2]",
-                    help=t("with --contours: labelled iso-lines of a column of the nodes, e.g. 'flavio:BR(mu->egamma)=1e-14,1e-13' or 'm(etR)' (automatic levels); repeatable"))
+                    help=t("with --contours: labeled iso-lines of a column of the nodes, e.g. 'flavio:BR(mu->egamma)=1e-14,1e-13' or 'm(etR)' (automatic levels); repeatable"))
     ap.add_argument("--mark", action="append", default=[], metavar="POINT[;x=..;y=..;label=..]",
                     help=t("with --contours: mark a named point of the YAML on the plane, or any point with x= and y=; repeatable"))
     ap.add_argument("--overlay", action="append", default=[], metavar="PROFILE[;label=..]",
@@ -4003,7 +4007,7 @@ def _plot_parser():
     ap.add_argument("--title", help=t("title of the plot (def.: the run in diagnostic, none in paper)"))
     ap.add_argument("--xlabel", help=t("axis label as LaTeX (mathtext), e.g. M_N; def.: labels: of the YAML, then automatic"))
     ap.add_argument("--ylabel", help=t("label of the y axis (as --xlabel)"))
-    ap.add_argument("--clabel", help=t("label of the colour bar (as --xlabel)"))
+    ap.add_argument("--clabel", help=t("label of the color bar (as --xlabel)"))
     ap.add_argument("--usetex", action="store_true", help=t("draw the text with your LaTeX installation (slower; def.: matplotlib's own mathtext)"))
     ap.add_argument("--out", help=t("output file, PNG, PDF or SVG (def.: plots/ folder of the scan, fit or profile)"))
     ap.add_argument("--export", metavar="STEM",
@@ -4107,7 +4111,7 @@ def plot_run(a, model, name, ws, stdout, outs=None):
 
 def _export_parameters(model, cfg, on_axes):
     """The parameters of the plane for --export: the point of the run, what changes across the plane (the two axes,
-    the parameters a scan or a fit varied, those a profile minimised over), and the values of the point for the
+    the parameters a scan or a fit varied, those a profile minimized over), and the values of the point for the
     rest, so that a box of fixed parameters is copied from the export and not guessed from the YAML."""
     from . import params as pm
     point = cfg.get("point") or pm.BASE
@@ -4880,6 +4884,7 @@ def _command_groups_text():
     lines = [t("Subcommands (hepmate COMMAND --help for each):")]
     for title, names in COMMAND_GROUPS:
         lines += textwrap.wrap("  " + t(title) + ": " + ", ".join(names), 88, subsequent_indent="      ")
+    lines.append(t("hepmate --version (or -v): the version and where this HEPmate comes from"))
     return "\n".join(lines)
 
 
@@ -4897,6 +4902,7 @@ def _subcommand_not_first(raw, argv):
 
 
 def main(argv=None):
+    restore_user_path()                              # started by HEPmate itself: programs must not get its PYTHONPATH
     raw = list(sys.argv[1:] if argv is None else argv)
     argv = _setup_language(raw)
     first = _subcommand_not_first(raw, argv[1:] if argv and argv[0] == "check" else argv)
@@ -4904,10 +4910,10 @@ def main(argv=None):
         print(t("Write the subcommand first: 'python -m hepmate {0} ...', with --lang and the other options after "
                 "it (the permission rules of agents match the start of the command).", first), file=sys.stderr)
         return 2
-    if argv and argv[0] in ("--version", "-V"):
+    if argv and argv[0] in ("--version", "-V", "-v"):
         from . import __version__
-        from .banner import banner
-        print(banner(__version__), end="")
+        from .banner import banner, install_source
+        print(banner(__version__, install_source()), end="")
         return 0
     if argv and argv[0] == "check":                 # `hepmate check MODEL.yaml` is `hepmate MODEL.yaml`
         argv = argv[1:]

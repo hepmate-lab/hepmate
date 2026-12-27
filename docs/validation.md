@@ -22,7 +22,7 @@ those checked do not depend on C_Hl1).
 | SARAH → SPheno → micrOMEGAs | σ_SI(p) of a real singlet scalar, M_S = 1 TeV, λ_HS = 0.3 | 7.894·10⁻¹⁰ pb | micrOMEGAs' own `SingletDM` model (5.3.41) | agrees (0.03 %)² |
 | SARAH → MadGraph | σ(pp → η_R η⁺), 13 TeV, benchmark (m_ηR = 202.5, m_η⁺ = 239.1 GeV) | 1.273·10⁻² ± 2.2·10⁻⁵ pb | none yet: regression value (MadGraph 3.4.2, 13 Nov 2026; same σ with the step's own `param_card` and a hand-cleaned one) | — |
 | Matchete | m_ν = −C_llHH v² (Weinberg operator, dim. 5) | c = +1, deviation 4.5·10⁻¹⁶ | analytic one-loop formula at order v² | signs and phases agree |
-| Matchete (dim. 6) | 28 traces, 51 non-zero coefficients (453 with flavour) | under one minute | no analytic reference yet | — |
+| Matchete (dim. 6) | 28 traces, 51 non-zero coefficients (453 with flavor) | under one minute | no analytic reference yet | — |
 | DsixTools | BR(μ→eγ) | 1.33·10⁻¹³ (with SMEFT running) | one-loop analytic 1.57·10⁻¹³ (SPheno 1.58·10⁻¹³) | 0.85: RG running (see below) |
 | DsixTools | BR(μ→eγ), no SMEFT running | 1.54·10⁻¹³ | analytic formula 1.57·10⁻¹³ | agrees |
 | flavio | BR(μ→eγ), τ→ℓγ, ℓ→3ℓ | 1.27·10⁻¹³ (μ→eγ) | one-loop analytic (Toma–Vicente) | 0.80–0.86 for all six modes: RG running (see below) |
@@ -106,8 +106,8 @@ The six τ→3μ numbers (real couplings) are reproduced within 1–3 % by the a
    (3,2,2,2); `Calculate_Lto3Lp` uses only the non-crossed `O4l`. Its ratio to the included FSSF diagram, with
    SPheno's loop-function conventions, equals ξD₂/(½D₁) exactly (sign included) for any ξ.
 2. *Opposite sign of the interference between the dipole and the other amplitudes* (non-dipole penguin and box).
-   Located: `CalculateGamma2l` and the normalisation in `LowEnergy_<Model>.f90` give, for the N–η⁺ loop, exactly
-   K2 = +A_D and K1 = −A_ND in the normalisation of Toma–Vicente (checked numerically for any ξ). The CR(μ→e) routine
+   Located: `CalculateGamma2l` and the normalization in `LowEnergy_<Model>.f90` give, for the N–η⁺ loop, exactly
+   K2 = +A_D and K1 = −A_ND in the normalization of Toma–Vicente (checked numerically for any ξ). The CR(μ→e) routine
    uses these K's consistently: with $K_{1L} - K_{2R} = -(A_{ND} + A_D)$ it reproduces SPheno's CR to four digits, and the EFT
    agrees (see the CR paragraph). `Calculate_Lto3Lp` combines the same K's with the opposite relative convention, so
    the dipole interference in ℓ→3ℓ has the wrong sign.
@@ -171,7 +171,7 @@ photon coupling at q² ≈ −m_μ² raises the dipole part of CR by about 8 % w
   benchmark BR(μ→eγ) was 1.57·10⁻⁹ instead of 2.21·10⁻⁹; at the `matchete:` point 1.25·10⁻¹³ instead of
   1.58·10⁻¹³; Ω h² 4.03·10⁻⁴ instead of 4.01·10⁻⁴; σ(pp → η_R η⁺) unchanged). `hepmate spheno` now sets
   `MODSEL 5 = 2` when an `IM...IN` block has a non-zero entry and warns if SPheno says it ignored one.
-- *WCxf symmetry factors.* Matchete writes the Lagrangian as a sum over all flavour indices (C_ll[2223] =
+- *WCxf symmetry factors.* Matchete writes the Lagrangian as a sum over all flavor indices (C_ll[2223] =
   C_ll[2322], both multiplying the same operator); WCxf lists each operator once, with the sum of the equivalent
   entries. The export took one entry, so the four-lepton part of ℓ→3ℓ came out 4 times too small (flavio's τ→3μ
   was 3.83·10⁻¹⁴) and CR(μ→e) about 11 % too small (through the running). The export now applies the factors
@@ -182,7 +182,7 @@ photon coupling at q² ≈ −m_μ² raises the dipole part of CR by about 8 % w
 
 The same point and the same Matchete coefficients (Matchete 0.6.1, one loop, 5 TeV) through `hepmate flavio
 --runner dsixtools` and `--runner wilson`, with Mathematica 13.2, flavio 2.7.1 and
-wilson 2.5.2 and DsixTools 2.1.1 (NDSolve). All eight observables are lepton-flavour violating, so the runner passes only the
+wilson 2.5.2 and DsixTools 2.1.1 (NDSolve). All eight observables are lepton-flavor violating, so the runner passes only the
 coefficients of that sector, with no SM run (816 WCxf coefficients of the LEFT at 1 GeV for the muon observables and
 1.8 GeV for the tau ones). The run with wilson reproduces the numbers of the LFV table above to the digits printed;
 the analytic column is that of the same table.
@@ -222,7 +222,7 @@ The differences, 0.3–2 %, are the one-loop parts. In the first run C_Hl⁽¹�
 symbolic: Matchete's `NumericReplacementsSM` gives numbers to the Higgs parameters of the EFT (`cH2`, `cH4`) but not
 to those of its SM model (`μ2`, `λ`, written `Coupling[μ2, {}, 2]`), so every coefficient with a Higgs-mass
 insertion (311 of dimension 6 in that model) stayed symbolic and was silently left out of DsixTools. HEPmate now
-gives them the values of Matchete's `ParametersSM` ($\mu_2 = m_h^2/2$, $\lambda = m_h^2/v^2$, the same normalisation; the log says
+gives them the values of Matchete's `ParametersSM` ($\mu_2 = m_h^2/2$, $\lambda = m_h^2/v^2$, the same normalization; the log says
 `HEPMATE_SMHIGGS`), and warns when a coefficient of dimension 5 or 6 stays symbolic. With that, the vector-like
 lepton passes 1313 values in 39 operators to DsixTools (910 in 33 before), and C_Hl⁽¹⁾ is the value in the table.
 The line `symbolic: N` of the Matchete step says how many coefficients stayed symbolic.
@@ -314,7 +314,7 @@ SPheno 53 s, Matchete 32 s, DsixTools 25 s, flavio 6 s, micrOMEGAs 4 s).
 The numbers of the LFV section above were obtained on 14 Nov 2026 with `MODSEL 5 = 2` (complex couplings).
 All other SPheno numbers on this page were reproduced on 13 Nov 2026 with `MODSEL 1 = 0` (HEPmate's default) in the input,
 with SARAH 4.15.1 and SPheno 4.0.5. The same binary run on the same inputs with `MODSEL 1 = 0` and `1` gives identical
-spectra and flavour observables at both points (benchmark and `matchete:` point), so `MODSEL 1` has no effect here.
+spectra and flavor observables at both points (benchmark and `matchete:` point), so `MODSEL 1` has no effect here.
 The same is expected for other HEPmate models, whose `SPheno.m` has only low-scale boundary conditions (not
 tested). SPheno's output always says `1 1 # GUT scale input`, whatever the input says: that line is fixed text in
 the generated output routine.

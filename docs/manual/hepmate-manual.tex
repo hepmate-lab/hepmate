@@ -137,7 +137,7 @@
 \vspace{2.5cm}
 {\sffamily\large Avelino Vicente\par}
 \vfill
-{\sffamily Version 1.0.0 \quad December 2026\par}
+{\sffamily Version 1.1.0 \quad December 2026\par}
 \vspace{0.6cm}
 {\small\sffamily Used with an AI assistant or by hand; every number comes from the physics programs it drives.\par}
 \end{titlepage}
@@ -153,7 +153,7 @@
 \hypertarget{p-index}{%
 \chapter{\texorpdfstring{\texorpdfstring{\hepmate{HEPmate}}{HEPmate}}{}}\label{p-index}}
 
-\texorpdfstring{\hepmate{HEPmate}}{HEPmate} is a toolbox for analysing
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate} is a toolbox for analyzing
 beyond-the-Standard-Model (BSM) models, \textbf{designed to be used
 together with an AI assistant}. You tell the assistant, in your own
 words, which model you have in mind and what you want to know about it;
@@ -317,15 +317,15 @@ the low-energy effective theory: Wilson coefficients, their running &
 ``Match the model onto the SMEFT at one loop.'' &
 \protect\hyperlink{p-steps-matchete}{\texorpdfstring{\tool{Matchete}}{Matchete}}~(p.~\pageref{p-steps-matchete}),
 \protect\hyperlink{p-steps-dsixtools}{\texorpdfstring{\tool{DsixTools}}{DsixTools}}~(p.~\pageref{p-steps-dsixtools}) \\
-flavour observables: lepton-flavour violation, meson decays & ``Give me
+flavor observables: lepton-flavor violation, meson decays & ``Give me
 BR(\texorpdfstring{$\mu \to e\gamma$}{μ→eγ}) and the
 \texorpdfstring{$\mu$}{μ}--e conversion rate.'' &
 \protect\hyperlink{p-steps-flavio}{\texorpdfstring{\tool{flavio}}{flavio}~\cite{flavio}}~(p.~\pageref{p-steps-flavio}) \\
-whether the model fits the flavour and electroweak data better than the
+whether the model fits the flavor and electroweak data better than the
 SM & ``Compute \texorpdfstring{\tool{smelli}}{smelli}~\cite{smelli}'s
 \texorpdfstring{$\Delta$}{Δ} log L.'' &
 \protect\hyperlink{p-steps-smelli}{\texorpdfstring{\tool{smelli}}{smelli}}~(p.~\pageref{p-steps-smelli}) \\
-all of the above at once & ``Run the whole chain and summarise.'' &
+all of the above at once & ``Run the whole chain and summarize.'' &
 \protect\hyperlink{p-pipeline}{pipeline}~(p.~\pageref{p-pipeline}) \\
 which regions of the parameters are allowed, and the best point & ``Scan
 \texorpdfstring{$\lambda 5$}{λ5} and \texorpdfstring{$M_{N1}$}{M_N1}'',
@@ -526,7 +526,7 @@ When the installer prepares a work folder for Claude Code or Codex, it
 writes there the instructions the agent reads
 (\texorpdfstring{\texttt{CLAUDE.\allowbreak{}md}}{CLAUDE.md}, or
 \texorpdfstring{\texttt{AGENTS.\allowbreak{}md}}{AGENTS.md}), the skills
-(how to write a model, analyse it, scan and fit) and, for Claude Code,
+(how to write a model, analyze it, scan and fit) and, for Claude Code,
 the permission rules: downloads, deletions and installations always ask
 you first, and some commands are refused. Open the agent in the work
 folder and talk to it as you would to the app.
@@ -591,6 +591,68 @@ A typical session, as requests to the assistant:
 
 The list of everything that can be asked for is in
 \protect\hyperlink{p-features}{features}.
+
+\hypertarget{p-usage--several-agents-at-the-same-time}{%
+\section{Several agents at the same
+time}\label{p-usage--several-agents-at-the-same-time}}
+
+In Claude Code and Codex you can ask for more than one agent. Nothing
+changes if you do not: the assistant works alone.
+
+\begin{quote}
+\textbf{Ask the assistant:} ``Compare
+\texorpdfstring{\texttt{models/\allowbreak{}a.\allowbreak{}yaml}}{models/a.yaml},
+\texorpdfstring{\texttt{models/\allowbreak{}b.\allowbreak{}yaml}}{models/b.yaml}
+and
+\texorpdfstring{\texttt{models/\allowbreak{}c.\allowbreak{}yaml}}{models/c.yaml}:
+run them in parallel, one subagent each, and have a reviewer check the
+report.''\\
+\textbf{It does:} passes the checks of the three models with you,
+launches one
+\texorpdfstring{\texttt{model-\allowbreak{}runner}}{model-runner} per
+model, writes the comparison from their result files and has a
+\texorpdfstring{\texttt{result-\allowbreak{}reviewer}}{result-reviewer}
+check it before you see it
+\end{quote}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texorpdfstring{\texttt{model-\allowbreak{}runner}}{model-runner}}
+  runs the chain for one model and returns its numbers with their files,
+  its failures and its warnings. It changes no file and takes no
+  decision.
+\item
+  \textbf{\texorpdfstring{\texttt{result-\allowbreak{}reviewer}}{result-reviewer}}
+  compares a draft with the result files: numbers, points, missing
+  warnings, claims. You can ask for it with a single model too. In
+  Claude Code it has no shell and no tool to write files; in Codex that
+  is an instruction. It is another language model: it finds copying
+  errors and omissions, it does not verify the physics.
+\end{itemize}
+
+At most three models run at a time, each with one agent. This helps with
+several models; for one model the steps depend on each other, and scans,
+fits and profiles have
+\protect\hyperlink{p-scan-fit-plot--parallel-evaluation---jobs-n}{\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}jobs}}{--jobs}}.
+Every agent uses tokens of its own.
+\texorpdfstring{\tool{SARAH}}{SARAH}~\cite{sarah4,sarah_rge} and
+\texorpdfstring{\tool{Matchete}}{Matchete}~\cite{matchete} start one
+Mathematica kernel per model, so your license must allow several. Asking
+for subagents is up to you: the instructions tell the assistant not to
+launch them by itself, which is a rule for a language model and not a
+lock.
+
+\texorpdfstring{\texttt{hepmate install}}{hepmate install} writes the
+two roles in the work folder
+(\texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}agents/\allowbreak{}}}{.claude/agents/},
+\texorpdfstring{\texttt{.\allowbreak{}codex/\allowbreak{}agents/\allowbreak{}}}{.codex/agents/}),
+and \texorpdfstring{\texttt{hepmate update}}{hepmate update} adds them
+to the folders you already have.
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate}'s own app and
+\texorpdfstring{\texttt{hepmate chat}}{hepmate chat} work with one
+agent. This has been tried in Claude Code with two models at once and
+the real programs; Codex and three models at once have not been tried.
 
 \hypertarget{p-usage--rules-the-assistants-follow}{%
 \section{Rules the assistants
@@ -876,12 +938,12 @@ several points in one kernel &
 SMEFT and LEFT running and matching &
 \texorpdfstring{\texttt{hepmate dsixtools}}{hepmate dsixtools} &
 \protect\hyperlink{p-steps-dsixtools}{\texorpdfstring{\tool{DsixTools}}{DsixTools}~\cite{dsixtools,dsixtools2}}~(p.~\pageref{p-steps-dsixtools}) \\
-Flavour observables with their SM prediction, with
+Flavor observables with their SM prediction, with
 \texorpdfstring{\tool{DsixTools}}{DsixTools} or
 \texorpdfstring{\tool{wilson}}{wilson}~\cite{wilson} as the runner &
 \texorpdfstring{\texttt{hepmate flavio}}{hepmate flavio} &
 \protect\hyperlink{p-steps-flavio}{\texorpdfstring{\tool{flavio}}{flavio}~\cite{flavio}}~(p.~\pageref{p-steps-flavio}) \\
-The global likelihood of flavour and electroweak data against the SM &
+The global likelihood of flavor and electroweak data against the SM &
 \texorpdfstring{\texttt{hepmate smelli}}{hepmate smelli} &
 \protect\hyperlink{p-steps-smelli}{\texorpdfstring{\tool{smelli}}{smelli}~\cite{smelli}}~(p.~\pageref{p-steps-smelli}) \\
 \end{longtable}
@@ -993,7 +1055,7 @@ Nelder--Mead), with the best point as a
 \protect\hyperlink{p-scan-fit-plot--hepmate-fit}{scans, fits and
 plots}~(p.~\pageref{p-scan-fit-plot--hepmate-fit}) \\
 Regions allowed at 1, 2 and 3 \texorpdfstring{$\sigma$}{σ} on a plane,
-with the other parameters minimised and an adaptive grid &
+with the other parameters minimized and an adaptive grid &
 \texorpdfstring{\texttt{hepmate profile}}{hepmate profile} &
 \protect\hyperlink{p-scan-fit-plot--hepmate-profile}{scans, fits and
 plots}~(p.~\pageref{p-scan-fit-plot--hepmate-profile}) \\
@@ -1010,7 +1072,7 @@ Many points at the same time &
 \protect\hyperlink{p-scan-fit-plot--parallel-evaluation---jobs-n}{scans,
 fits and
 plots}~(p.~\pageref{p-scan-fit-plot--parallel-evaluation---jobs-n}) \\
-Plots of scans, fits and profiles: points coloured by a column,
+Plots of scans, fits and profiles: points colored by a column,
 histograms, regions with iso-lines, marked points, overlays, curves of
 papers, corner plots; a diagnostic and a paper style &
 \texorpdfstring{\texttt{hepmate plot}}{hepmate plot} &
@@ -1046,7 +1108,7 @@ Page
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Arithmetic, linear algebra (Takagi factorisation included), integrals
+Arithmetic, linear algebra (Takagi factorization included), integrals
 with Feynman parameters, roots, special functions, A0, B0 and C0, with
 numbers read straight from the result files &
 \texorpdfstring{\texttt{hepmate calc}}{hepmate calc} &
@@ -1080,6 +1142,12 @@ conversations, attached files, seven languages &
 \texorpdfstring{\texttt{hepmate ui}}{hepmate ui} &
 \protect\hyperlink{p-assistant}{the
 assistant}~(p.~\pageref{p-assistant}) \\
+The app on your phone, with the programs on your computer: the same
+conversation on both, with an optional password &
+\texorpdfstring{\texttt{hepmate ui}}{hepmate ui},
+\texorpdfstring{\texttt{hepmate ui -\allowbreak{}-\allowbreak{}set-\allowbreak{}password}}{hepmate ui --set-password}
+& \protect\hyperlink{p-assistant--from-your-phone}{the
+assistant}~(p.~\pageref{p-assistant--from-your-phone}) \\
 The same assistant in a terminal &
 \texorpdfstring{\texttt{hepmate chat}}{hepmate chat} &
 \protect\hyperlink{p-assistant}{the
@@ -1098,6 +1166,13 @@ permission rules &
 \texorpdfstring{\texttt{hepmate install}}{hepmate install} &
 \protect\hyperlink{p-usage}{how to use
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate}}~(p.~\pageref{p-usage}) \\
+Several models in parallel, one subagent each, and a reviewer of the
+report, when you ask for them (Claude Code and Codex) &
+\texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}agents/\allowbreak{}}}{.claude/agents/},
+\texorpdfstring{\texttt{.\allowbreak{}codex/\allowbreak{}agents/\allowbreak{}}}{.codex/agents/}
+& \protect\hyperlink{p-usage--several-agents-at-the-same-time}{how to
+use
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate}}~(p.~\pageref{p-usage--several-agents-at-the-same-time}) \\
 \end{longtable}
 
 \hypertarget{p-features--install-and-keep-things-in-order}{%
@@ -1232,7 +1307,7 @@ installation you already have (see
 \texorpdfstring{\texttt{hepmate get}}{hepmate get} downloads one (below,
 \protect\hyperlink{p-install--the-physics-programs-hepmate-get}{The
 physics programs}). Mathematica is never downloaded: it needs your
-licence.
+license.
 
 \hypertarget{p-install--the-line-to-paste}{%
 \section{The line to paste}\label{p-install--the-line-to-paste}}
@@ -1390,6 +1465,7 @@ programs you already have and copies an example model
 Claude Code &
 \texorpdfstring{\texttt{CLAUDE.\allowbreak{}md}}{CLAUDE.md},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}skills/\allowbreak{}}}{.claude/skills/},
+\texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}agents/\allowbreak{}}}{.claude/agents/},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}settings.\allowbreak{}json}}{.claude/settings.json}
 (permissions and the status line),
 \texorpdfstring{\texttt{docs/\allowbreak{}}}{docs/},
@@ -1398,6 +1474,7 @@ terminal in the work folder and type
 \texorpdfstring{\texttt{claude}}{claude} \\
 Codex & \texorpdfstring{\texttt{AGENTS.\allowbreak{}md}}{AGENTS.md},
 \texorpdfstring{\texttt{.\allowbreak{}agents/\allowbreak{}skills/\allowbreak{}}}{.agents/skills/},
+\texorpdfstring{\texttt{.\allowbreak{}codex/\allowbreak{}agents/\allowbreak{}}}{.codex/agents/},
 \texorpdfstring{\texttt{docs/\allowbreak{}}}{docs/},
 \texorpdfstring{\texttt{examples/\allowbreak{}}}{examples/} & open a
 terminal in the work folder and type
@@ -1535,7 +1612,7 @@ hepmate get micromegas --url file:///home/you/Downloads/micromegas_5.3.41.tgz --
 hepmate get higgstools --version 1.3   # the code and its two datasets, compiled into a virtual environment
 hepmate get zprime --version main      # Z'-explorer from GitHub (no releases: its default branch)
 hepmate get sym2int --version 2.4      # Sym2Int and the GroupMath that goes with it
-hepmate get mathematica           # only explains: Mathematica needs your licence
+hepmate get mathematica           # only explains: Mathematica needs your license
 \end{verbatim}
 
 \texorpdfstring{\texttt{hepmate get PROGRAM}}{hepmate get PROGRAM}
@@ -1550,7 +1627,7 @@ newest plus the validated one
 (\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}list -\allowbreak{}-\allowbreak{}all}}{--list --all}
 shows them all); any version of the full list can be given with
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}version}}{--version}.
-Then it shows where the archive comes from, its size, its licence, where
+Then it shows where the archive comes from, its size, its license, where
 it is unpacked and what it replaces, and asks before doing anything.
 Without a terminal it does nothing unless
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}version}}{--version}
@@ -2011,6 +2088,7 @@ HTTP 403).
 \section{Updating and removing}\label{p-install--updating-and-removing}}
 
 \begin{verbatim}
+hepmate --version       # which HEPmate runs, and where it comes from
 hepmate update          # a new HEPmate, then the agent files and launchers of every work folder
 hepmate uninstall       # launchers and unchanged agent files, then HEPmate itself
 \end{verbatim}
@@ -2021,9 +2099,16 @@ they are installed) and then runs
 \texorpdfstring{\texttt{hepmate update -\allowbreak{}-\allowbreak{}files-\allowbreak{}only}}{hepmate update --files-only}
 with the new version. What it installs depends on where
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} came from (uv keeps the
-address): from a release, the latest release on GitHub (nothing is
-installed when it is already the latest one; if GitHub cannot be asked,
-the installed release stays); from \texorpdfstring{\texttt{main}}{main},
+address;
+\texorpdfstring{\texttt{hepmate -\allowbreak{}-\allowbreak{}version}}{hepmate --version}
+shows it under the version, for example
+\texorpdfstring{\texttt{(\allowbreak{}github.\allowbreak{}com/\allowbreak{}hepmate-\allowbreak{}lab/\allowbreak{}hepmate v1.\allowbreak{}0.\allowbreak{}0)}}{(github.com/hepmate-lab/hepmate v1.0.0)},
+a local folder, or
+\texorpdfstring{\texttt{(\allowbreak{}git COMMIT,\allowbreak{} FOLDER)}}{(git COMMIT, FOLDER)}
+for a copy of the repository): from a release, the latest release on
+GitHub (nothing is installed when it is already the latest one; if
+GitHub cannot be asked, the installed release stays); from
+\texorpdfstring{\texttt{main}}{main},
 \texorpdfstring{\texttt{main}}{main} again; from another address (a
 local folder,
 \texorpdfstring{\texttt{git+https:\allowbreak{}/\allowbreak{}/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}}}{git+https://...}),
@@ -2130,6 +2215,7 @@ wheel carries a copy of
 \texorpdfstring{\texttt{CLAUDE.\allowbreak{}md}}{CLAUDE.md},
 \texorpdfstring{\texttt{AGENTS.\allowbreak{}md}}{AGENTS.md},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}skills/\allowbreak{}}}{.claude/skills/},
+\texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}agents/\allowbreak{}}}{.claude/agents/},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}settings.\allowbreak{}json}}{.claude/settings.json},
 \texorpdfstring{\texttt{docs/\allowbreak{}}}{docs/} and
 \texorpdfstring{\texttt{examples/\allowbreak{}}}{examples/} in
@@ -2269,8 +2355,8 @@ must be the \textbf{Linux} version, installed inside Ubuntu: download
 the Linux installer from your Wolfram account into the Windows Downloads
 folder and run it from Ubuntu
 (\texorpdfstring{\texttt{bash /\allowbreak{}mnt/\allowbreak{}c/\allowbreak{}Users/\allowbreak{}<you>/\allowbreak{}Downloads/\allowbreak{}Mathematica\_\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\_\allowbreak{}LINUX.\allowbreak{}sh}}{bash /mnt/c/Users/<you>/Downloads/Mathematica...LINUX.sh}),
-then activate it with your licence. Whether your licence allows this
-second installation depends on the licence (campus licences usually do).
+then activate it with your license. Whether your license allows this
+second installation depends on the license (campus licenses usually do).
 If it does not, tell us: using the Mathematica of Windows from WSL needs
 work in \texorpdfstring{\hepmate{HEPmate}}{HEPmate} (planned after
 version 1.0).
@@ -2365,7 +2451,7 @@ On a new computer, these are the things worth looking at once:
   \texorpdfstring{\texttt{hepmate get}}{hepmate get} in the Windows
   Downloads folder.
 \item
-  Mathematica for Linux in Ubuntu (does the licence allow it?), then the
+  Mathematica for Linux in Ubuntu (does the license allow it?), then the
   Scotogenic~\cite{Tao:1996vb,Ma:2006km} example with
   \texorpdfstring{\texttt{hepmate all}}{hepmate all}, and its numbers
   against \protect\hyperlink{p-validation}{validation}.
@@ -2730,7 +2816,7 @@ results/<Model>/runs.json what each stage ran on, for hepmate status (see pipeli
 .hepmate-assistant/         outputs of the commands the assistant ran, backups of the files it edited, and for
                             hepmate ui its conversations and ui-settings.json (language, setup_done)
 .hepmate-install.json       what hepmate install wrote here, with hashes (see install)
-CLAUDE.md, .claude/         for Claude Code, and AGENTS.md, .agents/ for Codex, with docs/ and examples/,
+CLAUDE.md, .claude/         for Claude Code, and AGENTS.md, .agents/, .codex/ for Codex, with docs/ and examples/,
                             if hepmate install prepared the folder for them
 \end{verbatim}
 
@@ -2903,7 +2989,7 @@ the analyses of
 \texorpdfstring{\texttt{potential}}{potential} and
 \texorpdfstring{\texttt{discrete}}{discrete}; the markers of folders
 made by the earlier names of \texorpdfstring{\hepmate{HEPmate}}{HEPmate}
-are recognised.
+are recognized.
 
 \hypertarget{p-workspace--cleaning-and-resetting}{%
 \section{Cleaning and
@@ -3014,6 +3100,13 @@ It has two front ends on the same agent loop:
 the status of the chain, the results, plots, reports, jobs and the
 configuration of the language models. What is planned is in the
 \protect\hyperlink{p-roadmap}{roadmap}.
+
+For now this assistant is a single agent: it can run the commands of
+several models at the same time as background jobs, but it has no
+subagents and no separate reviewer of a report. For those use Claude
+Code or Codex
+(\protect\hyperlink{p-usage--several-agents-at-the-same-time}{several
+agents}).
 
 \textbf{The numbers still come only from the programs and the code.} The
 language model decides what to run and explains the results; every
@@ -3151,9 +3244,14 @@ Options:
 as in \texorpdfstring{\texttt{hepmate chat}}{hepmate chat}. The language
 models are added in the sidebar (below) or with
 \texorpdfstring{\texttt{hepmate chat -\allowbreak{}-\allowbreak{}add}}{hepmate chat --add};
-both write the same file. Ctrl-C in the terminal, or the button
-\textbf{Close \texorpdfstring{\hepmate{HEPmate}}{HEPmate}}, leaves the
-app and stops the running jobs, as leaving
+both write the same file.
+\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}set-\allowbreak{}password}}{--set-password}
+and
+\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}remove-\allowbreak{}password}}{--remove-password}
+are explained in \protect\hyperlink{p-assistant--from-your-phone}{From
+your phone}. Ctrl-C in the terminal, or the button \textbf{Close
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate}}, leaves the app and stops
+the running jobs, as leaving
 \texorpdfstring{\texttt{hepmate chat}}{hepmate chat} does; so do
 \texorpdfstring{\texttt{kill}}{kill} and logging out (SIGTERM, SIGHUP).
 Starting \texorpdfstring{\texttt{hepmate ui}}{hepmate ui} again for a
@@ -3250,13 +3348,13 @@ opens the guide again.
   \texorpdfstring{\hepmate{HEPmate}}{HEPmate} is marked and chosen), and
   \textbf{Download and add} shows the plan of
   \texorpdfstring{\texttt{hepmate get}}{hepmate get} (where it comes
-  from, its size, its licence, where it goes, what else it needs) on a
+  from, its size, its license, where it goes, what else it needs) on a
   card; \textbf{Download} runs
   \texorpdfstring{\texttt{hepmate get PROGRAM -\allowbreak{}-\allowbreak{}version V -\allowbreak{}-\allowbreak{}yes}}{hepmate get PROGRAM --version V --yes}
   as a job (with
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}force}}{--force}
   when it replaces a copy), and the table is checked again when it ends.
-  For Mathematica it only explains that it needs your licence (see
+  For Mathematica it only explains that it needs your license (see
   \protect\hyperlink{p-install--the-physics-programs-hepmate-get}{install}).
 \item
   \textbf{A first model}: if
@@ -3569,8 +3667,82 @@ statistics
 (\texorpdfstring{\texttt{GRADIO\_\allowbreak{}ANALYTICS\_\allowbreak{}ENABLED=\allowbreak{}False}}{GRADIOANALYTICSENABLED=False})
 and loads no web fonts. With a cloud model, your messages and the
 results the assistant reads go to the provider, as in the terminal. The
-app shows one conversation at a time: reloading the page shows it again,
-also while a turn is running.
+app shows one conversation at a time: every page open on it, on this
+computer or on another device of yours, shows the same one, also while a
+turn is running.
+
+\hypertarget{p-assistant--from-your-phone}{%
+\subsection{From your phone}\label{p-assistant--from-your-phone}}
+
+The programs run on your computer and the phone is a second screen: the
+same conversation, jobs, results and plots, a message sent from either,
+a confirmation answered on either. The computer must be on and awake
+with \texorpdfstring{\texttt{hepmate ui}}{hepmate ui} running.
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate} keeps listening on 127.0.0.1
+only, so the phone needs a private way to reach that address. One that
+needs no change in your network is
+\href{https://tailscale.com}{Tailscale}, a private network of your own
+devices (not part of \texorpdfstring{\hepmate{HEPmate}}{HEPmate}; check
+first that the rules of your institution allow it):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Install Tailscale on the computer and on the phone and sign in to the
+  same account on both.
+\item
+  On the computer, once:
+  \texorpdfstring{\texttt{sudo tailscale serve -\allowbreak{}-\allowbreak{}bg 7860}}{sudo tailscale serve --bg 7860}.
+  The first time it may ask you to turn on HTTPS certificates for your
+  network. It prints an address,
+  \texorpdfstring{\texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}COMPUTER.\allowbreak{}NETWORK.\allowbreak{}ts.\allowbreak{}net}}{https://COMPUTER.NETWORK.ts.net},
+  that only your devices can open.
+\item
+  Start the app with that port:
+  \texorpdfstring{\texttt{hepmate ui -\allowbreak{}-\allowbreak{}port 7860}}{hepmate ui --port 7860}
+  (without
+  \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}port}}{--port} it
+  takes another one if 7860 is busy).
+\item
+  Open the address on the phone and choose ``Install app'' or ``Add to
+  Home screen'' in the menu of the browser:
+  \texorpdfstring{\hepmate{HEPmate}}{HEPmate} then opens from its icon,
+  without the bars of the browser.
+\end{enumerate}
+
+\texorpdfstring{\texttt{sudo tailscale serve -\allowbreak{}-\allowbreak{}https=\allowbreak{}443 off}}{sudo tailscale serve --https=443 off}
+undoes step 2. \textbf{Never use Tailscale Funnel}, or any other tunnel
+that is open to the internet: whoever opens the app can run programs on
+your computer and spend your API key.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A password.}
+  \texorpdfstring{\texttt{hepmate ui -\allowbreak{}-\allowbreak{}set-\allowbreak{}password}}{hepmate ui --set-password}
+  asks for one in the terminal, and from its next start the app asks for
+  it in every browser, on this computer too (the user name can be
+  anything). It protects the app if somebody gets hold of an unlocked
+  phone or if other people share your private network. Only a salted
+  hash is stored, in
+  \texorpdfstring{\texttt{ui-\allowbreak{}password.\allowbreak{}json}}{ui-password.json}
+  in the configuration folder
+  (\texorpdfstring{\texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}config/\allowbreak{}hepmate/\allowbreak{}}}{/.config/hepmate/}),
+  for every work folder. If you forget it, choose another one;
+  \texorpdfstring{\texttt{hepmate ui -\allowbreak{}-\allowbreak{}remove-\allowbreak{}password}}{hepmate ui --remove-password}
+  goes back to an app without it. Restarting the app ends every open
+  session.
+\item
+  \textbf{Two pages at once.} The page that sends a message shows the
+  answer as it is written; the others follow it in steps of about two
+  seconds. A phone that was locked or lost its connection catches up
+  when it is back.
+\item
+  \textbf{Close \texorpdfstring{\hepmate{HEPmate}}{HEPmate}} on the
+  phone stops the app and its jobs, and only the computer can start it
+  again: the question says so.
+\end{itemize}
 
 \hypertarget{p-assistant--adding-a-language-model-in-the-interface}{%
 \subsection{Adding a language model in the
@@ -3655,7 +3827,7 @@ does not save its conversations.
 A model is one entry of
 \texorpdfstring{\texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}config/\allowbreak{}hepmate/\allowbreak{}assistant.\allowbreak{}yaml}}{/.config/hepmate/assistant.yaml}
 (\texorpdfstring{\texttt{\$XDG\_\allowbreak{}CONFIG\_\allowbreak{}HOME}}{XDGCONFIGHOME}
-is honoured,
+is honored,
 \texorpdfstring{\texttt{HEPMATE\_\allowbreak{}CONFIG\_\allowbreak{}DIR}}{HEPMATECONFIGDIR}
 overrides the folder). Local servers and cloud services are configured
 the same way:
@@ -3837,7 +4009,7 @@ prompt and the model answers with
 \texorpdfstring{\texttt{\{"tool":\allowbreak{} NAME,\allowbreak{} "arguments":\allowbreak{} \{.\allowbreak{}.\allowbreak{}.\allowbreak{}\}\}}}{"tool": NAME, "arguments": ...}
 or
 \texorpdfstring{\texttt{\{"answer":\allowbreak{} TEXT\}}}{"answer": TEXT}.
-A tool call written as JSON in the text of an answer is recognised in
+A tool call written as JSON in the text of an answer is recognized in
 both modes.
 \texorpdfstring{\texttt{tool\_\allowbreak{}mode:\allowbreak{} json}}{toolmode: json}
 forces the JSON mode, \texorpdfstring{\texttt{native}}{native} never
@@ -3899,7 +4071,7 @@ the tool refuses and tells the model to list the versions and ask you.
 Every download is confirmed on a card whose text is the plan written by
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate}'s code (version and whether
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} was validated with it,
-source address, size, licence, destination, what it replaces, what is
+source address, size, license, destination, what it replaces, what is
 missing on the computer); a
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}yes}}{--yes} from
 the model changes nothing. A program already set up needs
@@ -4093,7 +4265,10 @@ whether the calculation asked for is running.
   conversations, uploads), and the app itself is built, served on
   127.0.0.1 and driven in a headless Chrome (the tabs, the confirmation
   card, the language and light/dark switches, the first-run guide, the
-  language models of the sidebar).
+  language models of the sidebar). A computer and a phone (an emulated
+  screen of 390 x 844 pixels, through an HTTPS proxy that adds the
+  headers a reverse proxy adds) were driven at the same time on one
+  conversation, with and without a password.
 \item
   \textbf{With real models.} Claude
   (\texorpdfstring{\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5}}{claude-opus-5-5},
@@ -4117,11 +4292,12 @@ whether the calculation asked for is running.
   \texorpdfstring{\tool{Matchete}}{Matchete}~\cite{matchete}, the Chain
   tab and the jobs. On Windows (inside WSL) and macOS
   \texorpdfstring{\hepmate{HEPmate}}{HEPmate} was used with success;
-  cancelling a job on Windows uses a weaker mechanism (no process
-  groups).
+  canceling a job on Windows uses a weaker mechanism (no process
+  groups). From a real phone, through Tailscale, it was used with
+  success too.
 \item
   \textbf{Not tried:} other Linux desktops (KDE, \ldots), the theme
-  switch while the browser's own theme changes, and the native Anthropic
+  switch while the browser's own theme changes and the native Anthropic
   API (\texorpdfstring{\hepmate{HEPmate}}{HEPmate} uses the
   OpenAI-compatible one).
 \end{itemize}
@@ -4395,7 +4571,7 @@ for different readers:
 
 A scalar \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} singlet without
 \texorpdfstring{\texttt{sarah:\allowbreak{} components}}{sarah: components}
-(a gauge singlet, or one with colour or charge such as the
+(a gauge singlet, or one with color or charge such as the
 leptoquark~\cite{Dorsner:2016wpm} S1) gets its name in small letters
 (\texorpdfstring{\texttt{S}}{S} \texorpdfstring{$\to$}{→}
 \texorpdfstring{\texttt{s}}{s}, or \texorpdfstring{\texttt{s0}}{s0} if
@@ -4417,7 +4593,7 @@ contractions: \texorpdfstring{\texttt{H* H eta* eta}}{H* H eta* eta} is
 (\texorpdfstring{$H^{\dagger}H$}{H†H})(\texorpdfstring{$\eta ^{\dagger}\eta$}{η†η})
 and \texorpdfstring{\texttt{H* eta eta* H}}{H* eta eta* H} is
 (\texorpdfstring{$H^{\dagger}\eta$}{H†η})(\texorpdfstring{$\eta ^{\dagger}H$}{η†H});
-it also fixes the order of flavour indices of the couplings.
+it also fixes the order of flavor indices of the couplings.
 \texorpdfstring{\texttt{factor}}{factor} (for example
 \texorpdfstring{\texttt{"1/\allowbreak{}2"}}{"1/2"}) multiplies the
 coupling; \texorpdfstring{$\mathcal{L}$}{ℒ} =
@@ -4656,7 +4832,7 @@ matchete:
   \texorpdfstring{\texttt{sarah.\allowbreak{}spheno.\allowbreak{}matchete\_\allowbreak{}input}}{sarah.spheno.matcheteinput}
   and the dictionary form of
   \texorpdfstring{\texttt{matchete.\allowbreak{}point}}{matchete.point},
-  which are still read (the stage is then labelled
+  which are still read (the stage is then labeled
   \texorpdfstring{\texttt{matchete}}{matchete}). Giving a named
   \texorpdfstring{\texttt{matchete.\allowbreak{}point}}{matchete.point}
   together with
@@ -4675,7 +4851,7 @@ An \texorpdfstring{$\mathrm{SU}(2)_{L}$}{SU(2)_L} multiplet of dimension
 \texorpdfstring{\texttt{rep:\allowbreak{} \{SU2L:\allowbreak{} "7"\}}}{rep: SU2L: "7"})
 is written in \texorpdfstring{\tool{SARAH}}{SARAH} as a symmetric tensor
 of rank \texorpdfstring{$d- 1$}{d−1} with doublet indices: the component
-with k indices equal to 2 has \(T_3 = (d-1)/2 - k\) and is normalised
+with k indices equal to 2 has \(T_3 = (d-1)/2 - k\) and is normalized
 with \(1/\sqrt{C(d-1, k)}\). With
 \texorpdfstring{\texttt{real:\allowbreak{} true}}{real: true}
 (\texorpdfstring{$Y = 0$}{Y = 0}, d odd) the negative components are the
@@ -4720,11 +4896,32 @@ The post-breaking part of the \texorpdfstring{\tool{SARAH}}{SARAH} model
 (VEVs, gauge-boson mixing, scalar and fermion mixing matrices, Dirac
 spinors, Goldstones, PDG codes, tadpoles) follows one rule: \textbf{all
 states with the same conserved quantum numbers mix} --- electric charge,
-colour, what the VEVs leave of the declared global symmetries and
+color, what the VEVs leave of the declared global symmetries and
 unbroken gauge \texorpdfstring{$\mathrm{U}(1)$}{U(1)}s; for complex
 scalars also the phase symmetries of the declared Lagrangian (accidental
 ones included) that no VEV breaks. A neutral scalar with no conserved
 charge is split into CP-even and CP-odd parts (CP is assumed conserved).
+
+Opposite charges count as the same for the conjugate field: under a
+residual \texorpdfstring{$Z_{8}$}{Z_8} a scalar of charge 6 mixes with
+the conjugate of one of charge 2. Neutral fermions follow the same rule.
+With self-conjugate charges (0, or N/2 of a
+\texorpdfstring{$Z_{N}$}{Z_N}, so any charge of a
+\texorpdfstring{$Z_{2}$}{Z_2}) they are Majorana states; a field of any
+other charge under a symmetry that is \textbf{declared} and unbroken
+forms a Dirac fermion with the fields of the opposite charge: the
+neutral states of a vector-like doublet with a dark
+\texorpdfstring{$\mathrm{U}(1)$}{U(1)}, or
+\texorpdfstring{\texttt{Fv}}{Fv} when
+\texorpdfstring{$\mathrm{U}(1)_{L}$}{U(1)_L} is declared and conserved
+and there are as many \texorpdfstring{$\nu$}{ν}\^{}c as
+\texorpdfstring{$\nu _{L}$}{ν_L}. If the numbers of states differ (three
+\texorpdfstring{$\nu _{L}$}{ν_L}, three \texorpdfstring{$N^{c}$}{Nc} and
+three S with lepton number conserved), all of them go to one Majorana
+block, which gives the same masses: some massless states and each Dirac
+fermion as two degenerate Majorana ones (a note in the generated file
+says so). A symmetry that is not declared is not used for the fermions:
+their Dirac states are then also written as degenerate Majorana pairs.
 
 A declared global symmetry broken by VEVs keeps only its unbroken
 subgroup: a \texorpdfstring{$Z_{N}$}{Z_N} (or a global
@@ -4815,8 +5012,8 @@ whatever their lepton number.
   so \texorpdfstring{\texttt{hepmate spheno}}{hepmate spheno} turns them
   off for such models
   (\texorpdfstring{\texttt{SPHENOINPUT 7 =\allowbreak{} 1}}{SPHENOINPUT 7 = 1});
-  a massless state makes \texorpdfstring{\tool{SPheno}}{SPheno}'s
-  flavour observables unreliable, and
+  a massless state makes \texorpdfstring{\tool{SPheno}}{SPheno}'s flavor
+  observables unreliable, and
   \texorpdfstring{\texttt{hepmate spheno -\allowbreak{}-\allowbreak{}run}}{hepmate spheno --run}
   checks the spectrum for both (see
   \protect\hyperlink{p-known-limitations--sphenou002emajoron}{known
@@ -4956,6 +5153,15 @@ PDG codes of mass states by hand \\
 \texorpdfstring{\texttt{output\_\allowbreak{}name}}{outputname},
 \texorpdfstring{\texttt{lh\_\allowbreak{}index}}{lhindex} (its MINPAR
 index) \\
+\texorpdfstring{\texttt{sarah.\allowbreak{}neutrino}}{sarah.neutrino} &
+how \texorpdfstring{\tool{SARAH}}{SARAH} writes left-handed neutrinos
+that mix with no other state:
+\texorpdfstring{\texttt{majorana}}{majorana}
+(\texorpdfstring{\tool{SPheno}}{SPheno} computes their loop masses) or
+\texorpdfstring{\texttt{massless}}{massless}. Default:
+\texorpdfstring{\texttt{majorana}}{majorana} if the Lagrangian or a VEV
+breaks lepton number, else
+\texorpdfstring{\texttt{massless}}{massless} \\
 \texorpdfstring{\texttt{sarah.\allowbreak{}spheno}}{sarah.spheno} &
 \texorpdfstring{\texttt{false}}{false} (no
 \texorpdfstring{\texttt{SPheno.\allowbreak{}m}}{SPheno.m}), or a block
@@ -5023,10 +5229,10 @@ running checks of \texorpdfstring{\texttt{hepmate check}}{hepmate check}
   give \texorpdfstring{\texttt{contraction}}{contraction}.
 \item
   Accidental symmetries assume one universal phase per field type (no
-  flavour).
+  flavor).
 \item
   Repeated identical fields: \texorpdfstring{$\mathrm{Sym}^{k}$}{Symk}
-  is used for a single flavour; for \(1 < \mathrm{gen} < k\) it is
+  is used for a single flavor; for \(1 < \mathrm{gen} < k\) it is
   approximate (\texorpdfstring{{\symbolfont ⚠}}{⚠}).
 \item
   Global and mixed anomalies with global symmetries are not checked.
@@ -5042,9 +5248,33 @@ Dirac state and the neutral Majorana state) is written \textbf{without
 mixing matrices}: \texorpdfstring{\tool{SARAH}}{SARAH} uses the Weyl
 fields as mass states
 (\texorpdfstring{\texttt{FSig -\allowbreak{}> \{Sigm,\allowbreak{} conj[Sigp]\}}}{FSig -> Sigm, conj[Sigp]}),
-as in a hand-made model with one generation of a triplet. A lone
-one-state block (one doubly charged Dirac state, say) keeps its 1x1
-matrix. The field option
+as in a hand-made model with one generation of a triplet. So is the lone
+Dirac state of a \textbf{vector-like pair} of one generation, such as
+the doubly charged state of a doublet with
+\texorpdfstring{$Y = - 3/2$}{Y = −3/2}, whose other component mixes with
+the charged leptons: with a 1x1 matrix, the
+\texorpdfstring{\tool{SPheno}}{SPheno} code that
+\texorpdfstring{\tool{SARAH}}{SARAH} writes for it does not compile.
+Without a matrix the mass has the sign with which the component enters
+the Lagrangian: for
+\texorpdfstring{\texttt{M\_\allowbreak{}X X Xc}}{MX X Xc} with doublets
+X and Xc, +\texorpdfstring{$M_{X}$}{M_X} for the pair (first of X,
+second of Xc) and \texorpdfstring{$- M_{X}$}{−M_X} for the other. If
+\texorpdfstring{\tool{SPheno}}{SPheno} gives a negative mass, write that
+term with
+\texorpdfstring{\texttt{factor:\allowbreak{} "-\allowbreak{}1"}}{factor: "-1"}
+and change the sign of the other couplings of Xc (the same physics). If
+both states are alone (a doublet pair of one generation that mixes with
+nothing), one of the two masses is negative whatever the sign of the
+term. A \textbf{lone Majorana state}, such as one generation of a
+singlet N that mixes with nothing, has no matrix either, for the same
+reason, and a component written
+\texorpdfstring{\texttt{conj[nR]}}{conj[nR]} is called
+\texorpdfstring{\texttt{nR}}{nR} in the
+\texorpdfstring{\tool{SARAH}}{SARAH} files; give it a real and positive
+mass, since no matrix absorbs its phase. The lone Dirac state of a
+single field with a Majorana mass term (the doubly charged state of a
+real 5-plet) keeps its 1x1 matrix. The field option
 \texorpdfstring{\texttt{sarah:\allowbreak{} \{unmixed:\allowbreak{} .\allowbreak{}.\allowbreak{}.\allowbreak{}\}}}{sarah: unmixed: ...}
 overrides the rule: \texorpdfstring{\texttt{true}}{true} (no matrices),
 \texorpdfstring{\texttt{"dirac"}}{"dirac"} or
@@ -5207,13 +5437,14 @@ otherwise.
   \textbf{Symmetries after breaking}: the phase group that leaves the
   VEVs invariant; \textbf{dark symmetries} (trivial on the SM), their
   sectors, the stable state and the neutral dark-matter candidates (with
-  a warning if a sector has only charged or coloured states).
+  a warning if a sector has only charged or colored states).
 \item
   \textbf{L and B}: whether conserved (with the assignment to the new
   fields) or which terms break them, and whether the breaking needs
-  their simultaneous presence; \texorpdfstring{$(- 1)^{L}$}{(−1)L}
-  parity; the Weinberg operator; dimension-6 B-violating operators
-  (proton decay).
+  their simultaneous presence; the fields whose VEVs break a number that
+  the Lagrangian conserves (a gauged \texorpdfstring{$B- L$}{B−L}, a
+  singlet Majoron); \texorpdfstring{$(- 1)^{L}$}{(−1)L} parity; the
+  Weinberg operator; dimension-6 B-violating operators (proton decay).
 \item
   \textbf{Neutrino masses}: searches diagrams with the declared
   vertices; minimal order (tree, 1 loop, 2 loops) and the couplings and
@@ -5379,8 +5610,8 @@ python -m hepmate sarah model.yaml --run ufo                        # MakeUFO[],
 python -m hepmate sarah model.yaml --run check validate             # tree-level validation, seconds
 \end{verbatim}
 
-\hypertarget{p-steps-sarah--behaviour}{%
-\section{Behaviour}\label{p-steps-sarah--behaviour}}
+\hypertarget{p-steps-sarah--behavior}{%
+\section{Behavior}\label{p-steps-sarah--behavior}}
 
 \begin{itemize}
 \tightlist
@@ -5543,7 +5774,7 @@ Results go to
 \texorpdfstring{\tool{SPheno}}{SPheno}~\cite{spheno1,spheno2} code that
 \texorpdfstring{\tool{SARAH}}{SARAH}~\cite{sarah4,sarah_rge} wrote for
 the model and runs it: the mass spectrum with loop corrections, the
-decays, the low-energy observables of FlavorKit (LFV, quark flavour,
+decays, the low-energy observables of FlavorKit (LFV, quark flavor,
 \texorpdfstring{$g- 2$}{g−2}), and the files that
 \texorpdfstring{\tool{HiggsTools}}{HiggsTools}~\cite{higgstools},
 \texorpdfstring{\tool{micrOMEGAs}}{micrOMEGAs}~\cite{micromegas5,micromegas6}
@@ -5721,6 +5952,42 @@ and
 \texorpdfstring{\texttt{run\_\allowbreak{}<Model>.\allowbreak{}log}}{run<Model>.log};
 check them the first time with a new model.
 
+\hypertarget{p-steps-spheno--where-spheno-runs}{%
+\section{\texorpdfstring{Where \texorpdfstring{\tool{SPheno}}{SPheno}
+runs}{Where  runs}}\label{p-steps-spheno--where-spheno-runs}}
+
+\texorpdfstring{\texttt{hepmate spheno -\allowbreak{}-\allowbreak{}run}}{hepmate spheno --run}
+runs \texorpdfstring{\tool{SPheno}}{SPheno} in
+\texorpdfstring{\texttt{results/\allowbreak{}<Model>/\allowbreak{}spheno/\allowbreak{}run/\allowbreak{}}}{results/<Model>/spheno/run/}
+(\texorpdfstring{\texttt{spheno\_\allowbreak{}<NAME>/\allowbreak{}run/\allowbreak{}}}{spheno<NAME>/run/}
+for a named point), where \texorpdfstring{\tool{SPheno}}{SPheno} leaves
+its input, spectrum, log,
+\texorpdfstring{\texttt{Messages.\allowbreak{}out}}{Messages.out} and
+the \texorpdfstring{\tool{HiggsBounds}}{HiggsBounds} files; what the
+other steps read is then copied one level up, as always. Scans, fits and
+profiles run it in the
+\texorpdfstring{\texttt{work/\allowbreak{}}}{work/} folder of the run.
+So different models can run \texorpdfstring{\tool{SPheno}}{SPheno} at
+the same time in one work folder without mixing their files. The program
+itself stays in
+\texorpdfstring{\texttt{tools/\allowbreak{}SPheno/\allowbreak{}}}{tools/SPheno/},
+and only one compilation runs there at a time: a second
+\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}build}}{--build}
+says that it is waiting and starts when the first one ends (not on
+Windows outside WSL, which has no such lock).
+
+Two runs of the same model at the same point still write to the same
+folder of \texorpdfstring{\texttt{results/\allowbreak{}}}{results/}: do
+not start them together. Nor two scans of the same model with the stage
+\texorpdfstring{\texttt{micromegas}}{micromegas}, which share the
+\texorpdfstring{\tool{micrOMEGAs}}{micrOMEGAs} project of the model.
+\texorpdfstring{\texttt{HEPMATE\_\allowbreak{}SPHENO\_\allowbreak{}SHARED=\allowbreak{}1}}{HEPMATESPHENOSHARED=1}
+in the environment runs \texorpdfstring{\tool{SPheno}}{SPheno} in
+\texorpdfstring{\texttt{tools/\allowbreak{}SPheno/\allowbreak{}}}{tools/SPheno/},
+as \texorpdfstring{\hepmate{HEPmate}}{HEPmate} did before 25 December
+2026, if \texorpdfstring{\tool{SPheno}}{SPheno} ever misbehaves in
+another folder.
+
 \hypertarget{p-steps-spheno--low-scale-input-modsel}{%
 \section{Low-scale input
 (MODSEL)}\label{p-steps-spheno--low-scale-input-modsel}}
@@ -5808,8 +6075,8 @@ limitations} are looked for in the spectrum and, when found, go to
 masses: a Goldstone boson of a global symmetry with a mass from
 \texorpdfstring{\tool{SPheno}}{SPheno}'s loops
 (\texorpdfstring{\texttt{spheno.\allowbreak{}majoron}}{spheno.majoron}),
-a new boson lighter than the B meson, which makes the flavour
-observables of FlavorKit unreliable
+a new boson lighter than the B meson, which makes the flavor observables
+of FlavorKit unreliable
 (\texorpdfstring{\texttt{spheno.\allowbreak{}light\_\allowbreak{}states}}{spheno.lightstates}),
 and a spectrum that does not reproduce the SM inputs
 (\texorpdfstring{\texttt{spheno.\allowbreak{}sm\_\allowbreak{}inputs}}{spheno.sminputs}:
@@ -5947,7 +6214,7 @@ matrices give a CKM matrix far from the observed one. Seen in DarkBS
 mix almost maximally with the vector-like doublet:
 \textbar{}\texorpdfstring{$V_{\mathrm{ud}}$}{V_ud}\textbar{} = 0.446,
 \textbar{}\texorpdfstring{$V_{\mathrm{us}}$}{V_us}\textbar{} = 0.895,
-and the state labelled u is 79 \% vector-like (see
+and the state labeled u is 79 \% vector-like (see
 \protect\hyperlink{p-steps-zprime}{\texorpdfstring{\tool{Z'-explorer}}{Z’-explorer}~\cite{zprime_explorer,zprime_explorer2}}).
 Such a point does not describe the observed quarks.
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} does not correct it: it
@@ -6976,7 +7243,7 @@ Z--\texorpdfstring{$Z^{\prime}$}{Z′} and fermion mixing.
   \texorpdfstring{$W^{+}W^{-}$}{W⁺W⁻} in
   \texorpdfstring{$\Gamma$}{Γ}(WW), Z h(125) in
   \texorpdfstring{$\Gamma$}{Γ}(Zh), and everything else
-  (flavour-violating pairs, new states such as the vector-like fermions
+  (flavor-violating pairs, new states such as the vector-like fermions
   or dark matter, three-body decays, and the decays below
   \texorpdfstring{\tool{SPheno}}{SPheno}'s output threshold for
   branching ratios,
@@ -7134,7 +7401,7 @@ real chain gives \texorpdfstring{$\Gamma = 20.0$}{Γ = 20.0} GeV
 \texorpdfstring{$\Gamma$}{Γ}(\(b\bar b\)) = 0.34,
 \texorpdfstring{$\Gamma$}{Γ}(\(t\bar t\)) = 0.26,
 \texorpdfstring{$\Gamma$}{Γ}(\(u\bar u\)) = 0.04 and
-\texorpdfstring{$\Gamma$}{Γ}(xx) = 5.41 GeV (flavour-violating pairs
+\texorpdfstring{$\Gamma$}{Γ}(xx) = 5.41 GeV (flavor-violating pairs
 \(s\bar b\), \(c\bar t\), \(u\bar c\) and pairs with a vector-like
 quark); S(\texorpdfstring{$\mu \mu$}{μμ}) = 17.2, S(jj) = 0.20, S(bb) =
 0.11: \textbf{excluded} by \texorpdfstring{$\mu \mu$}{μμ};
@@ -7528,7 +7795,7 @@ New fields:
 \tightlist
 \item
   \textbf{scalars}: \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} singlets or
-  doublets, colour singlets, triplets or antitriplets (an antitriplet is
+  doublets, color singlets, triplets or antitriplets (an antitriplet is
   declared with
   \texorpdfstring{\texttt{Bar@\allowbreak{}SU3c[fund]}}{Bar@SU3c[fund]},
   as in \texorpdfstring{\tool{Matchete}}{Matchete}'s
@@ -7544,11 +7811,11 @@ New fields:
   \texorpdfstring{\tool{Matchete}}{Matchete}'s
   \texorpdfstring{\texttt{E\_\allowbreak{}VLL}}{EVLL} model;
   \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} singlets or doublets, with or
-  without colour.
+  without color.
 \end{itemize}
 
-1 or 3 generations, with a flavour-diagonal mass. A complex (or
-negative) Dirac mass is made real and positive by a phase of
+1 or 3 generations, with a flavor-diagonal mass. A complex (or negative)
+Dirac mass is made real and positive by a phase of
 \texorpdfstring{\texttt{Ec}}{Ec}, which goes into the couplings of
 \texorpdfstring{\texttt{Ec}}{Ec}. Interactions: scalar terms, and
 Yukawas of any two YAML fermions (SM or new) with scalars, among them
@@ -7574,7 +7841,7 @@ Yukawas of any two YAML fermions (SM or new) with scalars, among them
   (\texorpdfstring{\texttt{y\_\allowbreak{}E Ec L H*}}{yE Ec L H*}).
 \end{itemize}
 
-Colour is contracted as triplet times antitriplet, in the order of the
+Color is contracted as triplet times antitriplet, in the order of the
 fields; three quarks (\texorpdfstring{$\epsilon$}{ε} of
 \texorpdfstring{$\mathrm{SU}(3)$}{SU(3)}), octets and larger
 representations stop with a message, as do
@@ -7645,10 +7912,23 @@ its hermitian conjugate, which \texorpdfstring{\texttt{PlusHc}}{PlusHc}
 turns back into the same term plus h.c. (coupling and factor conjugated,
 \texorpdfstring{\texttt{k*}}{k*} \texorpdfstring{$\to$}{→}
 \texorpdfstring{\texttt{k}}{k}). The first field of the YAML term
-carries the first flavour index and the first
+carries the first flavor index and the first
 \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} index of
 \texorpdfstring{$\epsilon$}{ε}, as in
 \texorpdfstring{\tool{SARAH}}{SARAH}~\cite{sarah4,sarah_rge}.
+
+Doublets. The conjugate of the right-handed part of
+\texorpdfstring{\tool{Matchete}}{Matchete}'s field is an antidoublet:
+for the mass term
+\texorpdfstring{\texttt{M\_\allowbreak{}X X Xc}}{MX X Xc} it is
+\(\epsilon_{ab} X^c_b\). A term with the partner Xc is therefore written
+with one \texorpdfstring{$\epsilon$}{ε} less than in the YAML
+(\texorpdfstring{\texttt{L Xc h*}}{L Xc h*} is
+\texorpdfstring{\texttt{Bar@\allowbreak{}X[i] ** PL ** l[i]}}{Bar@X[i] ** PL ** l[i]})
+or, with a conjugated doublet
+(\texorpdfstring{\texttt{N Xc Phi*}}{N Xc Phi*}), with one more, and
+with the sign that this gives. A test compares every case with the
+contraction of the YAML, component by component.
 
 Factors of 2. The term is the one of the YAML,
 \(\mathcal{L} = -\text{factor} \times \sum_{ab} c_{ab}\, O_{ab}\) (+
@@ -7836,7 +8116,7 @@ is not usable (its writer uses the index list of a general
 \texorpdfstring{$3\times 3\times 3\times 3$}{3×3×3×3} array, its
 comments say \texorpdfstring{\texttt{neelr}}{neelr}, and its rows show
 values of other operators, such as those of
-\texorpdfstring{\texttt{WCNUVLR}}{WCNUVLR}, at lepton-flavour-violating
+\texorpdfstring{\texttt{WCNUVLR}}{WCNUVLR}, at lepton-flavor-violating
 positions, as seen on a point of the
 Zee-Babu~\cite{Zee:1985id,Babu:1988ki} model). This step only reads the
 dipole \texorpdfstring{\texttt{WCEGAMMA}}{WCEGAMMA} and the Weinberg
@@ -7851,9 +8131,9 @@ Scotogenic~\cite{Tao:1996vb,Ma:2006km} example. See
 \hypertarget{p-steps-flavio}{%
 \chapter{\texorpdfstring{\texorpdfstring{\tool{flavio}}{flavio}}{}}\label{p-steps-flavio}}
 
-Flavour observables with \texorpdfstring{\texttt{flavio}}{flavio}, from
+Flavor observables with \texorpdfstring{\texttt{flavio}}{flavio}, from
 the SMEFT Wilson coefficients computed by
-\texorpdfstring{\texttt{matchete}}{matchete}: lepton-flavour violation
+\texorpdfstring{\texttt{matchete}}{matchete}: lepton-flavor violation
 (\texorpdfstring{$\mu \to e\gamma$}{μ→eγ},
 \texorpdfstring{$\mu \to 3$}{μ→3}e, \texorpdfstring{$\mu$}{μ}--e
 conversion, \texorpdfstring{$\tau$}{τ} decays) by default, any other
@@ -7997,14 +8277,14 @@ wolframscript):
   \begin{itemize}
   \tightlist
   \item
-    \textbf{lepton-flavour violation}: a muon or a tau that decays or
+    \textbf{lepton-flavor violation}: a muon or a tau that decays or
     converts with no neutrino in the final state
     (\texorpdfstring{$\mu \to e\gamma$}{μ→eγ},
     \texorpdfstring{$\mu \to 3$}{μ→3}e, \texorpdfstring{$\mu$}{μ}--e
     conversion, \texorpdfstring{$\tau \to 3\mu$}{τ→3μ},
     \texorpdfstring{$\tau \to \mu \gamma$}{τ→μγ},
     \texorpdfstring{$\tau \to \phi \mu$}{τ→φμ}), or a meson that decays
-    to two charged leptons of different flavour
+    to two charged leptons of different flavor
     (\texorpdfstring{$K_{L\to e\mu }$}{K_L→eμ},
     \texorpdfstring{$B\to K\mu \tau$}{B→Kμτ},
     \texorpdfstring{$B_{s\to e\mu }$}{B_s→eμ},
@@ -8015,7 +8295,7 @@ wolframscript):
     \texorpdfstring{\tool{flavio}}{flavio} computes them from the SMEFT.
     The coefficients
     (\texorpdfstring{\texttt{dsixtools.\allowbreak{}lfv\_\allowbreak{}coefficient}}{dsixtools.lfvcoefficient}):
-    the lepton flavours of the barred fields differ from those of the
+    the lepton flavors of the barred fields differ from those of the
     others, charged leptons and neutrinos counted together (834 of the
     2257 of the WCxf JMS basis);
   \item
@@ -8032,7 +8312,7 @@ wolframscript):
 
   The default observables of
   \texorpdfstring{\texttt{hepmate flavio}}{hepmate flavio} are all
-  lepton-flavour violation. With any other observable in the list,
+  lepton-flavor violation. With any other observable in the list,
   everything is as above.
 \item
   \textbf{Full precision.} \texorpdfstring{\tool{DsixTools}}{DsixTools}'
@@ -8063,7 +8343,7 @@ its stored values were computed so.
 The coefficients are renamed to the WCxf Warsaw~\cite{warsaw} basis
 (those \texorpdfstring{\tool{Matchete}}{Matchete} gives as redundant by
 hermiticity or symmetry are dropped; the Weinberg operator and the
-shifts of renormalisable couplings are not passed on) and
+shifts of renormalizable couplings are not passed on) and
 \texorpdfstring{\texttt{wilson}}{wilson} runs the SMEFT, matches onto
 the WET and translates to the \texorpdfstring{\tool{flavio}}{flavio}
 basis. By default it computes
@@ -8073,7 +8353,7 @@ CR(\texorpdfstring{$\mu \to e$}{μ→e}) in Al and Au and the tau LFV
 modes.
 
 Symmetry factors: \texorpdfstring{\tool{Matchete}}{Matchete} sums over
-all flavour indices, so equivalent index orderings of the same operator
+all flavor indices, so equivalent index orderings of the same operator
 (e.g.~\texorpdfstring{\texttt{ll}}{ll} 2223 and 2322) each carry the
 full coefficient; WCxf lists the operator once, with the sum. The export
 multiplies by the number of equivalent orderings
@@ -8162,14 +8442,14 @@ point; a point without such results is shown without those columns.
 \hypertarget{p-steps-smelli}{%
 \chapter{\texorpdfstring{\texorpdfstring{\tool{smelli}}{smelli}}{}}\label{p-steps-smelli}}
 
-Global likelihood of the flavour and electroweak data against the
+Global likelihood of the flavor and electroweak data against the
 Standard Model, for the SMEFT Wilson coefficients computed by
 \texorpdfstring{\texttt{matchete}}{matchete}.
 
 \begin{quote}
 \textbf{Ask the assistant:} ``Is
 \texorpdfstring{\texttt{models/\allowbreak{}scoto.\allowbreak{}yaml}}{models/scoto.yaml}
-better or worse than the SM in the flavour and electroweak data?''\\
+better or worse than the SM in the flavor and electroweak data?''\\
 \textbf{It runs:}
 \texorpdfstring{\texttt{hepmate all models/\allowbreak{}scoto.\allowbreak{}yaml -\allowbreak{}-\allowbreak{}only matchete,\allowbreak{}smelli -\allowbreak{}-\allowbreak{}smelli}}{hepmate all models/scoto.yaml --only matchete,smelli --smelli},
 or
@@ -8330,8 +8610,8 @@ with the operators that the checks of
 (\texorpdfstring{\texttt{hepmate MODEL.\allowbreak{}yaml}}{hepmate MODEL.yaml}).
 It is a second, independent route to the allowed and missing terms of a
 Lagrangian, and it also gives what the checks do not: the number of
-parameters of each operator with flavour included, and the operators
-with derivatives and field strengths from dimension 5 on.
+parameters of each operator with flavor included, and the operators with
+derivatives and field strengths from dimension 5 on.
 
 \begin{quote}
 \textbf{Ask the assistant:} ``Does the Lagrangian of
@@ -8457,7 +8737,7 @@ The first-run guide offers it too.
   \texorpdfstring{\texttt{"R"}}{"R"} for a scalar with
   \texorpdfstring{\texttt{real:\allowbreak{} true}}{real: true}, else
   \texorpdfstring{\texttt{"C"}}{"C"}; and
-  \texorpdfstring{\texttt{gen}}{gen} as the number of flavours.
+  \texorpdfstring{\texttt{gen}}{gen} as the number of flavors.
 \item
   \texorpdfstring{\texttt{GenerateListOfCouplings}}{GenerateListOfCouplings}
   with \texorpdfstring{\texttt{MaxOrder}}{MaxOrder} =
@@ -8496,10 +8776,10 @@ type):
   self-conjugate;
 \item
   \texorpdfstring{\tool{Sym2Int}}{Sym2Int}'s number of independent
-  operators, flavour included (over the complex numbers unless the type
+  operators, flavor included (over the complex numbers unless the type
   is self-conjugate), and the real parameters (that number, or twice
   it). They are counted \textbf{before} field redefinitions (rephasings,
-  flavour rotations) remove some of them;
+  flavor rotations) remove some of them;
 \item
   the number of independent contractions in the convention of the
   checks, and whether a global symmetry forbids it.
@@ -8518,12 +8798,12 @@ those with derivatives or field strengths) are printed. Then:
   the same operator types, and for each type the same number of
   independent contractions. The checks count the gauge singlets of the
   product of the fields (a tensor product when a repeated field has at
-  least as many flavours as repetitions, the symmetric power for a
-  single flavour) and do not count Lorentz contractions. These are
-  unique with at most two fermions, so up to dimension 4 every count is
-  compared (the code can also compare higher dimensions, where
-  four-fermion types are compared as types only;
-  \texorpdfstring{\texttt{compare}}{compare} in
+  least as many flavors as repetitions, the symmetric power for a single
+  flavor) and do not count Lorentz contractions. These are unique with
+  at most two fermions, so up to dimension 4 every count is compared
+  (the code can also compare higher dimensions, where four-fermion types
+  are compared as types only; \texorpdfstring{\texttt{compare}}{compare}
+  in
   \texorpdfstring{\texttt{hepmate/\allowbreak{}steps/\allowbreak{}sym2int.\allowbreak{}py}}{hepmate/steps/sym2int.py}).
   The exit code is 1 when the two differ.
 \item
@@ -8536,7 +8816,7 @@ those with derivatives or field strengths) are printed. Then:
   \textbf{Above dimension 4}, with
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}max-\allowbreak{}dim}}{--max-dim}:
   the list of the operators by dimension (fields, number of independent
-  operators with flavour, real parameters).
+  operators with flavor, real parameters).
 \end{itemize}
 
 Files in
@@ -8580,7 +8860,7 @@ on seven examples (\texorpdfstring{\texttt{sm}}{sm},
   (\texorpdfstring{\texttt{-\allowbreak{}3}}{-3}) as with Dynkin labels.
 \item
   At dimension 6 the Standard Model has 3045 real parameters with three
-  flavours, the known count of the operators of the SMEFT (2499 that
+  flavors, the known count of the operators of the SMEFT (2499 that
   conserve baryon number and 546 that violate it).
 \item
   In \texorpdfstring{\texttt{m533}}{m533},
@@ -8644,7 +8924,7 @@ point of the EFT chain,
 \textbf{Ask the assistant:} ``Run the whole analysis of
 \texorpdfstring{\texttt{models/\allowbreak{}scoto.\allowbreak{}yaml}}{models/scoto.yaml},
 \texorpdfstring{\tool{smelli}}{smelli}~\cite{smelli} included, and
-summarise the results.''\\
+summarize the results.''\\
 \textbf{It runs:}
 \texorpdfstring{\texttt{hepmate all models/\allowbreak{}scoto.\allowbreak{}yaml -\allowbreak{}-\allowbreak{}smelli}}{hepmate all models/scoto.yaml --smelli}\\
 \textbf{Results:}
@@ -9099,7 +9379,7 @@ Scotogenic example BR(\texorpdfstring{$\mu \to e\gamma$}{μ→eγ}) is
 \texorpdfstring{\texttt{tev}}{tev}
 (\texorpdfstring{\tool{SPheno}}{SPheno}). A
 \texorpdfstring{\texttt{matchete.\allowbreak{}point}}{matchete.point}
-written as a dictionary (an older form) is labelled
+written as a dictionary (an older form) is labeled
 \texorpdfstring{\texttt{matchete}}{matchete}.
 
 The \texorpdfstring{\texttt{sarah}}{sarah} stage of
@@ -9190,9 +9470,9 @@ chi2 = dchi2_smelli + dchi2_hs + sum of the terms of the data of the user
   \textbf{\texorpdfstring{\tool{smelli}}{smelli} (the default).}
   \texorpdfstring{\texttt{dchi2\_\allowbreak{}smelli}}{dchi2smelli} is
   \texorpdfstring{$- 2$}{−2} \texorpdfstring{$\Delta$}{Δ} log L of
-  \texorpdfstring{\tool{smelli}}{smelli} with respect to the SM:
-  flavour, LFV, electroweak precision and Higgs data, as in the
-  installed \texorpdfstring{\tool{smelli}}{smelli} and
+  \texorpdfstring{\tool{smelli}}{smelli} with respect to the SM: flavor,
+  LFV, electroweak precision and Higgs data, as in the installed
+  \texorpdfstring{\tool{smelli}}{smelli} and
   \texorpdfstring{\tool{flavio}}{flavio}~\cite{flavio} (their versions
   are stored with the results). It needs no input from the user. It is
   computed at every point by the EFT chain below.
@@ -9375,7 +9655,7 @@ automatically when the likelihood uses
   \texorpdfstring{\texttt{eft\_\allowbreak{}valid =\allowbreak{} 0}}{eftvalid = 0}
   and it has no \texorpdfstring{$\chi ^{2}$}{χ²} when
   \texorpdfstring{\tool{smelli}}{smelli} is part of the likelihood (in
-  plots it is tinted light grey). For such points use
+  plots it is tinted light gray). For such points use
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}likelihood user}}{--likelihood user}
   with your own data for the observables that
   \texorpdfstring{\tool{SPheno}}{SPheno} computes at fixed order.
@@ -9503,7 +9783,7 @@ relative difference between a heavy mass of the Lagrangian and its
 \texorpdfstring{\texttt{s2\_\allowbreak{}23}}{s223},
 \texorpdfstring{\texttt{nu\_\allowbreak{}ordering}}{nuordering} & mixing
 angles and ordering (+1 normal, \texorpdfstring{$- 1$}{−1} inverted), in
-the flavour basis of the model (charged-lepton mass basis, as the LFV
+the flavor basis of the model (charged-lepton mass basis, as the LFV
 observables of the chain) \\
 \end{longtable}
 
@@ -9629,7 +9909,7 @@ block of the command):
   \texorpdfstring{\tool{flavio}}{flavio}'s own scales; 2 GeV for the
   others), and \texorpdfstring{\tool{flavio}}{flavio} computes the
   observables from that LEFT (WCxf~\cite{wcxf}, WET, JMS~\cite{jms}
-  basis). With only observables with no SM part (lepton-flavour
+  basis). With only observables with no SM part (lepton-flavor
   violation: \texorpdfstring{$\mu \to e\gamma$}{μ→eγ},
   \texorpdfstring{$\mu \to 3$}{μ→3}e, \texorpdfstring{$\mu$}{μ}--e
   conversion, \texorpdfstring{$\tau \to 3\mu$}{τ→3μ},
@@ -9972,7 +10252,7 @@ only the column
 \texorpdfstring{$\mu _{\eta }^{2} \approx 4\cdot 10^{7}$}{μ_η² ≈ 4·10⁷}
 GeV\texorpdfstring{$^{2}$}{²} survives. When the nodes with
 \texorpdfstring{$\chi ^{2}$}{χ²} do not form a single triangle of the
-grid (as there), the plot draws them as squares in the colour of their
+grid (as there), the plot draws them as squares in the color of their
 band instead of contouring regions
 (\texorpdfstring{\texttt{regions:\allowbreak{} nodes\_\allowbreak{}only}}{regions: nodesonly}
 in the report).
@@ -10138,6 +10418,14 @@ python -m hepmate scan models/scoto.yaml --point tev --param "M_N[1]=1000:5000:l
 python -m hepmate scan models/scoto.yaml --param a=0:1 --param phi=0:6.2832 \
     --tie "y_N[1,2]=a*cos(phi)" --tie "Im(y_N[1,2])=a*sin(phi)" --label phase
 \end{verbatim}
+
+  Expressions are real: a complex relation is written as two, one for
+  the real part and one for the imaginary part, and
+  \texorpdfstring{\texttt{Im(\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{})}}{Im(...)}
+  of a parameter can be used in them.
+  \texorpdfstring{$y_{N}$}{y_N}{[}1,3{]} = (1 + 2i)
+  \texorpdfstring{$y_{N}$}{y_N}{[}1,2{]} is
+  \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}tie "y\_\allowbreak{}N[1,\allowbreak{}3]=\allowbreak{}y\_\allowbreak{}N[1,\allowbreak{}2]-\allowbreak{}2*Im(\allowbreak{}y\_\allowbreak{}N[1,\allowbreak{}2])" -\allowbreak{}-\allowbreak{}tie "Im(\allowbreak{}y\_\allowbreak{}N[1,\allowbreak{}3])=\allowbreak{}Im(\allowbreak{}y\_\allowbreak{}N[1,\allowbreak{}2])+2*y\_\allowbreak{}N[1,\allowbreak{}2]"}}{--tie "yN[1,3]=yN[1,2]-2*Im(yN[1,2])" --tie "Im(yN[1,3])=Im(yN[1,2])+2*yN[1,2]"}.
 \item
   \textbf{Conditions}
   (\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}require CONDITION}}{--require CONDITION},
@@ -10598,7 +10886,7 @@ good after a scan with
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}max-\allowbreak{}evals}}{--max-evals}
 (300) bounds the evaluations of the chain. Points without
 \texorpdfstring{$\chi ^{2}$}{χ²} (EFT not valid, chain failed) are seen
-by the optimiser as \texorpdfstring{$\chi ^{2} = 10^{8}$}{χ² = 10⁸}.
+by the optimizer as \texorpdfstring{$\chi ^{2} = 10^{8}$}{χ² = 10⁸}.
 
 Output in
 \texorpdfstring{\texttt{results/\allowbreak{}<Model>/\allowbreak{}fit/\allowbreak{}<label>/\allowbreak{}}}{results/<Model>/fit/<label>/}:
@@ -10765,7 +11053,7 @@ YAML with \texorpdfstring{\texttt{x}}{x},
 \texorpdfstring{\texttt{stages}}{stages}). By default the other
 parameters keep the values of the point;
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}param NAME=\allowbreak{}min:\allowbreak{}max}}{--param NAME=min:max}
-minimises \texorpdfstring{$\chi ^{2}$}{χ²} over them at every node (a
+minimizes \texorpdfstring{$\chi ^{2}$}{χ²} over them at every node (a
 profile likelihood:
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}evals-\allowbreak{}per-\allowbreak{}node}}{--evals-per-node}
 (40) evaluations per node, so up to 40 times more expensive; try a
@@ -10778,7 +11066,7 @@ two parameters} (2.30, 6.18 and 11.83): outside the n
 \texorpdfstring{$\sigma$}{σ}.
 \texorpdfstring{$\chi ^{2}_{\mathrm{ref}}$}{χ²_ref} is the lowest
 \texorpdfstring{$\chi ^{2}$}{χ²} found (the grid plus a short
-minimisation from the best node,
+minimization from the best node,
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}best-\allowbreak{}evals}}{--best-evals}
 20); with \texorpdfstring{\tool{smelli}}{smelli} alone it is at most 0,
 the SM, which the model reproduces in its decoupling limit, so the
@@ -10791,7 +11079,7 @@ is among the warnings and the plot shows no best-fit star.
 default 2 passes): after the grid, the cell that holds the best fit and
 every cell whose corners lie on both sides of a contour (in the first
 pass also of the border of the validity of the EFT) are split in four,
-adding the centre and the middle of the sides. The extra points go along
+adding the center and the middle of the sides. The extra points go along
 the contours, where they change the picture; nothing is smoothed.
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}max-\allowbreak{}refine}}{--max-refine}
 bounds the new nodes (default: as many as the grid has); when it does
@@ -10818,7 +11106,7 @@ continues an interrupted profile.
 With \texorpdfstring{\tool{Z'-explorer}}{Z’-explorer} at every node,
 \texorpdfstring{\texttt{best.\allowbreak{}json}}{best.json} also has
 \texorpdfstring{\texttt{zp\_\allowbreak{}edge}}{zpedge}: the edge
-\texorpdfstring{$S_{\mathrm{max}} = 1$}{S_max = 1} between neighbouring
+\texorpdfstring{$S_{\mathrm{max}} = 1$}{S_max = 1} between neighboring
 nodes of a column
 (\texorpdfstring{\texttt{along:\allowbreak{} "y"}}{along: "y"}) or a row
 (\texorpdfstring{\texttt{along:\allowbreak{} "x"}}{along: "x"}), with
@@ -10897,7 +11185,7 @@ The label can be a scan, a fit or a profile. For a profile the default
 is the plot of its regions (filled 1, 2 and 3
 \texorpdfstring{$\sigma$}{σ}, only the bands that have nodes, and an
 entry when part of the plane is excluded beyond 3
-\texorpdfstring{$\sigma$}{σ}; light grey where the EFT is not valid;
+\texorpdfstring{$\sigma$}{σ}; light gray where the EFT is not valid;
 light red where the chain failed, e.g.~no
 \texorpdfstring{\tool{SPheno}}{SPheno} spectrum, so that the plot always
 covers the whole plane (each zone reaches the first nodes with
@@ -10962,6 +11250,20 @@ adds one), the legend below the axes
 TrueType fonts embedded in the PDF and 300 dpi for PNG. The text of a
 paper figure is always in English, whatever
 \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}lang}}{--lang} says.
+Labels of yours may have \texorpdfstring{\texttt{<}}{<},
+\texorpdfstring{\texttt{>}}{>}, \texorpdfstring{\texttt{|}}{|},
+\texorpdfstring{\texttt{\_\allowbreak{}}}{},
+\texorpdfstring{\texttt{\{}}{}, \texorpdfstring{\texttt{\}}}{} and
+\texorpdfstring{\texttt{\textbackslash{}}}{} outside
+\texorpdfstring{\texttt{\$.\allowbreak{}.\allowbreak{}.\allowbreak{}\$}}{...}:
+the font has other characters in their places, so
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate} writes them as mathematics.
+With
+\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}usetex}}{--usetex}
+it also escapes \texorpdfstring{\texttt{\%}}{},
+\texorpdfstring{\texttt{\#}}{}, \texorpdfstring{\texttt{\&}}{} and
+\texorpdfstring{\texttt{\^{}}}{}; a label with a backslash is taken as
+LaTeX of yours.
 
 The two styles draw the regions of a plane differently:
 
@@ -10992,7 +11294,7 @@ to change) & from a fine grid
 (\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}no-\allowbreak{}smooth}}{--no-smooth}
 to change) \\
 zones without \texorpdfstring{$\chi ^{2}$}{χ²} or vetoed & light tints
-with a border: grey (EFT not valid), red (chain failed), blue
+with a border: gray (EFT not valid), red (chain failed), blue
 (\texorpdfstring{\tool{HiggsBounds}}{HiggsBounds}), purple
 (\texorpdfstring{$Z^{\prime}$}{Z′} searches) & the same \\
 \end{longtable}
@@ -11039,7 +11341,7 @@ cd exchange && python fig1.py                     # draws fig1.pdf and fig1.png
   iso-lines, the edges of the data, the overlays);
 \item
   \texorpdfstring{\texttt{STEM.\allowbreak{}json}}{STEM.json}: the
-  layers in order (what each one is, its levels, colours, line styles,
+  layers in order (what each one is, its levels, colors, line styles,
   the texts of the labels and where they go), the named fields that
   annotations may use (\texorpdfstring{\texttt{fields}}{fields}), the
   axes (labels in LaTeX, scales, limits, ticks), the legend, and the
@@ -11059,10 +11361,10 @@ cd exchange && python fig1.py                     # draws fig1.pdf and fig1.png
 
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} draws the data the same way
 every time. The script is where the figure is made to tell them well, by
-judgement rather than by rule: an agent preparing figures for a paper is
+judgment rather than by rule: an agent preparing figures for a paper is
 expected to edit it on its own initiative (CLAUDE.md, skill
 \texorpdfstring{\texttt{scan-\allowbreak{}and-\allowbreak{}fit}}{scan-and-fit}),
-and so may you. Anything about how the figure looks can change (colours,
+and so may you. Anything about how the figure looks can change (colors,
 line widths, fonts and sizes, the wording and place of the legend, the
 size of the figure, panels), and any element that helps a reader can be
 added with matplotlib code: names of regions, arrows, callouts, a
@@ -11209,12 +11511,12 @@ only what the run stored: nothing is computed again.
 \tightlist
 \item
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}iso COLUMN[=\allowbreak{}v1,\allowbreak{}v2][;label=\allowbreak{}TEXT]}}{--iso COLUMN[=v1,v2][;label=TEXT]}
-  (repeatable): labelled iso-lines of any numeric column of the nodes
-  (an observable,
+  (repeatable): labeled iso-lines of any numeric column of the nodes (an
+  observable,
   \texorpdfstring{\texttt{flavio:\allowbreak{}BR(\allowbreak{}mu-\allowbreak{}>egamma)}}{flavio:BR(mu->egamma)},
   \texorpdfstring{\texttt{m(\allowbreak{}etR)}}{m(etR)},
   \texorpdfstring{\texttt{mnu\_\allowbreak{}3}}{mnu3}, a derived column,
-  a parameter that was minimised over). Without levels
+  a parameter that was minimized over). Without levels
   \texorpdfstring{\hepmate{HEPmate}}{HEPmate} chooses them: whole
   decades when the values span two decades or more (contoured in log10),
   otherwise round numbers; a level outside the range of the values on
@@ -11235,7 +11537,7 @@ only what the run stored: nothing is computed again.
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}overlay PROFILE[;label=\allowbreak{}TEXT]}}{--overlay PROFILE[;label=TEXT]}
   (repeatable, profiles only): the 1, 2 and 3
   \texorpdfstring{$\sigma$}{σ} contours of another profile of the same
-  two parameters, as lines of one colour (each with its own reference
+  two parameters, as lines of one color (each with its own reference
   \texorpdfstring{$\chi ^{2}$}{χ²}). Use it to compare likelihoods
   (\texorpdfstring{\tool{smelli}}{smelli} alone against
   \texorpdfstring{\tool{smelli}}{smelli} + \texorpdfstring{$\Omega$}{Ω}
@@ -11252,7 +11554,9 @@ only what the run stored: nothing is computed again.
   for cm\texorpdfstring{$^{2}$}{²} to pb), in the order of the file (an
   exclusion contour may turn back; a blank line starts a new piece).
   \texorpdfstring{\texttt{shade}}{shade} tints the side that the curve
-  excludes. Curves never change the frame set by the points.
+  excludes, over the regions and under the lines; a zone (EFT not valid,
+  excluded by a search, \ldots) stays on top of it; on a scatter plot so
+  do the points. Curves never change the frame set by the points.
   \texorpdfstring{\hepmate{HEPmate}}{HEPmate} ships no curves: write the
   source of each next to it.
 \end{itemize}
@@ -11273,7 +11577,7 @@ the points in each bin, with lines at
 \texorpdfstring{$\sigma$}{σ} for one parameter). Below it, each pair of
 parameters with the lowest \texorpdfstring{$\Delta \chi ^{2}$}{Δχ²} of
 each cell and the regions of two parameters (2.30, 6.18, 11.83). Light
-grey cells have no point; rose cells have points but no
+gray cells have no point; rose cells have points but no
 \texorpdfstring{$\chi ^{2}$}{χ²} (EFT not valid or the chain failed).
 \texorpdfstring{$\Delta \chi ^{2}$}{Δχ²} is measured from the lowest
 \texorpdfstring{$\chi ^{2}$}{χ²} of all the points, and with
@@ -11297,7 +11601,7 @@ to force one); runs with different
 \texorpdfstring{\tool{smelli}}{smelli} sectors are compared with a
 warning. For two parameters a profile
 (\texorpdfstring{\texttt{hepmate profile}}{hepmate profile}) is better:
-it minimises at fixed nodes and refines along the contours.
+it minimizes at fixed nodes and refines along the contours.
 
 \hypertarget{p-scan-fit-plot--figures-for-a-paper-plots}{%
 \subsection{\texorpdfstring{Figures for a paper
@@ -11392,7 +11696,7 @@ deletes it).
 \hypertarget{p-scan-fit-plot--latex-labels}{%
 \subsection{LaTeX labels}\label{p-scan-fit-plot--latex-labels}}
 
-Axes are labelled with LaTeX (matplotlib's own mathtext).
+Axes are labeled with LaTeX (matplotlib's own mathtext).
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} knows
 \texorpdfstring{\texttt{omega\_\allowbreak{}h2}}{omegah2},
 \texorpdfstring{\texttt{m\_\allowbreak{}dm}}{mdm},
@@ -11506,14 +11810,15 @@ use about 3 cores).
   one at a time in the \texorpdfstring{\tool{SPheno}}{SPheno} folder
   (behind a lock), if \texorpdfstring{\tool{SPheno}}{SPheno} ever
   misbehaves when several copies run at the same time in different
-  folders.
+  folders. The lock is between the workers of one run: do not start two
+  runs at the same time with it.
 \item
   A profile with other free parameters
   (\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}param}}{--param})
-  starts the minimisation of a node from the nearest nodes already done
+  starts the minimization of a node from the nearest nodes already done
   when it starts: with several workers the result depends on the order
   in which the nodes finish (the grid and the contours at the end do
-  not, within the noise of the minimisation). The best-fit minimisation
+  not, within the noise of the minimization). The best-fit minimization
   from the best node is sequential.
 \item
   \texorpdfstring{\texttt{fit}}{fit} with differential evolution: with
@@ -11534,7 +11839,7 @@ use about 3 cores).
   and one with
   \texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}jobs 4}}{--jobs 4}
   follow different paths for the same seed (both are valid
-  minimisations; according to scipy the immediate update can converge
+  minimizations; according to scipy the immediate update can converge
   faster). \texorpdfstring{\texttt{fit.\allowbreak{}json}}{fit.json} and
   \texorpdfstring{\texttt{best.\allowbreak{}json}}{best.json} record
   \texorpdfstring{\texttt{jobs}}{jobs} and
@@ -11689,7 +11994,7 @@ version}\label{p-scan-fit-plot--limits-of-this-version}}
 The physics results of \texorpdfstring{\hepmate{HEPmate}}{HEPmate} come
 from the programs of the chain. Around them there is often a calculation
 to do: an input to prepare (a unit conversion, a coupling fixed by a
-relation, a loop integral, a Yukawa matrix from a parametrisation) or
+relation, a loop integral, a Yukawa matrix from a parametrization) or
 outputs to work on (a ratio, a difference, a comparison with a limit).
 \texorpdfstring{\texttt{hepmate calc}}{hepmate calc} does it in the
 code, so that neither you nor an assistant has to do it by hand, and
@@ -11889,7 +12194,7 @@ linear algebra & \texorpdfstring{\texttt{det}}{det},
 \texorpdfstring{\texttt{svd}}{svd} (U, s, Vh),
 \texorpdfstring{\texttt{takagi(\allowbreak{}M)}}{takagi(M)} (masses
 \texorpdfstring{$\geq$}{≥} 0 and U with
-\(U^T M\, U = \mathrm{diag}(\text{masses})\): the factorisation
+\(U^T M\, U = \mathrm{diag}(\text{masses})\): the factorization
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} uses for Majorana masses),
 \texorpdfstring{\texttt{sqrtm}}{sqrtm},
 \texorpdfstring{\texttt{expm}}{expm},
@@ -12139,8 +12444,8 @@ deviation \texorpdfstring{$4.5\cdot 10^{-16}$}{4.5·10⁻¹⁶} & analytic
 one-loop formula at order \texorpdfstring{$v^{2}$}{v²} & signs and
 phases agree \\
 \texorpdfstring{\tool{Matchete}}{Matchete} (dim. 6) & 28 traces, 51
-non-zero coefficients (453 with flavour) & under one minute & no
-analytic reference yet & --- \\
+non-zero coefficients (453 with flavor) & under one minute & no analytic
+reference yet & --- \\
 \texorpdfstring{\tool{DsixTools}}{DsixTools} &
 BR(\texorpdfstring{$\mu \to e\gamma$}{μ→eγ}) &
 \texorpdfstring{$1.33\cdot 10^{-13}$}{1.33·10⁻¹³} (with SMEFT running) &
@@ -12444,11 +12749,11 @@ changes:
   \emph{Opposite sign of the interference between the dipole and the
   other amplitudes} (non-dipole penguin and box). Located:
   \texorpdfstring{\texttt{CalculateGamma2l}}{CalculateGamma2l} and the
-  normalisation in
+  normalization in
   \texorpdfstring{\texttt{LowEnergy\_\allowbreak{}<Model>.\allowbreak{}f90}}{LowEnergy<Model>.f90}
   give, for the N--\texorpdfstring{$\eta ^{+}$}{η⁺} loop, exactly K2 =
   +\texorpdfstring{$A_{D}$}{A_D} and K1 =
-  \texorpdfstring{$- A_{\mathrm{ND}}$}{−A_ND} in the normalisation of
+  \texorpdfstring{$- A_{\mathrm{ND}}$}{−A_ND} in the normalization of
   Toma--Vicente (checked numerically for any \texorpdfstring{$\xi$}{ξ}).
   The CR(\texorpdfstring{$\mu \to e$}{μ→e}) routine uses these K's
   consistently: with \(K_{1L} - K_{2R} = -(A_{ND} + A_D)\) it reproduces
@@ -12651,7 +12956,7 @@ when an
 block has a non-zero entry and warns if
 \texorpdfstring{\tool{SPheno}}{SPheno} says it ignored one. - \emph{WCxf
 symmetry factors.} \texorpdfstring{\tool{Matchete}}{Matchete} writes the
-Lagrangian as a sum over all flavour indices
+Lagrangian as a sum over all flavor indices
 (\texorpdfstring{$C_{\mathrm{ll}}$}{C_ll}{[}2223{]} =
 \texorpdfstring{$C_{\mathrm{ll}}$}{C_ll}{[}2322{]}, both multiplying the
 same operator); WCxf lists each operator once, with the sum of the
@@ -12686,7 +12991,7 @@ and
 with Mathematica 13.2, \texorpdfstring{\tool{flavio}}{flavio} 2.7.1 and
 \texorpdfstring{\tool{wilson}}{wilson} 2.5.2 and
 \texorpdfstring{\tool{DsixTools}}{DsixTools} 2.1.1 (NDSolve). All eight
-observables are lepton-flavour violating, so the runner passes only the
+observables are lepton-flavor violating, so the runner passes only the
 coefficients of that sector, with no SM run (816 WCxf coefficients of
 the LEFT at 1 GeV for the muon observables and 1.8 GeV for the tau
 ones). The run with \texorpdfstring{\tool{wilson}}{wilson} reproduces
@@ -12852,7 +13157,7 @@ that model) stayed symbolic and was silently left out of
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} now gives them the values of
 \texorpdfstring{\tool{Matchete}}{Matchete}'s
 \texorpdfstring{\texttt{ParametersSM}}{ParametersSM}
-(\(\mu_2 = m_h^2/2\), \(\lambda = m_h^2/v^2\), the same normalisation;
+(\(\mu_2 = m_h^2/2\), \(\lambda = m_h^2/v^2\), the same normalization;
 the log says
 \texorpdfstring{\texttt{HEPMATE\_\allowbreak{}SMHIGGS}}{HEPMATESMHIGGS}),
 and warns when a coefficient of dimension 5 or 6 stays symbolic. With
@@ -13145,7 +13450,7 @@ with \texorpdfstring{\tool{SARAH}}{SARAH} 4.15.1 and
 \texorpdfstring{\tool{SPheno}}{SPheno} 4.0.5. The same binary run on the
 same inputs with
 \texorpdfstring{\texttt{MODSEL 1 =\allowbreak{} 0}}{MODSEL 1 = 0} and
-\texorpdfstring{\texttt{1}}{1} gives identical spectra and flavour
+\texorpdfstring{\texttt{1}}{1} gives identical spectra and flavor
 observables at both points (benchmark and
 \texorpdfstring{\texttt{matchete:\allowbreak{}}}{matchete:} point), so
 \texorpdfstring{\texttt{MODSEL 1}}{MODSEL 1} has no effect here. The
@@ -13309,6 +13614,8 @@ severity
 & \texorpdfstring{\tool{SARAH}}{SARAH} & approximation & documented \\
 \protect\hyperlink{p-known-limitations--sarahu002eblock_names}{\texorpdfstring{\texttt{sarah.\allowbreak{}block\_\allowbreak{}names}}{sarah.blocknames}}~(p.~\pageref{p-known-limitations--sarahu002eblock_names})
 & \texorpdfstring{\tool{SARAH}}{SARAH} & stop & stops \\
+\protect\hyperlink{p-known-limitations--sarahu002ecomplex_matrices}{\texorpdfstring{\texttt{sarah.\allowbreak{}complex\_\allowbreak{}matrices}}{sarah.complexmatrices}}~(p.~\pageref{p-known-limitations--sarahu002ecomplex_matrices})
+& \texorpdfstring{\tool{SARAH}}{SARAH} & stop & works around \\
 \protect\hyperlink{p-known-limitations--sarahu002ecalchep_hang}{\texorpdfstring{\texttt{sarah.\allowbreak{}calchep\_\allowbreak{}hang}}{sarah.calchephang}}~(p.~\pageref{p-known-limitations--sarahu002ecalchep_hang})
 & \texorpdfstring{\tool{SARAH}}{SARAH} & unreliable & warns \\
 \protect\hyperlink{p-known-limitations--sarahu002emicromegas_drivers}{\texorpdfstring{\texttt{sarah.\allowbreak{}micromegas\_\allowbreak{}drivers}}{sarah.micromegasdrivers}}~(p.~\pageref{p-known-limitations--sarahu002emicromegas_drivers})
@@ -13503,7 +13810,7 @@ The same condition applies to \texorpdfstring{$b\to s\ell \ell$}{b→sℓℓ}
 \texorpdfstring{$\epsilon _{K}$}{ε_K}) in models with a tree-level
 contribution to them (a leptoquark coupled to charged leptons and down
 quarks, a \texorpdfstring{$Z^{\prime}$}{Z′} or a scalar with
-flavour-changing couplings to quarks).
+flavor-changing couplings to quarks).
 
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate}:
 \texorpdfstring{{\symbolfont ⚠}}{⚠} when
@@ -13511,7 +13818,7 @@ flavour-changing couplings to quarks).
 runs a model with a new field coupled to a quark and a lepton in the
 same term; \texorpdfstring{\texttt{check}}{check} and
 \texorpdfstring{\texttt{status}}{status} list it for such models. Models
-with tree-level flavour-changing couplings of quarks to a new boson are
+with tree-level flavor-changing couplings of quarks to a new boson are
 not detected. Use the EFT chain (\texorpdfstring{\tool{flavio}}{flavio})
 for these observables.
 
@@ -13632,7 +13939,7 @@ negative mass squared of a CP-odd state in such a model, it goes there
 with that mass squared and the way out
 (\texorpdfstring{\texttt{-\allowbreak{}-\allowbreak{}set SPHENOINPUT.\allowbreak{}55=\allowbreak{}0}}{--set SPHENOINPUT.55=0},
 the tree-level spectrum). The massless state also makes
-\texorpdfstring{\tool{SPheno}}{SPheno}'s flavour observables unreliable:
+\texorpdfstring{\tool{SPheno}}{SPheno}'s flavor observables unreliable:
 see
 \protect\hyperlink{p-known-limitations--sphenou002elight_states}{\texorpdfstring{\texttt{spheno.\allowbreak{}light\_\allowbreak{}states}}{spheno.lightstates}}.
 
@@ -13673,13 +13980,13 @@ less than a microsecond of arithmetic per point.
 
 \phantomsection\label{p-known-limitations--sphenou002elight_states}\hypertarget{p-known-limitations--sphenou002elight_states}{}
 
-\hypertarget{p-known-limitations--sphenolight_states-flavour-observables-with-a-light-new-boson}{%
+\hypertarget{p-known-limitations--sphenolight_states-flavor-observables-with-a-light-new-boson}{%
 \subsection{\texorpdfstring{\texorpdfstring{\texttt{spheno.\allowbreak{}light\_\allowbreak{}states}}{spheno.lightstates}:
-flavour observables with a light new
-boson}{: flavour observables with a light new boson}}\label{p-known-limitations--sphenolight_states-flavour-observables-with-a-light-new-boson}}
+flavor observables with a light new
+boson}{: flavor observables with a light new boson}}\label{p-known-limitations--sphenolight_states-flavor-observables-with-a-light-new-boson}}
 
 \emph{Unreliable; \texorpdfstring{\hepmate{HEPmate}}{HEPmate} warns.}
-\texorpdfstring{\tool{SPheno}}{SPheno}'s flavour observables (FlavorKit;
+\texorpdfstring{\tool{SPheno}}{SPheno}'s flavor observables (FlavorKit;
 blocks \texorpdfstring{\texttt{FlavorKitQFV}}{FlavorKitQFV},
 \texorpdfstring{\texttt{FlavorKitLFV}}{FlavorKitLFV} and
 \texorpdfstring{\texttt{SPhenoLowEnergy}}{SPhenoLowEnergy}) come from
@@ -13704,7 +14011,7 @@ boson lighter than the B meson (5.28 GeV),
 (and every point of a scan) adds the limitation, with the states and
 their masses, to
 \texorpdfstring{\texttt{summary.\allowbreak{}json}}{summary.json}; the
-flavour observables of that spectrum must not be quoted. A light new
+flavor observables of that spectrum must not be quoted. A light new
 fermion (a sterile neutrino) is not flagged: it enters FlavorKit only
 through loops. The EFT chain
 (\texorpdfstring{\tool{Matchete}}{Matchete},
@@ -13856,7 +14163,7 @@ coupling}{: effective hgg coupling}}\label{p-known-limitations--sphenohgg-effect
 YAML sets 522 to another value.} The effective couplings that
 \texorpdfstring{\tool{SPheno}}{SPheno} writes for
 \texorpdfstring{\tool{HiggsTools}}{HiggsTools}
-(\texorpdfstring{\texttt{effC.\allowbreak{}dat}}{effC.dat}, normalised
+(\texorpdfstring{\texttt{effC.\allowbreak{}dat}}{effC.dat}, normalized
 to the SM) are the ratio of the model's loop amplitude to an SM
 reference computed in the same routine
 (\texorpdfstring{\texttt{Couplings\_\allowbreak{}hh\_\allowbreak{}2B}}{Couplingshh2B}
@@ -13875,7 +14182,7 @@ the much smaller running mass at the Higgs mass. So the b loop, which
 interferes destructively with the top one, is about a third smaller in
 the model than in the reference, and hgg comes out above 1 with SM
 couplings: 1.023 at the base point of the Scotogenic example, where
-\texorpdfstring{$\eta$}{η} has no colour.
+\texorpdfstring{$\eta$}{η} has no color.
 
 Probe with \texorpdfstring{\tool{SARAH}}{SARAH} 4.15.1 and
 \texorpdfstring{\tool{SPheno}}{SPheno} 4.0.5 (three runs at the base
@@ -13919,7 +14226,7 @@ point of the Scotogenic example, two of them with 522 = 0):
 With 522 = 1 \texorpdfstring{\tool{HiggsSignals}}{HiggsSignals} saw the
 rates of gluon fusion and h \texorpdfstring{$\to$}{→} gg raised by about
 5 \% (\texorpdfstring{$1.023^{2}$}{1.023²}) in models without new
-coloured states, and the wrong sign of the
+colored states, and the wrong sign of the
 \texorpdfstring{$\eta ^{+}$}{η⁺} effect in h \texorpdfstring{$\to$}{→}
 \texorpdfstring{$\gamma \gamma$}{γγ}.
 
@@ -13974,11 +14281,11 @@ reference for missing terms
 
 \phantomsection\label{p-known-limitations--sarahu002eblock_names}\hypertarget{p-known-limitations--sarahu002eblock_names}{}
 
-\hypertarget{p-known-limitations--sarahblock_names-names-that-sarah-localises-while-it-computes-the-vertices}{%
+\hypertarget{p-known-limitations--sarahblock_names-names-that-sarah-localizes-while-it-computes-the-vertices}{%
 \subsection{\texorpdfstring{\texorpdfstring{\texttt{sarah.\allowbreak{}block\_\allowbreak{}names}}{sarah.blocknames}:
-names that \texorpdfstring{\tool{SARAH}}{SARAH} localises while it
+names that \texorpdfstring{\tool{SARAH}}{SARAH} localizes while it
 computes the
-vertices}{: names that  localises while it computes the vertices}}\label{p-known-limitations--sarahblock_names-names-that-sarah-localises-while-it-computes-the-vertices}}
+vertices}{: names that  localizes while it computes the vertices}}\label{p-known-limitations--sarahblock_names-names-that-sarah-localizes-while-it-computes-the-vertices}}
 
 \emph{Stop; \texorpdfstring{\hepmate{HEPmate}}{HEPmate} refuses.}
 \texorpdfstring{\texttt{MakeVertexListFun}}{MakeVertexListFun}
@@ -14002,6 +14309,41 @@ that gives \texorpdfstring{\tool{SARAH}}{SARAH} one of these names, and
 \texorpdfstring{\texttt{status}}{status} list it; the default component
 of a scalar \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} singlet avoids them
 (S1 \texorpdfstring{$\to$}{→} \texorpdfstring{\texttt{s10}}{s10}).
+
+\phantomsection\label{p-known-limitations--sarahu002ecomplex_matrices}\hypertarget{p-known-limitations--sarahu002ecomplex_matrices}{}
+
+\hypertarget{p-known-limitations--sarahcomplex_matrices-the-imaginary-part-of-a-non-square-matrix}{%
+\subsection{\texorpdfstring{\texorpdfstring{\texttt{sarah.\allowbreak{}complex\_\allowbreak{}matrices}}{sarah.complexmatrices}:
+the imaginary part of a non-square
+matrix}{: the imaginary part of a non-square matrix}}\label{p-known-limitations--sarahcomplex_matrices-the-imaginary-part-of-a-non-square-matrix}}
+
+\emph{\texorpdfstring{\hepmate{HEPmate}}{HEPmate} works around it.}
+\texorpdfstring{\tool{SARAH}}{SARAH} 4.15.5 writes the
+\texorpdfstring{\tool{SPheno}}{SPheno} code that reads the coupling
+matrices from the input. For the real part of an n
+\texorpdfstring{$\times$}{×} m matrix it gives both sizes, for the
+imaginary part the number of rows twice (lines 1053 and 1054 of
+\texorpdfstring{\texttt{Package/\allowbreak{}SPheno/\allowbreak{}SPhenoInOut.\allowbreak{}m}}{Package/SPheno/SPhenoInOut.m}).
+Nothing happens with square matrices; with the 2
+\texorpdfstring{$\times$}{×} 3 Yukawa of two new fermions with the three
+lepton doublets, \texorpdfstring{\tool{SPheno}}{SPheno} stops at the
+first entry of the third column of
+\texorpdfstring{\texttt{IMYIN}}{IMYIN} (``Problem while reading YIN'',
+in \texorpdfstring{\texttt{Messages.\allowbreak{}out}}{Messages.out})
+and writes no spectrum.
+\texorpdfstring{\texttt{hepmate spheno -\allowbreak{}-\allowbreak{}build}}{hepmate spheno --build}
+gives the imaginary part the sizes of the real one in
+\texorpdfstring{\hepmate{HEPmate}}{HEPmate}'s copy of the generated code
+(\texorpdfstring{\texttt{tools/\allowbreak{}SPheno/\allowbreak{}<Model>/\allowbreak{}InputOutput\_\allowbreak{}<Model>.\allowbreak{}f90}}{tools/SPheno/<Model>/InputOutput<Model>.f90}),
+and says so with an \texorpdfstring{{\symbolfont ℹ}}{ℹ} line;
+\texorpdfstring{\tool{SARAH}}{SARAH} and its output are not touched.
+When both sizes agree, because \texorpdfstring{\tool{SARAH}}{SARAH} has
+been fixed, it does nothing. Checked on 26 Dec 2026 with a model with
+two new fermions: with the corrected line
+\texorpdfstring{\tool{SPheno}}{SPheno}'s BR(\texorpdfstring{$\mu$}{μ}
+\texorpdfstring{$\to$}{→} e \texorpdfstring{$\gamma$}{γ}), which depends
+on the phases of that matrix, agrees with the one-loop formula within
+0.5 \%.
 
 \phantomsection\label{p-known-limitations--sarahu002ecalchep_hang}\hypertarget{p-known-limitations--sarahu002ecalchep_hang}{}
 
@@ -14338,7 +14680,7 @@ rows show values of other operators, such as those of
 \texorpdfstring{\texttt{WCNUVLR}}{WCNUVLR} and
 \texorpdfstring{\texttt{WCNDVLR}}{WCNDVLR}, including SM-size values
 (\texorpdfstring{$\sim 10^{-6}$}{∼10⁻⁶} GeV\texorpdfstring{$^{-2}$}{⁻²})
-at lepton-flavour-violating positions such as {[}1,1,2,3{]} (seen on a
+at lepton-flavor-violating positions such as {[}1,1,2,3{]} (seen on a
 point of the Zee-Babu model). The values inside
 \texorpdfstring{\tool{DsixTools}}{DsixTools} are not affected, only that
 block of the file. \texorpdfstring{\hepmate{HEPmate}}{HEPmate} never
@@ -14446,7 +14788,7 @@ so the matching uses 2 \texorpdfstring{$C_{Hl3}$}{C_Hl3} where
 \texorpdfstring{$C_{Hl1}$}{C_Hl1} + \texorpdfstring{$C_{Hl3}$}{C_Hl3}
 should enter the Z couplings of the left-handed leptons (and
 \texorpdfstring{$C_{Hl3}$}{C_Hl3} for \texorpdfstring{$C_{Hl1}$}{C_Hl1}
-in those of the neutrinos), in every flavour entry, with tree-level or
+in those of the neutrinos), in every flavor entry, with tree-level or
 one-loop matching. The SMEFT running is not affected. Found on a point
 of the Zee-Babu model: the SMEFT at \texorpdfstring{$M_{Z}$}{M_Z} agreed
 with \texorpdfstring{\tool{wilson}}{wilson} to
@@ -14653,6 +14995,7 @@ Subcommands (hepmate COMMAND --help for each):
   the assistant: chat, ui, aptitude
   the work folder and the programs: init, doctor, selftest, get, clean, reset, migrate
   installation: install, update, uninstall
+hepmate --version (or -v): the version and where this HEPmate comes from
 
 positional arguments:
   spec                  YAML file with the model
@@ -15044,7 +15387,7 @@ usage: hepmate flavio [-h] [--obs OBSERVABLE] [--runner {dsixtools,wilson}] [--l
                       [--python PYTHON] [--workspace WORKSPACE]
                       spec
 
-Flavour observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'):
+Flavor observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'):
 DsixTools runs the SMEFT, matches onto the LEFT and runs it to the scale of each observable, and
 flavio computes the observables (with --runner wilson, flavio's library wilson does the running
 and the matching)
@@ -15083,7 +15426,7 @@ usage: hepmate smelli [-h] [--include SECTOR] [--exclude SECTOR] [--fix-ckm] [--
                       [--points NAME,NAME,...] [--recycle-after N] [--workspace WORKSPACE]
                       spec
 
-Global likelihood of the flavour and electroweak data versus the SM (smelli) for the SMEFT Wilson
+Global likelihood of the flavor and electroweak data versus the SM (smelli) for the SMEFT Wilson
 coefficients computed by 'matchete'. It may take several minutes
 
 positional arguments:
@@ -15121,7 +15464,7 @@ usage: hepmate sym2int [-h] [--max-dim MAX_DIM] [--timeout TIMEOUT]
 The operators allowed by the symmetries of the model, with Sym2Int (and GroupMath): up to
 dimension 4 compared with those of the checks, with the allowed terms the Lagrangian lacks; with
 --max-dim above 4, also the list of the operators of higher dimension. Also the number of
-parameters of each operator, flavour included
+parameters of each operator, flavor included
 
 positional arguments:
   spec                  YAML file with the model
@@ -15412,7 +15755,7 @@ options:
                         de (differential evolution, global, def.) or nelder-mead (local)
   --max-evals MAX_EVALS
                         maximum number of evaluations of the chain (def.: 300)
-  --seed SEED           seed of the optimiser (def.: 1)
+  --seed SEED           seed of the optimizer (def.: 1)
   --stages STAGES       what to compute at each point: spheno, micromegas, smelli (def.:
                         fit.stages or spheno; smelli is added when the likelihood uses it)
   --set BLOCK.i[.j]=value
@@ -15523,7 +15866,7 @@ options:
   --y NAME=min:max[:log]
                         parameter on the y axis (def.: profile.y of the YAML)
   --param NAME=min:max[:log]
-                        other parameter to minimise chi2 over at every node (repeatable; def.:
+                        other parameter to minimize chi2 over at every node (repeatable; def.:
                         profile.params of the YAML, or none: the other parameters keep the values
                         of the point)
   --grid GRID           nodes per axis, N or NXxNY (def.: profile.grid of the YAML, or 12)
@@ -15633,7 +15976,7 @@ usage: hepmate plot [-h] [--x X] [--y Y] [--color COLOR] [--hist COLUMN] [--bins
                     [--figures [NAME ...]] [--json] [--workspace WORKSPACE]
                     spec [label]
 
-Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with colour, a
+Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with color, a
 histogram, the regions of a plane (--contours) or a corner plot (--corner); --figures draws the
 figures of the plots: block of the YAML
 
@@ -15647,13 +15990,13 @@ options:
   --x X                 column for the x axis (a scanned entry or an observable, e.g. MINPAR.5,
                         m(etR))
   --y Y                 column for the y axis, e.g. BR(mu->egamma), omega_h2
-  --color COLOR         column for the colour of the points, e.g. omega_h2 or chi2
+  --color COLOR         column for the color of the points, e.g. omega_h2 or chi2
   --hist COLUMN         histogram of a column instead of an x-y plot
   --bins BINS           number of bins: histogram (def. 30), --contours on a scan or fit (def.
                         20), --corner (def. 15)
   --logx                logarithmic x axis
   --logy                logarithmic y axis
-  --logc                logarithmic colour scale
+  --logc                logarithmic color scale
   --where COLUMN<value  keep only the points that satisfy the condition (repeatable; <, <=, >, >=,
                         ==, !=)
   --allowed             keep only the points that satisfy the limits and Gaussian data of the
@@ -15678,7 +16021,7 @@ options:
                         the corners of the cells (default of --style paper)
   --no-smooth           with --contours: draw the contours on the triangles of the nodes (default
                         of --style diagnostic)
-  --iso COLUMN[=v1,v2]  with --contours: labelled iso-lines of a column of the nodes, e.g.
+  --iso COLUMN[=v1,v2]  with --contours: labeled iso-lines of a column of the nodes, e.g.
                         'flavio:BR(mu->egamma)=1e-14,1e-13' or 'm(etR)' (automatic levels);
                         repeatable
   --mark POINT[;x=..;y=..;label=..]
@@ -15704,7 +16047,7 @@ options:
   --xlabel XLABEL       axis label as LaTeX (mathtext), e.g. M_N; def.: labels: of the YAML, then
                         automatic
   --ylabel YLABEL       label of the y axis (as --xlabel)
-  --clabel CLABEL       label of the colour bar (as --xlabel)
+  --clabel CLABEL       label of the color bar (as --xlabel)
   --usetex              draw the text with your LaTeX installation (slower; def.: matplotlib's own
                         mathtext)
   --out OUT             output file, PNG, PDF or SVG (def.: plots/ folder of the scan, fit or
@@ -15774,7 +16117,7 @@ options:
                         work folder (def.: searched upwards from the current folder)
   --model MODEL         configured model to use (def.: 'assistant: model:' in workspace.yaml, or
                         the default)
-  -m, --message MESSAGE
+  -m MESSAGE, --message MESSAGE
                         send one message, print the answer and exit
   --wait WAIT           seconds a command may run before it continues in the background (def. 60)
   --max-steps MAX_STEPS
@@ -15823,8 +16166,8 @@ examples:
 
 \begin{verbatim}
 usage: hepmate ui [-h] [--workspace WORKSPACE] [--model MODEL] [--port PORT] [--no-browser]
-                  [--wait WAIT] [--max-steps MAX_STEPS] [--log [FILE]] [--install-launcher |
-                  --remove-launcher]
+                  [--wait WAIT] [--max-steps MAX_STEPS] [--log [FILE]]
+                  [--install-launcher | --remove-launcher | --set-password | --remove-password]
 
 The HEPmate assistant in your web browser (a local app built with Gradio). It uses the language
 models configured with hepmate chat --add.
@@ -15847,6 +16190,9 @@ options:
                         Applications on macOS), to start this work folder without a terminal; with
                         --model, that model
   --remove-launcher     remove that entry of the menu
+  --set-password        choose a password that the app will ask for in the browser (typed here,
+                        not shown; only a hash is stored)
+  --remove-password     stop asking for that password
 \end{verbatim}
 
 \phantomsection\label{p-commands--hepmate-aptitude}\hypertarget{p-commands--hepmate-aptitude}{}
@@ -15995,7 +16341,7 @@ Downloads a physics program (SARAH, SPheno, micrOMEGAs, MadGraph, Matchete, Dsix
 wilson and smelli, HiggsTools, Z'-explorer, Sym2Int with GroupMath) and adds it to the work
 folder. It lists the versions on the program's site and asks which one, shows where it comes from,
 where it goes and its size, and asks before downloading. Nothing is installed in the system and
-nothing runs as administrator; Mathematica is never downloaded (it needs your licence).
+nothing runs as administrator; Mathematica is never downloaded (it needs your license).
 
 positional arguments:
   program               sarah, spheno, micromegas, madgraph, matchete, dsixtools, flavio,
@@ -16155,9 +16501,8 @@ what \texorpdfstring{\hepmate{HEPmate}}{HEPmate} does about each, are in
 been checked against independent results is in
 \protect\hyperlink{p-validation}{validation}.
 
-\hypertarget{p-roadmap--planned-after-version-10}{%
-\section{Planned after version
-1.0}\label{p-roadmap--planned-after-version-10}}
+\hypertarget{p-roadmap--planned}{%
+\section{Planned}\label{p-roadmap--planned}}
 
 \begin{itemize}
 \item
@@ -16302,7 +16647,7 @@ tests. Nothing in the core changes.
 \texorpdfstring{\hepmate{HEPmate}}{HEPmate} is used through its command
 line and the JSON it prints; the Python modules inside
 \texorpdfstring{\texttt{hepmate/\allowbreak{}}}{hepmate/} are not a
-stable interface, and may be renamed or reorganised between versions.
+stable interface, and may be renamed or reorganized between versions.
 What stays stable: the subcommands and their options, the YAML format,
 the layout of \texorpdfstring{\texttt{results/\allowbreak{}}}{results/}
 and the keys of
@@ -16380,7 +16725,7 @@ output.
   \texorpdfstring{\texttt{ws.\allowbreak{}results(\allowbreak{}model\_\allowbreak{}name,\allowbreak{} "<name>")}}{ws.results(modelname, "<name>")}
   and a
   \texorpdfstring{\texttt{summary.\allowbreak{}json}}{summary.json} is
-  always written there. Messages in English (the key of the catalogues;
+  always written there. Messages in English (the key of the catalogs;
   see below), comments and reports in English. Refuse paths outside the
   workspace
   (\texorpdfstring{\texttt{ws.\allowbreak{}require\_\allowbreak{}inside}}{ws.requireinside}).
@@ -16471,7 +16816,7 @@ trouble}\label{p-adding_a_step--conventions-that-avoid-trouble}}
 \begin{itemize}
 \tightlist
 \item
-  Units, scales and sign/normalisation conventions are stated in the
+  Units, scales and sign/normalization conventions are stated in the
   module docstring.
 \item
   A program that can run for a long time reports progress and can be
@@ -16546,6 +16891,7 @@ text of a source type
 \texorpdfstring{\texttt{LICENSE}}{LICENSE},
 \texorpdfstring{\texttt{.\allowbreak{}gitignore}}{.gitignore},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}skills/\allowbreak{}**}}{.claude/skills/**},
+\texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}agents/\allowbreak{}**}}{.claude/agents/**},
 \texorpdfstring{\texttt{.\allowbreak{}claude/\allowbreak{}settings.\allowbreak{}json}}{.claude/settings.json},
 \texorpdfstring{\texttt{tests/\allowbreak{}data/\allowbreak{}**}}{tests/data/**}).
 The files are taken as they are on disk, so a \textbf{dirty working tree

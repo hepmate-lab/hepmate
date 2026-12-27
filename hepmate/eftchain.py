@@ -117,8 +117,8 @@ def thread_env(n):
 
 
 def sector_names(sectors):
-    """'violation of lepton flavour, baryon number' for {"lfv", "bnv"} (translated)."""
-    words = {"lfv": tr("lepton flavour"), "bnv": tr("baryon number"), "lnv": tr("lepton number")}
+    """'violation of lepton flavor, baryon number' for {"lfv", "bnv"} (translated)."""
+    words = {"lfv": tr("lepton flavor"), "bnv": tr("baryon number"), "lnv": tr("lepton number")}
     return tr("violation of {0}", ", ".join(words[x] for x in ("lfv", "bnv", "lnv") if x in sectors))
 
 
@@ -366,7 +366,7 @@ class EFTChain:
 
     @property
     def no_sm_sectors(self):
-        """With DsixTools, the sectors (lepton-flavour, baryon-number, lepton-number violation) of the observables
+        """With DsixTools, the sectors (lepton-flavor, baryon-number, lepton-number violation) of the observables
         when none of them has an SM part: DsixTools then runs once per point instead of twice (no SM run)."""
         from .steps import dsixtools as dx
         return dx.no_sm_sectors(self.observables)

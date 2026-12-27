@@ -78,13 +78,13 @@ naming the groups.
 
 New fields:
 
-- **scalars**: SU(2) singlets or doublets, colour singlets, triplets or antitriplets (an antitriplet is declared
+- **scalars**: SU(2) singlets or doublets, color singlets, triplets or antitriplets (an antitriplet is declared
   with `Bar@SU3c[fund]`, as in Matchete's `S1S3LQs` model), complex or real;
 - **fermions**: neutral Majorana singlets (a Majorana mass term `N N`), and vector-like pairs (a mass term between
   two new fields, `M_E E Ec`): one Dirac field whose left-handed part is `E` and whose right-handed part is the
-  conjugate of `Ec`, as in Matchete's `E_VLL` model; SU(2) singlets or doublets, with or without colour.
+  conjugate of `Ec`, as in Matchete's `E_VLL` model; SU(2) singlets or doublets, with or without color.
 
-1 or 3 generations, with a flavour-diagonal mass. A complex (or negative) Dirac mass is made real and positive by
+1 or 3 generations, with a flavor-diagonal mass. A complex (or negative) Dirac mass is made real and positive by
 a phase of `Ec`, which goes into the couplings of `Ec`. Interactions: scalar terms, and Yukawas of any two YAML
 fermions (SM or new) with scalars, among them
 
@@ -94,7 +94,7 @@ fermions (SM or new) with scalars, among them
 - a leptoquark with a quark and a lepton (`lambda_L Q L S1`, `lambda_R uc ec S1*`);
 - a vector-like lepton with L and H (`y_E Ec L H*`).
 
-Colour is contracted as triplet times antitriplet, in the order of the fields; three quarks (ε of SU(3)), octets and
+Color is contracted as triplet times antitriplet, in the order of the fields; three quarks (ε of SU(3)), octets and
 larger representations stop with a message, as do SU(2) triplets. A bilinear of a heavy and an SM fermion (mass
 mixing, `m_Ee ec E`) is left out of the model file: it can be rotated away, and its value must be 0 at the point.
 
@@ -124,7 +124,12 @@ PlusHc[(factor) Bar@gZB[a,b] k[] Bar@CConj[e[a]]**e[b]]     (Conjugate[factor] i
 The charge-conjugate field is written only as `Bar@CConj[x] ** y`, the form of the example Lagrangians of
 Matchete 0.6; the `ec ec k*` term is therefore given as its hermitian conjugate, which `PlusHc` turns back into
 the same term plus h.c. (coupling and factor conjugated, `k*` → `k`). The first field of the YAML term carries
-the first flavour index and the first SU(2) index of ε, as in SARAH.
+the first flavor index and the first SU(2) index of ε, as in SARAH.
+
+Doublets. The conjugate of the right-handed part of Matchete's field is an antidoublet: for the mass term `M_X X Xc`
+it is $\epsilon_{ab} X^c_b$. A term with the partner Xc is therefore written with one ε less than in the YAML
+(`L Xc h*` is `Bar@X[i] ** PL ** l[i]`) or, with a conjugated doublet (`N Xc Phi*`), with one more, and with the sign
+that this gives. A test compares every case with the contraction of the YAML, component by component.
 
 Factors of 2. The term is the one of the YAML, $\mathcal{L} = -\text{factor} \times \sum_{ab} c_{ab}\, O_{ab}$ (+ h.c.), summed over **all** a, b:
 no factor 1/2 is added for the two equal fields and the term is written once. The coupling is declared to

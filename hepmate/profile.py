@@ -2,16 +2,16 @@
 
 ``run_profile`` evaluates chi2 (``hepmate.likelihood``) on a regular grid of two parameters (the plane).
 The other parameters keep the values of the YAML point (default) or, if some are given as free, chi2 is
-minimised over them at every node (a profile likelihood; much more expensive).
+minimized over them at every node (a profile likelihood; much more expensive).
 
 The regions are the nodes with ``chi2 - chi2_ref`` below the Δχ² of 1, 2 and 3 sigma for two parameters
 (2.30, 6.18, 11.83): outside the n-sigma region the model is excluded at n sigma. ``chi2_ref`` is the
 lowest chi2 found; with smelli alone it is at most 0, the SM, which the model reproduces in its
 decoupling limit (so a plane that does not reach it is still measured against the SM).
 
-Adaptive refinement: after the grid and the best fit (a minimisation from the best node), every cell
+Adaptive refinement: after the grid and the best fit (a minimization from the best node), every cell
 whose corners lie on both sides of a level (or, in the first pass, on both sides of the border of the
-validity of the EFT), and the cell that holds the best fit, is split in four, adding the centre and the middle of its sides;
+validity of the EFT), and the cell that holds the best fit, is split in four, adding the center and the middle of its sides;
 ``adapt`` such passes put the extra points along the contours and around the minimum, where they matter,
 instead of smoothing the picture. Nodes are kept on a lattice 2^adapt finer than the grid. The number of new
 nodes is bounded by ``max_refined`` (def.: as many as the grid has); when it does not reach every cell, the
@@ -59,7 +59,7 @@ def parse_grid(text):
 
 
 def _order(nx, ny):
-    """Boustrophedon order, so that consecutive nodes are neighbours (warm starts)."""
+    """Boustrophedon order, so that consecutive nodes are neighbors (warm starts)."""
     for j in range(ny):
         for i in (range(nx) if j % 2 == 0 else range(nx - 1, -1, -1)):
             yield i, j
@@ -109,7 +109,7 @@ def priority(vals, lv, mixed=True):
 
 def run_profile(outdir, cfg, px, py, nx, ny, free, like, evaluate, evals_per_cell=40, adapt=2, best_evals=20,
                 resume=False, max_time=None, log=None, now=time.monotonic, final=None, max_refined=None):
-    """chi2 on the plane ``px`` x ``py`` (``free``: parameters minimised at every node, may be empty).
+    """chi2 on the plane ``px`` x ``py`` (``free``: parameters minimized at every node, may be empty).
 
     ``evaluate(values, tag) -> (status, obs, info)`` as in a scan; ``final(values)`` re-evaluates the best
     point with every smelli sector. Returns the summary (also in best.json)."""
@@ -121,7 +121,7 @@ def run_profile(outdir, cfg, px, py, nx, ny, free, like, evaluate, evals_per_cel
         np = optimize = None
     if (free or best_evals) and optimize is None:
         if free:
-            raise RuntimeError(tr("hepmate profile needs numpy and scipy to minimise over other parameters (pip install numpy scipy)"))
+            raise RuntimeError(tr("hepmate profile needs numpy and scipy to minimize over other parameters (pip install numpy scipy)"))
         best_evals = 0
     names = [px.name, py.name] + [p.name for p in free]
     if len(set(names)) != len(names):
@@ -203,7 +203,7 @@ def run_profile(outdir, cfg, px, py, nx, ny, free, like, evaluate, evals_per_cel
         return FAIL if row["chi2"] is None else min(row["chi2"], FAIL)
 
     def minimise(params, start, fixed, node, budget):
-        """Local minimisation over ``params`` (unit coordinates) from ``start``; -> best row. Powell's method
+        """Local minimization over ``params`` (unit coordinates) from ``start``; -> best row. Powell's method
         (line searches, bounded) and then Nelder-Mead with what is left of the budget: Nelder-Mead alone
         collapses its simplex on a bound of the box when the minimum is close to it."""
         best, calls = {"row": None}, [0]
@@ -383,7 +383,7 @@ def write_grid_csv(path, nodes, px, py, free):
 
 
 def zp_edge(nodes, px, py):
-    """The edge S_max = 1 of the Z' searches: between two neighbouring nodes of a column (same x) or of a row (same y),
+    """The edge S_max = 1 of the Z' searches: between two neighboring nodes of a column (same x) or of a row (same y),
     both with a verdict of Z'-explorer and on both sides of S_max = 1, log10 S_max interpolated linearly in the
     coordinate of the axis (log for a log axis), as the smooth plot draws it. -> [{"x", "y", "along"}] with along
     "y" (from the columns, sorted by x) first, then "x" (from the rows, sorted by y). 15 Dec 2026: an agent computed
@@ -448,7 +448,7 @@ def summary(nodes, grid, adapt, px, py, free, like, best_row, n_evals, stopped):
     best = {"params": gb["params"], "chi2": gb["chi2"], "terms": gb["terms"], "observables": gb["obs"], "source": "node"}
     if best_row is not None and best_row["status"] == "ok" and best_row["chi2"] is not None and best_row["chi2"] < gb["chi2"]:
         best = {"params": best_row["params"], "chi2": best_row["chi2"], "terms": best_row.get("terms", []),
-                "observables": best_row["obs"], "source": "minimisation"}
+                "observables": best_row["obs"], "source": "minimization"}
     ref = reference([best["chi2"]] + [g["chi2"] for g in ok.values()], like)
     inside = {k: [c for c, g in ok.items() if g["chi2"] - ref <= v] for k, v in lv.items()}
     edge = lambda c: c[0] in (0, NX) or c[1] in (0, NY)
@@ -543,7 +543,7 @@ def points(cfg, nodes, ndata=None):
 
 def binned(rows, like, x, y, bins=20, logx=False, logy=False):
     """The same scattered points from a table (a scan or the history of a fit): the lowest chi2 in each bin,
-    placed at the centre of the bin. Cheaper than a profile but noisier: an empty bin says nothing."""
+    placed at the center of the bin. Cheaper than a profile but noisier: an empty bin says nothing."""
     pts = []
     for r in rows:
         try:

@@ -10,13 +10,13 @@ stages whose requirements failed or are missing are skipped, never run on stale 
 import hashlib
 import json
 import re
-import os
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from .childenv import child_env
 from .i18n import t as tr
 
 PKG_ROOT = Path(__file__).resolve().parent.parent
@@ -69,11 +69,14 @@ def missing_tool(stage, ws):
 # states, SPHENOINPUT 55 = 1 (loop-corrected masses) by default.
 # 5: the textbook battery (12 Dec 2026): SARAH models (phiH/sigmaH where the SM doublet mixes, RealScalars, coupling
 # names unique for Fortran, a VEV set to 0, group names of 3 characters), HiggsTools with charged scalars, the
-# translation to Matchete (colour, vector-like fermions, mu2 and lambda of its SM given numbers).
+# translation to Matchete (color, vector-like fermions, mu2 and lambda of its SM given numbers).
 HASH_SALT = "5"
 # Per stage: bump the entry of one stage when only what it computes changes (a fix in the translation to Matchete
 # need not redo SARAH); the stages after it follow, as their hashes contain its hash.
-STAGE_SALT = {"matchete": "2", "micromegas": "3", "spheno": "1", "higgstools": "1", "madgraph": "1"}  # matchete 2: mu2 and lambda of its SM get numbers (12 Dec 2026)
+STAGE_SALT = {"sarah": "1", "matchete": "2", "micromegas": "3", "spheno": "1", "higgstools": "1", "madgraph": "1"}  # matchete 2: mu2 and lambda of its SM get numbers (12 Dec 2026)
+# sarah 1: neutral fermions with opposite charges under a residual symmetry are Dirac, neutral scalars mix with the
+# conjugate of another, neutrinos Majorana when lepton number is broken, also by a VEV, lone states without their 1x1
+# matrix (dev PRs #80, #82, #84 and #86, 23-26 Dec 2026; bumped on 27 Dec 2026: version 1.0.0 left some states massless)
 # micromegas 2: masses of c, b, t as their Yukawa couplings and virtual W/Z (15 Dec 2026, docs/steps/micromegas.md)
 # micromegas 3: direct-detection limits of micrOMEGAs in the summary (15 Dec 2026)
 # spheno 1: SPHENOINPUT 522 = 0 by default (running masses in the loop-induced couplings; spheno.hgg, 16 Dec 2026)
@@ -82,7 +85,9 @@ STAGE_SALT = {"matchete": "2", "micromegas": "3", "spheno": "1", "higgstools": "
 # When the current salt came in (local time of the merge into main, as the ledger writes its times): a stage recorded
 # without its salt (before 16 Dec 2026) counts as made with the salt in force at its date. Update with every bump
 # (a test checks that the values are the current salts).
-SALT_SINCE = {"": ("5", "2026-12-12T18:27:13"), "matchete": ("2", "2026-12-12T18:27:13"),
+SALT_SINCE = {"": ("5", "2026-12-12T18:27:13"),
+              # sarah 1: every sarah record without a salt is older than the salts in the ledger (PR #58)
+              "sarah": ("1", "9999-12-31T23:59:59"), "matchete": ("2", "2026-12-12T18:27:13"),
               "micromegas": ("3", "2026-12-15T14:48:48"),
               # spheno 1 came in with the salts in the ledger (PR #58): every spheno record without a salt is older
               "spheno": ("1", "9999-12-31T23:59:59"),
@@ -112,7 +117,7 @@ def salt_current(name, rec):
 # Parameter point each stage works at (hepmate.params): numbers from stages with different points are NOT
 # comparable. SPheno and micrOMEGAs work at the base point (parameters:); the EFT chain (Matchete, DsixTools,
 # flavio, smelli, and SPheno at its point) at the point of 'matchete: {point: NAME}', which is the base point
-# when there is none. A 'matchete.point' written as a dictionary (old form) is labelled 'matchete'.
+# when there is none. A 'matchete.point' written as a dictionary (old form) is labeled 'matchete'.
 BASE_STAGES = ("spheno", "micromegas", "higgstools", "zprime")
 EFT_STAGES = ("spheno_matchete", "matchete", "dsixtools", "flavio", "smelli")
 
@@ -284,9 +289,8 @@ def _cli_runner(stage, args, workspace):
         cmd.append("--json")
     # The current folder stays the user's (relative model paths keep their meaning, also for an installed HEPmate,
     # whose package folder is site-packages); PYTHONPATH makes `-m hepmate` find this package first, also when the
-    # current folder has a `hepmate/` folder (a checkout inside the work folder).
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(PKG_ROOT)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+    # current folder has a `hepmate/` folder (a checkout inside the work folder). The programs do not inherit it.
+    env = child_env(PKG_ROOT)
     p = subprocess.run(cmd, cwd=Path.cwd(), env=env, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     obj = None
     if stage.name != "report":

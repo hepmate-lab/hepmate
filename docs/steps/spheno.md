@@ -1,7 +1,7 @@
 # SPheno
 
 `hepmate spheno` compiles the SPheno code that SARAH wrote for the model and runs it: the mass spectrum with loop
-corrections, the decays, the low-energy observables of FlavorKit (LFV, quark flavour, g−2), and the files that
+corrections, the decays, the low-energy observables of FlavorKit (LFV, quark flavor, g−2), and the files that
 HiggsTools, micrOMEGAs and MadGraph read. HEPmate writes the input file from `parameters:`, sets the SPheno switches
 that the later steps need, and checks the spectrum.
 
@@ -62,6 +62,20 @@ messages, and the compiler's, can be read in the log whatever the language of th
 
 Logs are `build_<Model>.log` and `run_<Model>.log`; check them the first time with a new model.
 
+## Where SPheno runs
+
+`hepmate spheno --run` runs SPheno in `results/<Model>/spheno/run/` (`spheno_<NAME>/run/` for a named point), where
+SPheno leaves its input, spectrum, log, `Messages.out` and the HiggsBounds files; what the other steps read is then
+copied one level up, as always. Scans, fits and profiles run it in the `work/` folder of the run. So different models
+can run SPheno at the same time in one work folder without mixing their files. The program itself stays in
+`tools/SPheno/`, and only one compilation runs there at a time: a second `--build` says that it is waiting and starts
+when the first one ends (not on Windows outside WSL, which has no such lock).
+
+Two runs of the same model at the same point still write to the same folder of `results/`: do not start them together.
+Nor two scans of the same model with the stage `micromegas`, which share the micrOMEGAs project of the model.
+`HEPMATE_SPHENO_SHARED=1` in the environment runs SPheno in `tools/SPheno/`, as HEPmate did before 25 December 2026,
+if SPheno ever misbehaves in another folder.
+
 ## Low-scale input (MODSEL)
 
 SARAH's input template has `MODSEL 1 = 1` (high-scale input). HEPmate models are defined at the low scale, so
@@ -94,7 +108,7 @@ SPheno's two-loop corrections to the Higgs masses give the Goldstone a mass ([`s
 
 After the run, three [known limitations](../known-limitations.md) are looked for in the spectrum and, when found, go
 to `summary.json` (`limitations`) with the states and masses: a Goldstone boson of a global symmetry with a mass
-from SPheno's loops (`spheno.majoron`), a new boson lighter than the B meson, which makes the flavour
+from SPheno's loops (`spheno.majoron`), a new boson lighter than the B meson, which makes the flavor
 observables of FlavorKit unreliable (`spheno.light_states`), and a spectrum that does not reproduce the SM inputs
 (`spheno.sm_inputs`: m_t, m_b and m_τ rebuilt from the Yukawas and the VEVs, m_W from g2 and the VEVs, a CP-even
 scalar near 125 GeV), the sign of an error in the matching of the generated code. A scan checks every point and
@@ -150,7 +164,7 @@ apply it after SPheno (and after the second run for heavy neutrinos) and print t
 Where the SM quarks mix with vector-like quarks, SPheno can reproduce the input quark masses in block `MASS` while
 its mixing matrices give a CKM matrix far from the observed one. Seen in DarkBS (SPheno 4.0.5) at
 M_Z′ = 4 TeV, g_X = 0.05, where the quark doublets mix almost maximally with the vector-like doublet: |V_ud| = 0.446,
-|V_us| = 0.895, and the state labelled u is 79 % vector-like (see [Z'-explorer](zprime.md)). Such a point does not
+|V_us| = 0.895, and the state labeled u is 79 % vector-like (see [Z'-explorer](zprime.md)). Such a point does not
 describe the observed quarks. HEPmate does not correct it: it **warns**.
 
 After every run of SPheno (`hepmate spheno --run`, the `spheno` stages of `hepmate all`, and every point of `scan`,

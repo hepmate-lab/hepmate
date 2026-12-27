@@ -4,13 +4,13 @@ The quartic part V4 is built in real components from the declared terms, with th
 contraction rule as the SARAH output: fields are contracted in adjacent pairs
 (1,2)(3,4); a pair with one conjugated field is an inner product, a pair of doublets
 without (or with two) conjugates is contracted with epsilon, singlets multiply.
-Supported: SU(2) singlets and doublets, colourless; real singlets. Other cases are reported
+Supported: SU(2) singlets and doublets, colorless; real singlets. Other cases are reported
 as not supported.
 
 Convention: L = -(sum factor * coupling * term) (+h.c.), so V = sum factor * coupling * term (+h.c.).
 
 * Bounded from below (BFB): V4 > 0 on the unit sphere of all real components. Checked
-  numerically (many local minimisations from random starts): a strong indication, not a proof.
+  numerically (many local minimizations from random starts): a strong indication, not a proof.
 * Perturbative unitarity: high-energy 2->2 scattering of the scalars. With
   lambda_abcd = d^4 V4 / dphi_a dphi_b dphi_c dphi_d and two-particle states |ab> (a <= b,
   1/sqrt(2) for identical particles), every eigenvalue x of the scattering matrix must
@@ -35,7 +35,7 @@ def _scalar_components(model):
             continue
         if any(p != tuple(0 for _ in p) and len(set(p)) > 1 for i, p in enumerate(f.partitions)
                if model.su[i][1] == 3):
-            comps[f.name] = None                       # coloured scalar: not supported
+            comps[f.name] = None                       # colored scalar: not supported
             continue
         d = _su2_dim(model, f)
         if d == 0:                                   # bidoublet of two SU(2) factors

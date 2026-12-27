@@ -78,7 +78,7 @@ whatever the Z–Z′ and fermion mixing. HEPmate:
 - enters each pair $f\bar f$ of Standard Model fermions (the three light generations: PDG 1–6, 11, 13, 15) as g_L = g_R,
   with the coupling that Z'-explorer's own formula turns back into SPheno's width;
 - puts Z′ → ν_i ν_j of the three light neutrinos in Γ(νν), W⁺W⁻ in Γ(WW), Z h(125) in Γ(Zh), and everything else
-  (flavour-violating pairs, new states such as the vector-like fermions or dark matter, three-body decays, and the
+  (flavor-violating pairs, new states such as the vector-like fermions or dark matter, three-body decays, and the
   decays below SPheno's output threshold for branching ratios, `SPHENOINPUT 12`) in Γ(xx) = Γ_total − the rest, so
   that Z'-explorer's total width is SPheno's;
 - checks after each run that the widths Z'-explorer computed (`extra/2.dat`) are those of the spectrum (a note if
@@ -129,7 +129,7 @@ so v_P = 5 TeV, the vector-like quarks at about 1.8 TeV and leptons at 3.7 TeV a
 mix with Q_L with sin²θ ≈ 0.7 and μ_L with L_L with sin²θ ≈ 0.93. A tree-level estimate with Z'-explorer's own tables
 (couplings from the charges and the mixing angles, not from SPheno) gave Γ/M ≈ 1 % and S(μμ) ≈ 7. The real chain
 gives Γ = 20.0 GeV (Γ/M = 1.0 %), Γ($s\bar s$) = 3.57, Γ($c\bar c$) = 3.10, Γ(μμ) = Γ(νν) = 3.64,
-Γ($b\bar b$) = 0.34, Γ($t\bar t$) = 0.26, Γ($u\bar u$) = 0.04 and Γ(xx) = 5.41 GeV (flavour-violating pairs $s\bar b$, $c\bar t$, $u\bar c$ and pairs with
+Γ($b\bar b$) = 0.34, Γ($t\bar t$) = 0.26, Γ($u\bar u$) = 0.04 and Γ(xx) = 5.41 GeV (flavor-violating pairs $s\bar b$, $c\bar t$, $u\bar c$ and pairs with
 a vector-like quark); S(μμ) = 17.2, S(jj) = 0.20, S(bb) = 0.11: **excluded** by μμ; `width_check` = 9·10⁻⁹. It is a
 test point, not a viable one (with $\lambda_{Q,2} = \lambda_{Q,3}$ the Z′ couples to $\bar b s$).
 

@@ -2,7 +2,7 @@
 
 A job is a subprocess in its own process group. Standard output goes to ``stdout.txt`` and standard error to
 ``stderr.txt`` in ``<work>/.hepmate-assistant/jobs/<id>/``; the last lines of standard error and every line with a
-``⚠`` are also kept in memory for the progress shown to the user and to the model. Cancelling sends SIGINT first
+``⚠`` are also kept in memory for the progress shown to the user and to the model. Canceling sends SIGINT first
 (HEPmate keeps what it has evaluated, as with Ctrl-C), then SIGTERM, then SIGKILL.
 """
 import collections
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from . import STATE_DIR
 
-RUNNING, DONE, CANCELLED = "running", "finished", "cancelled"
+RUNNING, DONE, CANCELLED = "running", "finished", "canceled"
 _PROGRESS = re.compile(r"^\s*\[\s*(\d+)(?:/(\d+))?\]\s")       # the point lines of scan, fit and profile
 _ids = itertools.count(1)
 
@@ -113,7 +113,7 @@ class Job:
             if not self._out.closed:
                 self._out.close()
             meta = {"returncode": self.proc.returncode, "seconds": round(self.end - self.start, 1),
-                    "cancelled": self.cancelled}
+                    "canceled": self.cancelled}
             (self.folder / "result.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
     @property
@@ -227,7 +227,7 @@ def note(manager, reported):
             lines.append(f"job {j.id} running for {int(j.seconds)} s{where}: {j.label}")
         elif j.id not in reported:
             reported.add(j.id)
-            what = "cancelled" if st == CANCELLED else "ended"
+            what = "canceled" if st == CANCELLED else "ended"
             lines.append(f"job {j.id} {what} (return code {j.returncode}, {j.seconds:g} s): {j.label}")
     if not lines:
         return ""

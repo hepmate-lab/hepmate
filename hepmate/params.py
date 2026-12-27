@@ -140,7 +140,7 @@ def _pair(model, t):
 
 
 def pair_symmetry(model, t):
-    """Symmetry in flavour of the coupling of term ``t`` when the term has the same field (and the same
+    """Symmetry in flavor of the coupling of term ``t`` when the term has the same field (and the same
     conjugation) twice and no other field with generations: 'symmetric', 'antisymmetric', 'both' (the
     gauge contraction can be either: it must be declared) or None (no such pair, or no invariant).
 
@@ -447,7 +447,7 @@ def slha_assignments(model, point=None):
 
 def eft_point(model):
     """Name of the point of the EFT chain: ``matchete: {point: NAME}``, else 'base'. A ``matchete.point``
-    given as a dictionary (the old form) is not a named point: it is labelled 'matchete'."""
+    given as a dictionary (the old form) is not a named point: it is labeled 'matchete'."""
     p = (model.eft or {}).get("point")
     if isinstance(p, dict):
         return "matchete"

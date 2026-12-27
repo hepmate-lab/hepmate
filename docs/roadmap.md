@@ -4,7 +4,7 @@ What HEPmate does not do yet and is planned or under consideration. Problems of 
 HEPmate does about each, are in [known limitations](known-limitations.md); what has been checked against independent
 results is in [validation](validation.md).
 
-## Planned after version 1.0
+## Planned
 
 - **Neutrino data by construction in scans.** In models with Majorana neutrinos, parametrize the Yukawas so that the
   neutrino masses and mixings are reproduced at every point, with the master parametrization (more general than

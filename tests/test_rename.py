@@ -1,4 +1,4 @@
-"""The renames modelcheck -> hepbox -> hepmate: markers, headers and variables of older versions are still recognised."""
+"""The renames modelcheck -> hepbox -> hepmate: markers, headers and variables of older versions are still recognized."""
 import pytest
 
 from hepmate import compat

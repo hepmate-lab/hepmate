@@ -26,7 +26,7 @@ uses, whatever the Z-Z' and fermion mixing: each pair f fbar of SM fermions is e
 that Z'-explorer's own formula turns back into SPheno's width (so the widths are the same by construction; the
 check at every run compares them). Lost: the split between L and R and the signs (they matter for the interference
 with Drell-Yan and for asymmetries, which Z'-explorer does not include). Z' -> nu_i nu_j of the three light
-neutrinos goes to Gamma(nu nu), W+W- to Gamma(WW), Z h(125) to Gamma(Zh), and everything else (flavour-violating
+neutrinos goes to Gamma(nu nu), W+W- to Gamma(WW), Z h(125) to Gamma(Zh), and everything else (flavor-violating
 pairs, new states, dark matter, decays below SPheno's output threshold for branching ratios, SPHENOINPUT 12) to
 Gamma(xx), so that the total width is SPheno's. If SPheno's widths into quarks include QCD corrections, the
 couplings, and so the production, come out a few per cent high (not checked).
@@ -60,7 +60,7 @@ LABEL = {"jj": "jj", "bb": "bb", "tt": "tt", "ee": "ee", "mumu": "μμ", "tautau
          "u": "uu", "d": "dd", "c": "cc", "s": "ss", "b": "bb", "t": "tt", "e": "ee", "mu": "μμ", "tau": "ττ"}
 PRODUCTION = ("u", "d", "c", "s", "b")   # the quarks Z'-explorer produces the Z' from
 
-# SM fermions: PDG code -> (card name, colours). Only the three light generations count (vector-like partners
+# SM fermions: PDG code -> (card name, colors). Only the three light generations count (vector-like partners
 # have other codes, e.g. 7, 8, 17, 18, 20 in DarkBS)
 FERMIONS = {2: ("u", 3), 1: ("d", 3), 4: ("c", 3), 3: ("s", 3), 5: ("b", 3), 6: ("t", 3),
             11: ("e", 1), 13: ("mu", 1), 15: ("tau", 1)}

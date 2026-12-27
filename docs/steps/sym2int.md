@@ -3,7 +3,7 @@
 The operators allowed by the symmetries of a model, up to a mass dimension, with Sym2Int (a Mathematica package that
 uses the group-theory package GroupMath), compared with the operators that the checks of HEPmate find
 (`hepmate MODEL.yaml`). It is a second, independent route to the allowed and missing terms of a Lagrangian, and it
-also gives what the checks do not: the number of parameters of each operator with flavour included, and the operators
+also gives what the checks do not: the number of parameters of each operator with flavor included, and the operators
 with derivatives and field strengths from dimension 5 on.
 
 > **Ask the assistant:** "Does the Lagrangian of `models/scoto.yaml` have every term allowed by its symmetries? List the
@@ -51,7 +51,7 @@ that goes with the chosen one (1.1.3 with the validated Sym2Int 2.4, 1.1.2 with 
 - Each field: its name; its SU(N) representations as Dynkin labels (`{0, 1}` is the anti-triplet of SU(3), so the
   sign convention for conjugate representations does not matter) and its U(1) charges as written in the YAML;
   Lorentz `"L"` for fermions (every fermion of the YAML is a left-handed Weyl spinor) or `"S"` for scalars; `"R"`
-  for a scalar with `real: true`, else `"C"`; and `gen` as the number of flavours.
+  for a scalar with `real: true`, else `"C"`; and `gen` as the number of flavors.
 - `GenerateListOfCouplings` with `MaxOrder` = `--max-dim` (default 4; the time grows quickly with it, under 1 s at
   dimension 6 and about 1 s at dimension 7 for the examples) and `Verbose -> False`; its result is exported
   as Mathematica text and read in Python.
@@ -66,9 +66,9 @@ For every operator type (an operator and its hermitian conjugate are one type):
 
 - the fields (`*` for a conjugate; `D` a derivative; `F(<group>)` a field strength, its (1,0) part, so `F(...)*` is
   the (0,1) part), the mass dimension and whether the type is self-conjugate;
-- Sym2Int's number of independent operators, flavour included (over the complex numbers unless the type is
+- Sym2Int's number of independent operators, flavor included (over the complex numbers unless the type is
   self-conjugate), and the real parameters (that number, or twice it). They are counted **before** field
-  redefinitions (rephasings, flavour rotations) remove some of them;
+  redefinitions (rephasings, flavor rotations) remove some of them;
 - the number of independent contractions in the convention of the checks, and whether a global symmetry forbids it.
 
 The totals per dimension (types and real parameters, and separately those with derivatives or field strengths) are
@@ -77,14 +77,14 @@ printed. Then:
 - **The comparison with the checks, up to dimension 4** (`✓ Sym2Int agrees with the checks up to dimension 4` or
   `✗ ... differs`): the same operator types, and for each type the same number of independent contractions.
   The checks count the gauge singlets of the product of the fields (a tensor product when a repeated field has at
-  least as many flavours as repetitions, the symmetric power for a single flavour) and do not count Lorentz
+  least as many flavors as repetitions, the symmetric power for a single flavor) and do not count Lorentz
   contractions. These are unique with at most two fermions, so up to dimension 4 every count is compared (the code
   can also compare higher dimensions, where four-fermion types are compared as types only; `compare` in
   `hepmate/steps/sym2int.py`). The exit code is 1 when the two differ.
 - **The terms of the Lagrangian, up to dimension 4**: the allowed types that the `lagrangian:` of the YAML does not
   have, and those it has fewer times than they have independent contractions.
 - **Above dimension 4**, with `--max-dim`: the list of the operators by dimension (fields, number of independent
-  operators with flavour, real parameters).
+  operators with flavor, real parameters).
 
 Files in `results/<Model>/sym2int/`: `summary.json` (everything above; `operators`, `comparison`, `missing`,
 `check_dim`, `statistics`, `versions`, timings), `operators.md` (the tables by dimension), `run_sym2int.wl` (the script),
@@ -97,7 +97,7 @@ With Sym2Int 2.3 and GroupMath 1.1.2 in Mathematica 13.2, on seven examples (`sm
 - Sym2Int and the checks agree on every example, up to dimension 6 on all of them and up to 7 on the SM and the
   Scotogenic model: the same operator types and the same number of contractions where they are compared. The same
   result with the representations given as dimensions with a sign (`-3`) as with Dynkin labels.
-- At dimension 6 the Standard Model has 3045 real parameters with three flavours, the known count of the operators of
+- At dimension 6 the Standard Model has 3045 real parameters with three flavors, the known count of the operators of
   the SMEFT (2499 that conserve baryon number and 546 that violate it).
 - In `m533`, `DeltaS* DeltaS* DeltaS DeltaS`, `DeltaS* H* H DeltaS` and `DeltaS* Phi* Phi DeltaS` have two independent
   contractions each and the YAML gives one term each (the checks say the same).

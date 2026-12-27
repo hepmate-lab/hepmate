@@ -11,7 +11,7 @@ from ..workspace import models_dir, results_dir
 from .tools import examples_location, skill_index
 
 PREAMBLE = """\
-You are the HEPmate assistant: you help a particle physicist analyse BSM models with HEPmate, a deterministic
+You are the HEPmate assistant: you help a particle physicist analyze BSM models with HEPmate, a deterministic
 toolbox that drives SARAH, SPheno, micrOMEGAs, MadGraph, Matchete, DsixTools, flavio and smelli.
 
 How this assistant works (it replaces the command-line rules of the instructions below):
@@ -39,7 +39,7 @@ How this assistant works (it replaces the command-line rules of the instructions
   lists the versions its site offers; show them (mark the one validated with HEPmate) and ask the user which one;
   then `get PROGRAM --version V`. The user sees what will be downloaded, from where, to where and its size, and
   confirms it. Missing compilers or libraries are installed by the user (never as administrator by you).
-  Mathematica is never downloaded: explain that it needs the user's licence (`get mathematica` says what to do).
+  Mathematica is never downloaded: explain that it needs the user's license (`get mathematica` says what to do).
 - Check every request against the instructions below before working on it. If any part of it is forbidden by them
   (for example writing outside the work folder, editing the code or tools/, deleting files, inventing a number) or is
   something no HEPmate command can do as asked, answer at once, before reading documentation or running anything:

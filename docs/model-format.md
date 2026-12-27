@@ -84,14 +84,14 @@ Two keys are called `components`, for different readers:
   `conj[uR]`, or a matrix for a bi-doublet). They become names in SARAH's and SPheno's files and must be valid
   Mathematica symbols.
 
-A scalar SU(2) singlet without `sarah: components` (a gauge singlet, or one with colour or charge such as the leptoquark
+A scalar SU(2) singlet without `sarah: components` (a gauge singlet, or one with color or charge such as the leptoquark
 S1) gets its name in small letters (`S` → `s`, or `s0` if the name is already small; a name that SARAH reserves gets a 0 more, as `S1` → `s10`, see [`sarah.block_names`](known-limitations.md#sarah.block_names)); the component of a
 gauge singlet cannot have the name of the field, with which SARAH's `MakeCHep` hangs.
 
 ## Terms and ordering
 
 The order of the fields in a term is copied as is into SARAH. It fixes the pairing of contractions:
-`H* H eta* eta` is (H†H)(η†η) and `H* eta eta* H` is (H†η)(η†H); it also fixes the order of flavour
+`H* H eta* eta` is (H†H)(η†η) and `H* eta eta* H` is (H†η)(η†H); it also fixes the order of flavor
 indices of the couplings. `factor` (for example `"1/2"`) multiplies the coupling; ℒ = −(sum of terms).
 Terms with a distinct conjugate go to `LagHC` (AddHC → True), self-conjugate ones to `LagNoHC`.
 Only Z2 and U(1) are supported as global symmetries by the generator.
@@ -180,14 +180,14 @@ matchete:
   `results/<Model>/fit/<label>/best_point.yaml` (and prints it): paste it into `points:` to use it with
   `--point fit_<label>` (see [scans, fits and plots](scan-fit-plot.md#the-best-point-as-a-named-point)).
 - `points:` replaces `sarah.spheno.matchete_input` and the dictionary form of `matchete.point`, which are still read
-  (the stage is then labelled `matchete`). Giving a named `matchete.point` together with `matchete_input` is an
+  (the stage is then labeled `matchete`). Giving a named `matchete.point` together with `matchete_input` is an
   error: move the values to `points:`.
 
 ## Large SU(2) multiplets and explicit contractions
 
 An SU(2)_L multiplet of dimension d ≥ 4 (for example `rep: {SU2L: "7"}`) is written in SARAH as a
 symmetric tensor of rank d−1 with doublet indices: the component with k indices equal to 2 has
-$T_3 = (d-1)/2 - k$ and is normalised with $1/\sqrt{C(d-1, k)}$. With `real: true` (Y = 0, d odd) the negative
+$T_3 = (d-1)/2 - k$ and is normalized with $1/\sqrt{C(d-1, k)}$. With `real: true` (Y = 0, d odd) the negative
 components are the conjugates of the positive ones, and the neutral one is real. Default component
 names are `phi3, phi2, phi1, phi0`, or `sarah.components`.
 
@@ -211,10 +211,20 @@ chosen automatically and noted in the file.
 
 The post-breaking part of the SARAH model (VEVs, gauge-boson mixing, scalar and fermion mixing
 matrices, Dirac spinors, Goldstones, PDG codes, tadpoles) follows one rule: **all states with the same
-conserved quantum numbers mix** — electric charge, colour, what the VEVs leave of the declared global
+conserved quantum numbers mix** — electric charge, color, what the VEVs leave of the declared global
 symmetries and unbroken gauge U(1)s; for complex scalars also the phase symmetries of the declared Lagrangian
 (accidental ones included) that no VEV breaks. A neutral scalar with no conserved charge is split into CP-even and
 CP-odd parts (CP is assumed conserved).
+
+Opposite charges count as the same for the conjugate field: under a residual Z_8 a scalar of charge 6 mixes with the
+conjugate of one of charge 2. Neutral fermions follow the same rule. With self-conjugate charges (0, or N/2 of a Z_N,
+so any charge of a Z_2) they are Majorana states; a field of any other charge under a symmetry that is **declared** and
+unbroken forms a Dirac fermion with the fields of the opposite charge: the neutral states of a vector-like doublet with
+a dark U(1), or `Fv` when U(1)_L is declared and conserved and there are as many ν^c as ν_L. If the numbers of states
+differ (three ν_L, three N^c and three S with lepton number conserved), all of them go to one Majorana block, which
+gives the same masses: some massless states and each Dirac fermion as two degenerate Majorana ones (a note in the
+generated file says so). A symmetry that is not declared is not used for the fermions: their Dirac states are then
+also written as degenerate Majorana pairs.
 
 A declared global symmetry broken by VEVs keeps only its unbroken subgroup: a Z_N (or a global U(1)) broken by
 VEVs of charges $q_i$ keeps $Z_g$ with $g = \gcd(N, q_i)$ ($\gcd(q_i)$ for a U(1)). Example: a global U(1)_L broken by
@@ -246,7 +256,7 @@ CP-odd and the two charged scalars mix, and ν_L mixes with the new neutral ferm
   level. `hepmate sarah` warns (⚠) when the VEVs break more phase symmetries of the declared Lagrangian than the
   gauge U(1)s they break. SPheno's two-loop corrections to the Higgs masses give that state a mass (63 GeV in the
   singlet Majoron), so `hepmate spheno` turns them off for such models (`SPHENOINPUT 7 = 1`); a massless state makes
-  SPheno's flavour observables unreliable, and `hepmate spheno --run` checks the spectrum for both (see
+  SPheno's flavor observables unreliable, and `hepmate spheno --run` checks the spectrum for both (see
   [known limitations](known-limitations.md#spheno.majoron)).
 - `sarah.spheno.decays` sets `ListDecayParticles`; the three-body decays (`ListDecayParticles3B`) are written only for
   the quarks and leptons in that list, since SARAH needs their two-body decays too. Without it the list is the SM
@@ -282,6 +292,7 @@ a choice must be made by hand:
 | `sarah.gauge_order`, `sarah.gauge.<group>` | the order of the gauge groups for SARAH, and per group its SARAH `name` (three letters or more) and `latex` |
 | `sarah.pdg` | `{state: [codes]}`: PDG codes of mass states by hand |
 | `sarah.couplings.<c>` | per coupling: `name` (its SARAH name), `real`, `symmetry` (`symmetric`, `antisymmetric`, `none`), `latex`, `description`, `block` (its SLHA block), `output_name`, `lh_index` (its MINPAR index) |
+| `sarah.neutrino` | how SARAH writes left-handed neutrinos that mix with no other state: `majorana` (SPheno computes their loop masses) or `massless`. Default: `majorana` if the Lagrangian or a VEV breaks lepton number, else `massless` |
 | `sarah.spheno` | `false` (no `SPheno.m`), or a block with `input` (SPheno input entries, `{BLOCK: {index: value}}`), `tadpoles` (the parameters fixed by the tadpole equations), `minpar` (`{index: coupling}`), `decays` (`ListDecayParticles`), `defaults` (`DefaultInputValues`), `mass_splittings` (see [SPheno](steps/spheno.md#imposed-mass-splittings-sarahsphenomass_splittings)), `sm_matched` (extra matching conditions to the SM) and `loop_decays: true` (SARAH's one-loop decays, off by default: see the [roadmap](roadmap.md)) |
 | `sarah:` of a field | `name` (its SARAH name), `components`, `vev: {neutral, name, re, im, lh_index}`, `inert`, `unmixed` (see below), `mass_state`, `mass_state_right`, `mixing`, `mixing_right` (names of its mass states and mixing matrices), `dirac_output`, `dirac_latex` |
 | `matchete.point` | the point of the EFT chain: a name of `points:` (default `base`) |
@@ -293,8 +304,8 @@ a choice must be made by hand:
 
 - Terms are compared at the level of field content; HEPmate does not tell which concrete SU(2)/SU(3)
   contraction you use (only how many independent ones exist), unless you give `contraction`.
-- Accidental symmetries assume one universal phase per field type (no flavour).
-- Repeated identical fields: Sym^k is used for a single flavour; for $1 < \mathrm{gen} < k$ it is approximate (⚠).
+- Accidental symmetries assume one universal phase per field type (no flavor).
+- Repeated identical fields: Sym^k is used for a single flavor; for $1 < \mathrm{gen} < k$ it is approximate (⚠).
 - Global and mixed anomalies with global symmetries are not checked.
 
 ## Fermion blocks with a single state
@@ -302,7 +313,17 @@ a choice must be made by hand:
 A fermion field with one generation whose multiplet gives several mass-state blocks (for example a single
 fermion triplet: the charged Dirac state and the neutral Majorana state) is written **without mixing matrices**:
 SARAH uses the Weyl fields as mass states (`FSig -> {Sigm, conj[Sigp]}`), as in a hand-made model with one
-generation of a triplet. A lone one-state block (one doubly charged Dirac state, say) keeps its 1x1 matrix. The
+generation of a triplet. So is the lone Dirac state of a **vector-like pair** of one generation, such as the doubly
+charged state of a doublet with Y = −3/2, whose other component mixes with the charged leptons: with a 1x1 matrix,
+the SPheno code that SARAH writes for it does not compile. Without a matrix the mass has the sign with which the
+component enters the Lagrangian: for `M_X X Xc` with doublets X and Xc, +M_X for the pair (first of X, second of Xc)
+and −M_X for the other. If SPheno gives a negative mass, write that term with `factor: "-1"` and change the sign of
+the other couplings of Xc (the same physics). If both states are alone (a doublet pair of one generation that mixes
+with nothing), one of the two masses is negative whatever the sign of the term. A **lone Majorana state**, such as one
+generation of a singlet N that mixes with nothing, has no matrix either, for the same reason, and a component written
+`conj[nR]` is called `nR` in the SARAH files; give it a real and positive mass, since no matrix absorbs its phase. The
+lone Dirac state of a single field with a Majorana mass term (the doubly charged state of a real 5-plet) keeps its 1x1
+matrix. The
 field option `sarah: {unmixed: ...}` overrides the rule: `true` (no matrices), `"dirac"` or `"majorana"` (only
 that block), `false` (always write the matrices). It has no effect on blocks with several states.
 

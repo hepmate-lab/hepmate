@@ -143,8 +143,9 @@ def _key(ref, name):
 def bibtex(keys):
     data = load()
     hb = data["hepmate"]
-    chunks = [("@misc{hepmate,\n  author = {%s},\n  title = {{%s}},\n  year = {%s},\n  note = {Version %s, %s license}\n}"
-               % (hb["author"], hb["title"], hb["year"], hb["version"], hb["license"]))]
+    chunks = [("@misc{hepmate,\n  author = {%s},\n  title = {{%s}},\n  year = {%s},\n  note = {Version %s, %s license},"
+               "\n  eprint = {%s},\n  archivePrefix = {arXiv}\n}"
+               % (hb["author"], hb["title"], hb["year"], hb["version"], hb["license"], hb["eprint"]))]
     for k in keys:
         r = data["references"][k]
         fields = [("author", r["author"]), ("title", "{" + r["title"] + "}"), ("journal", r.get("journal")),
@@ -163,7 +164,7 @@ def _plain(s):
 def text(keys):
     data = load()
     hb = data["hepmate"]
-    lines = [f"HEPmate {hb['version']}: {_plain(hb['author'])} ({hb['year']}), {hb['title']}."]
+    lines = [f"HEPmate {hb['version']}: {_plain(hb['author'])} ({hb['year']}), {hb['title']}, arXiv:{hb['eprint']}."]
     for k in keys:
         r = data["references"][k]
         where = f"{r['journal']} {r['volume']} ({r['year']}) {r['pages']}, " if r.get("journal") else f"({r['year']}) "

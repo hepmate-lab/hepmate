@@ -5,7 +5,7 @@
 
 # HEPmate
 
-HEPmate is a toolbox for analysing beyond-the-Standard-Model (BSM) models, **designed to be used together with an AI
+HEPmate is a toolbox for analyzing beyond-the-Standard-Model (BSM) models, **designed to be used together with an AI
 assistant**. You tell the assistant, in your own words, which model you have in mind and what you want to know about
 it; the assistant writes the model file and runs HEPmate, and HEPmate does the physics with the programs that
 physicists already use. Everything the assistant does is an ordinary HEPmate command, so HEPmate can equally be run
@@ -87,9 +87,9 @@ well under a minute each). See [pipeline](pipeline.md).
 | whether the LHC excludes the Z′ | "Is the Z′ excluded at the point `heavy`?" | [Z'-explorer](steps/zprime.md) |
 | an LHC cross section | "Compute σ(p p → η_R η⁺) at 13 TeV." | [MadGraph](steps/madgraph.md) |
 | the low-energy effective theory: Wilson coefficients, their running | "Match the model onto the SMEFT at one loop." | [Matchete](steps/matchete.md), [DsixTools](steps/dsixtools.md) |
-| flavour observables: lepton-flavour violation, meson decays | "Give me BR(μ→eγ) and the μ–e conversion rate." | [flavio](steps/flavio.md) |
-| whether the model fits the flavour and electroweak data better than the SM | "Compute smelli's Δ log L." | [smelli](steps/smelli.md) |
-| all of the above at once | "Run the whole chain and summarise." | [pipeline](pipeline.md) |
+| flavor observables: lepton-flavor violation, meson decays | "Give me BR(μ→eγ) and the μ–e conversion rate." | [flavio](steps/flavio.md) |
+| whether the model fits the flavor and electroweak data better than the SM | "Compute smelli's Δ log L." | [smelli](steps/smelli.md) |
+| all of the above at once | "Run the whole chain and summarize." | [pipeline](pipeline.md) |
 | which regions of the parameters are allowed, and the best point | "Scan λ5 and M_N1", "Profile the plane μ_η², M_N1." | [scans, fits and plots](scan-fit-plot.md) |
 | figures and tables for a paper, and what to cite | "Make the figure for my paper; give me the BibTeX." | [plots](scan-fit-plot.md#hepmate-plot), [checks](check.md#reports), [cite](pipeline.md#citing-what-was-used) |
 | a number derived from the results (a ratio, a loop integral, a conversion) | "Divide BR(μ→eγ) by the limit I give you." | [calculations](calc.md) |

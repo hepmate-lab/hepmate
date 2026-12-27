@@ -1,4 +1,4 @@
-"""Run SARAH from Python (via wolframscript) and summarise what it prints.
+"""Run SARAH from Python (via wolframscript) and summarize what it prints.
 
 Not tested in the development environment (no Mathematica): the first real run
 may need adjustments. The generated .m script is always kept so it can be run

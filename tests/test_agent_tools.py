@@ -141,7 +141,7 @@ def test_job_finishes_in_background_and_can_be_cancelled(work):
     slow = jm.start([sys.executable, "-c", "import time; time.sleep(60)"])
     assert not slow.wait(0.2) and jm.running() == [slow]
     t0 = time.time()
-    assert slow.cancel(grace=2) and slow.status == "cancelled" and time.time() - t0 < 15
+    assert slow.cancel(grace=2) and slow.status == "canceled" and time.time() - t0 < 15
 
 
 # ------------------------------------------------------------------ toolbox
@@ -247,7 +247,7 @@ def test_confirmations(work):
 def test_argument_validation(work):
     tb = Toolbox(work)
     assert "missing argument 'path'" in tb.call("read_file", {})["error"]
-    assert "unknown argument" in tb.call("read_file", {"path": "x", "colour": 1})["error"]
+    assert "unknown argument" in tb.call("read_file", {"path": "x", "hue": 1})["error"]
     assert "list of strings" in tb.call("hepmate", {"command": "check", "args": "models/scoto.yaml"})["error"]
     assert "unknown tool" in tb.call("rm", {})["error"]
     r = tb.call("read_file", {"path": "models/scoto.yaml", "limit": "2"})     # quoted number accepted

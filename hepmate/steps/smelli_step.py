@@ -22,7 +22,7 @@ def short(sector):
 
 
 def sector_rows(res):
-    """[(sector, ΔlogL, Δχ², number of observables)] sorted by ΔlogL (most disfavoured first); the global
+    """[(sector, ΔlogL, Δχ², number of observables)] sorted by ΔlogL (most disfavored first); the global
     row comes first."""
     dll, d2 = res["delta_log_likelihood"], res["delta_chi2"]
     nobs = res.get("n_observables", {})

@@ -15,8 +15,14 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:                 # Windows
+    fcntl = None
 
 from .. import slha
 from ..i18n import t as tr
@@ -43,7 +49,65 @@ def fortran_override(spheno_dir):
     return {"makefile": m.group(1), "used": "gfortran"}
 
 
-def build_spheno(model_name, sarah_dir, spheno_dir, make="make", timeout=3600, force=False):
+BUILD_LOCK = ".hepmate-build.lock"
+
+
+@contextmanager
+def build_lock(spheno_dir, on_wait=None):
+    """Only one compilation at a time in an SPheno folder: ``make`` writes the library, the modules and the common
+    objects of every model in the same folders. ``on_wait()`` is called once if another process is compiling. The
+    lock goes with the process, so a build that was killed leaves none. No lock on Windows (no fcntl), nor in a
+    file system without locks."""
+    with open(Path(spheno_dir) / BUILD_LOCK, "a+", encoding="utf-8") as f:
+        if fcntl is not None:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                if on_wait is not None:
+                    on_wait()
+                fcntl.flock(f, fcntl.LOCK_EX)
+            except OSError:
+                pass
+        yield
+
+
+_READ_C = re.compile(r"(ReadMatrixC\(\s*99\s*,)\s*(\d+)\s*,\s*(\d+)\s*(,\s*(\w+)\s*,\s*([01])\s*,)", re.IGNORECASE)
+
+
+def fix_complex_matrices(folder, model_name):
+    """Correct how SARAH's code reads the imaginary part of a complex n x m matrix from the input file: SARAH 4.15.5
+    writes the number of rows twice (``ReadMatrixC(99,2,2,YIN,1,`` after ``ReadMatrixC(99,2,3,YIN,0,``; line 1054 of
+    its SPhenoInOut.m), and SPheno stops at the first entry of column 3 of a 2 x 3 matrix. The sizes of the real part
+    are right, so they are copied. Changes only HEPmate's copy of the generated code (``folder``), and nothing when both
+    calls agree (square matrices, a SARAH without the error). Returns [{matrix, wrong, right}]."""
+    f = Path(folder) / f"InputOutput_{model_name}.f90"
+    if not f.is_file():
+        return []
+    text = f.read_text(encoding="utf-8", errors="surrogateescape")
+    size = {m[5].lower(): (m[2], m[3]) for m in _READ_C.finditer(text) if m[6] == "0"}
+    done = []
+
+    def right(m):
+        want = size.get(m[5].lower())
+        if m[6] != "1" or want is None or want == (m[2], m[3]):
+            return m[0]
+        done.append({"matrix": re.sub(r"IN$", "", m[5]), "wrong": f"{m[2]}x{m[3]}", "right": "x".join(want)})
+        return f"{m[1]}{want[0]},{want[1]}{m[4]}"
+    new = _READ_C.sub(right, text)
+    if done:
+        f.write_text(new, encoding="utf-8", errors="surrogateescape")
+    return done
+
+
+def build_spheno(model_name, sarah_dir, spheno_dir, make="make", timeout=3600, force=False, on_wait=None):
+    """Copy the SARAH code of the model to SPheno's folder and compile it, one build at a time (``build_lock``)."""
+    if not Path(spheno_dir).is_dir() or not sarah_output_dir(sarah_dir, model_name).is_dir():
+        return _build_spheno(model_name, sarah_dir, spheno_dir, make, timeout, force)      # it says what is missing
+    with build_lock(spheno_dir, on_wait):
+        return _build_spheno(model_name, sarah_dir, spheno_dir, make, timeout, force)
+
+
+def _build_spheno(model_name, sarah_dir, spheno_dir, make, timeout, force):
     src = sarah_output_dir(sarah_dir, model_name)
     if not src.is_dir():
         raise FileNotFoundError(
@@ -60,6 +124,7 @@ def build_spheno(model_name, sarah_dir, spheno_dir, make="make", timeout=3600, f
     dst.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dst, dirs_exist_ok=True)
     (dst / MARKER).write_text("folder written by hepmate\n", encoding="utf-8")
+    fixes = fix_complex_matrices(dst, model_name)
     t0 = time.monotonic()
     override = fortran_override(spheno_dir)
     cmd = [make, f"Model={model_name}"] + ([f"F90={override['used']}"] if override else [])
@@ -82,7 +147,8 @@ def build_spheno(model_name, sarah_dir, spheno_dir, make="make", timeout=3600, f
             errors.append({"error": ln.strip(), "code": ctx, "where": loc})
     return {"returncode": p.returncode, "binary": str(binary), "built": binary.exists(),
             "log": str(log), "backup": str(backup) if backup else None, "source": str(src),
-            "dest": str(dst), "seconds": round(time.monotonic() - t0), "errors": errors, "compiler": override}
+            "dest": str(dst), "seconds": round(time.monotonic() - t0), "errors": errors, "compiler": override,
+            "fixes": fixes}
 
 
 def template_path(model_name, spheno_dir):
@@ -150,10 +216,22 @@ def ignored_imaginary_blocks(messages_text):
 SPHENO_PATH_MAX = 110          # SPheno reads at most 120 characters of a file name (seen on 7 Dec 2026)
 
 
+def run_folder(dest, spheno_dir):
+    """Where ``hepmate spheno --run`` runs SPheno: ``<dest>/run``, with ``dest`` the results folder of this model and
+    point, so that runs of different models do not mix their files. SPheno's own folder without a work folder
+    (``dest`` None) or with HEPMATE_SPHENO_SHARED=1 (the way before 25 Dec 2026)."""
+    from ..parallel import shared_spheno
+    if dest is None or shared_spheno():
+        return Path(spheno_dir)
+    folder = Path(dest) / "run"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
 def run_spheno(model_name, spheno_dir, input_path, output_path=None, timeout=1800, tag="", cwd=None):
     """Run SPheno on ``input_path``. It runs in ``cwd`` (def.: the SPheno folder), where it leaves its log,
-    ``Messages.out`` and the HiggsBounds-5 files: the workers of a parallel run each give their own folder
-    (hepmate.parallel), so that their runs do not mix."""
+    ``Messages.out`` and the HiggsBounds-5 files: ``hepmate spheno`` (``run_folder``), a scan and each worker of a
+    parallel run (hepmate.parallel) give their own folder, so that their runs do not mix."""
     spheno_dir = Path(spheno_dir)
     binary = spheno_dir / "bin" / f"SPheno{model_name}"
     if not binary.exists():
@@ -179,7 +257,7 @@ def run_spheno(model_name, spheno_dir, input_path, output_path=None, timeout=180
             short_out.unlink()
     t0 = time.monotonic()
     try:
-        p = subprocess.run([str(binary), short_in.name if short_in else str(input_path),
+        p = subprocess.run([str(binary.absolute()), short_in.name if short_in else str(input_path),
                             short_out.name if short_out else str(output_path)], cwd=run_dir,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     finally:

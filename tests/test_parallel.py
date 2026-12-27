@@ -340,7 +340,7 @@ def _toy_jobs(jobs, delay=0.0, record=None):
 
 def test_profile_with_free_parameter_in_parallel_recovers_the_exact_profile(tmp_path):
     """The closure test of the serial profile (chi2 at every node equal to the analytic profile), with 3 workers
-    minimising over the free parameter in threads at the same time."""
+    minimizing over the free parameter in threads at the same time."""
     pytest.importorskip("scipy")
     from test_profile import PN, PX, PY, TRUTH, exact_profile, toy_like
     from hepmate import profile as pf

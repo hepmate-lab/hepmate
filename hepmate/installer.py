@@ -6,9 +6,9 @@ folder:
 
 * every choice: ``workspace.yaml`` (no programs: they are added later), ``models/``, ``results/``, ``tools/``;
 * the app (``ui``): a launcher in the menu of applications (``agent/launcher.py``);
-* Claude Code (``claude``): ``CLAUDE.md``, ``.claude/skills/``, ``.claude/settings.json`` (permissions and the
+* Claude Code (``claude``): ``CLAUDE.md``, ``.claude/skills/``, ``.claude/agents/``, ``.claude/settings.json`` (permissions and the
   status line ``hepmate statusline``), ``docs/`` and ``examples/``;
-* Codex (``codex``): ``AGENTS.md``, ``.agents/skills/``, ``docs/`` and ``examples/``.
+* Codex (``codex``): ``AGENTS.md``, ``.agents/skills/``, ``.codex/agents/``, ``docs/`` and ``examples/``.
 
 The agent files are the ones of the repository (``hepmate/resources.py``) with ``python -m hepmate`` replaced by
 the installed command ``hepmate``. What was written, with a hash of each file, is kept in
@@ -316,6 +316,28 @@ def _skills(dest_prefix):
     return out
 
 
+def _agents():
+    """{name: (front matter, instructions, whole file)} of the subagents of ``.claude/agents/`` (used only when the user asks)."""
+    import yaml
+    out = {}
+    for rel, data in _tree(resources.path("agents"), "").items():
+        text = adapt(data.decode("utf-8"))
+        head, body = text.split("---\n", 2)[1:]
+        out[Path(rel).stem] = (yaml.safe_load(head), body.strip() + "\n", text)
+    return out
+
+
+def codex_agent(meta, body):
+    """A subagent in the format of Codex (``.codex/agents/<name>.toml``), from the one of Claude Code. Codex has no
+    list of tools: that an agent only reads is there an instruction. Its example names have underscores."""
+    if "'''" in body:
+        raise ValueError("a TOML literal string cannot contain '''")
+    return (f"# Written by 'hepmate install' (HEPmate {__version__}) for Codex; 'hepmate update' rewrites it.\n"
+            f"name = {json.dumps(meta['name'].replace('-', '_'))}\n"
+            f"description = {json.dumps(meta['description'], ensure_ascii=False)}\n"
+            f"developer_instructions = '''\n{body}'''\n")
+
+
 def files_for(targets):
     """{relative path: bytes} of everything HEPmate writes into a work folder for these targets."""
     out = {}
@@ -329,11 +351,15 @@ def files_for(targets):
         out["CLAUDE.md"] = (_header("Claude Code") + adapt(resources.path("CLAUDE.md").read_text(encoding="utf-8"))
                             ).encode("utf-8")
         out.update(_skills(".claude/skills"))
+        for name, (_, _, text) in _agents().items():
+            out[f".claude/agents/{name}.md"] = text.encode("utf-8")
         out[".claude/settings.json"] = claude_settings().encode("utf-8")
     if "codex" in targets:
         out["AGENTS.md"] = (_header("Codex") + adapt(resources.path("AGENTS.md").read_text(encoding="utf-8"))
                             ).encode("utf-8")
         out.update(_skills(".agents/skills"))
+        for name, (meta, body, _) in _agents().items():
+            out[f".codex/agents/{name}.toml"] = codex_agent(meta, body).encode("utf-8")
     return out
 
 

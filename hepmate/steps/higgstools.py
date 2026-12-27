@@ -12,7 +12,7 @@ SPheno code (``SPHENOINPUT 520 = 1``) writes only for models with several neutra
 them out of its param_card): the data files work for every model.
 
 Conventions (decisions of 1 Dec 2026, after a probe with HiggsTools 1.3 on the Scotogenic model):
-  * the effective couplings are SPheno's, normalised to the SM; the gg and gamma gamma ones are used as they are
+  * the effective couplings are SPheno's, normalized to the SM; the gg and gamma gamma ones are used as they are
     (``calcggH = calcHgamgam = False``), so loops of new particles count;
   * SPheno does not compute h -> Z gamma (0 in ``effC.dat``): it is set to the SM value and the output says so;
   * the theoretical uncertainty of the neutral masses (``dm``) is 2 GeV by default; HiggsSignals treats it as a

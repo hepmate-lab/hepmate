@@ -24,6 +24,8 @@ write the new file in `models/`).
    `parameters_without_value`), and a Higgs quartic at 0 stops SPheno. If the user gave no value for a
    parameter, ask before running, or say which value you chose and why (the Higgs quartic can be solved for
    the Higgs mass with `scan --tune`, see the skill `scan-and-fit`).
+   Neutrinos: when the Lagrangian or a VEV breaks lepton number HEPmate writes them as Majorana for SARAH, so that SPheno
+   computes their loop masses; `sarah.neutrino: massless` (or `majorana`) overrides it.
 5. Run `python -m hepmate models/<name>.yaml --json --lang en` and fix whatever the checks report
    (anomalies, violated terms, missing allowed terms) before running any program.
 

@@ -1,13 +1,13 @@
 ---
 name: analyze-model
-description: Run and interpret the full HEPmate analysis of a BSM model (checks, SARAH, SPheno, dark matter, collider, EFT matching, flavour, global fit) and report the results. Use when the user asks to analyse or validate a model.
+description: Run and interpret the full HEPmate analysis of a BSM model (checks, SARAH, SPheno, dark matter, collider, EFT matching, flavor, global fit) and report the results. Use when the user asks to analyze or validate a model.
 ---
 
-# Analysing a model with HEPmate
+# Analyzing a model with HEPmate
 
 1. `python -m hepmate doctor --json --lang en`: note which programs are unavailable and tell the user which steps
    will therefore be skipped.
-2. Checks: `python -m hepmate models/<name>.yaml --json --lang en`. Summarise anomalies, allowed-but-missing terms,
+2. Checks: `python -m hepmate models/<name>.yaml --json --lang en`. Summarize anomalies, allowed-but-missing terms,
    dark symmetries and stable states, L/B conservation, neutrino-mass order, potential stability and unitarity.
 3. Chain: `python -m hepmate all models/<name>.yaml --json --lang en` (add `--smelli`, `--madgraph "..."` only
    if asked). Never add `--restart` or `--force` on your own.

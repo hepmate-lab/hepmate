@@ -37,7 +37,7 @@ cloud model the conversation and the tool results are sent to that service.
 ### Claude Code and Codex
 
 When the installer prepares a work folder for Claude Code or Codex, it writes there the instructions the agent reads
-(`CLAUDE.md`, or `AGENTS.md`), the skills (how to write a model, analyse it, scan and fit) and, for Claude Code, the
+(`CLAUDE.md`, or `AGENTS.md`), the skills (how to write a model, analyze it, scan and fit) and, for Claude Code, the
 permission rules: downloads, deletions and installations always ask you first, and some commands are refused. Open
 the agent in the work folder and talk to it as you would to the app.
 
@@ -69,6 +69,31 @@ A typical session, as requests to the assistant:
    `exchange/` and runs `hepmate cite --bibtex`.
 
 The list of everything that can be asked for is in [features](features.md).
+
+## Several agents at the same time
+
+In Claude Code and Codex you can ask for more than one agent. Nothing changes if you do not: the assistant works alone.
+
+> **Ask the assistant:** "Compare `models/a.yaml`, `models/b.yaml` and `models/c.yaml`: run them in parallel, one
+> subagent each, and have a reviewer check the report."\
+> **It does:** passes the checks of the three models with you, launches one `model-runner` per model, writes the
+> comparison from their result files and has a `result-reviewer` check it before you see it
+
+- **`model-runner`** runs the chain for one model and returns its numbers with their files, its failures and its
+  warnings. It changes no file and takes no decision.
+- **`result-reviewer`** compares a draft with the result files: numbers, points, missing warnings, claims. You can ask
+  for it with a single model too. In Claude Code it has no shell and no tool to write files; in Codex that is an
+  instruction. It is another language model: it finds copying errors and omissions, it does not verify the physics.
+
+At most three models run at a time, each with one agent. This helps with several models; for one model the steps depend
+on each other, and scans, fits and profiles have [`--jobs`](scan-fit-plot.md#parallel-evaluation---jobs-n). Every agent
+uses tokens of its own. SARAH and Matchete start one Mathematica kernel per model, so your license must allow several.
+Asking for subagents is up to you: the instructions tell the assistant not to launch them by itself, which is a
+rule for a language model and not a lock.
+
+`hepmate install` writes the two roles in the work folder (`.claude/agents/`, `.codex/agents/`), and `hepmate update`
+adds them to the folders you already have. HEPmate's own app and `hepmate chat` work with one agent. This has been
+tried in Claude Code with two models at once and the real programs; Codex and three models at once have not been tried.
 
 ## Rules the assistants follow
 

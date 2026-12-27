@@ -72,7 +72,7 @@ def _with_extra_group(group, field_rep=None, u1_charge=None):
 @pytest.mark.parametrize("group, rep, charge", [
     ({"name": "SU2X", "type": "SU", "N": 2}, "2", None),      # a doublet of an extra SU(2): was written as a singlet
     ({"name": "SU2X", "type": "SU", "N": 2}, None, None),     # an extra SU(2) with no field charged under it
-    ({"name": "SU3X", "type": "SU", "N": 3}, None, None),     # a second SU(3) is not colour
+    ({"name": "SU3X", "type": "SU", "N": 3}, None, None),     # a second SU(3) is not color
     ({"name": "U1X", "type": "U1"}, None, 1),                 # a Z' model
 ])
 def test_extra_gauge_group_is_refused(english, group, rep, charge):
@@ -173,8 +173,8 @@ def test_unsupported_structures(english):
         mt.render_model(m)
     m = load_model(ZEEBABU)
     f = next(t for t in m.declared if t["coupling"] == "f_ZB")
-    f["fields"] = [("Q", False), ("Q", False), ("h", False)]      # two quarks: colour with epsilon
-    with pytest.raises(mt.Unsupported, match="f_ZB: colour contracted only as triplet times antitriplet"):
+    f["fields"] = [("Q", False), ("Q", False), ("h", False)]      # two quarks: color with epsilon
+    with pytest.raises(mt.Unsupported, match="f_ZB: color contracted only as triplet times antitriplet"):
         mt.render_model(m)
     m = load_model(ZEEBABU)
     g = next(t for t in m.declared if t["coupling"] == "g_ZB")
@@ -182,8 +182,8 @@ def test_unsupported_structures(english):
     with pytest.raises(mt.Unsupported, match="g_ZB: only Yukawas of two \\(left-handed\\) fermions"):
         mt.render_model(m)
     m = load_model(LQ)
-    m.fields["S1"].reps["SU3c"] = "8"                             # a colour octet
-    with pytest.raises(mt.Unsupported, match="S1: only colour singlets, triplets and antitriplets"):
+    m.fields["S1"].reps["SU3c"] = "8"                             # a color octet
+    with pytest.raises(mt.Unsupported, match="S1: only color singlets, triplets and antitriplets"):
         mt.render_model(m)
 
 
@@ -225,6 +225,96 @@ def test_vector_like_lepton_model_file():
     v = pm.set_value(m, pm.read(m), "m_Ee[2]", 1.0)
     with pytest.raises(ValueError, match="m_Ee"):
         mt.point(m, values=v)
+
+
+def _vl_doublet_model(terms, mass=("D", "Dc"), factor="1"):
+    """The SM plus a vector-like doublet pair D, Dc, a second one F, Fc, a heavy Majorana singlet and heavy scalars."""
+    import yaml
+    from hepmate.spec import model_from_dict
+    d = yaml.safe_load(VLL.read_text(encoding="utf-8"))
+    d["fields"] = [f for f in d["fields"] if f["name"] not in ("E", "Ec")]
+    for n, y, comps in (("D", "-3/2", "{Dm, Dmm}"), ("Dc", "3/2", "{Dcpp, Dcp}"),
+                        ("F", "-1/2", "{Fn, Fm}"), ("Fc", "1/2", "{Fcp, Fcn}")):
+        d["fields"].append({"name": n, "spin": "1/2", "gen": 1, "rep": {"SU2L": "2"}, "charge": {"U1Y": y},
+                            "sarah": {"name": n, "components": comps}})
+    d["fields"] += [{"name": "N", "spin": "1/2", "gen": 1, "sarah": {"name": "n", "components": "conj[nR]"}},
+                    {"name": "S", "spin": 0, "charge": {"U1Y": 1}, "sarah": {"name": "S", "components": "Sp"}},
+                    {"name": "Phi", "spin": 0, "rep": {"SU2L": "2"}, "charge": {"U1Y": "3/2"},
+                     "sarah": {"name": "Phi", "components": "{Ppp, Pp}"}}]
+    d["lagrangian"] = [t for t in d["lagrangian"] if t["coupling"] not in ("M_E", "y_E", "m_Ee")]
+    d["lagrangian"] += [{"coupling": "M_D", "fields": list(mass), "factor": factor}, {"coupling": "M_F", "fields": ["F", "Fc"]},
+                        {"coupling": "M_N", "fields": ["N", "N"], "factor": "1/2"},
+                        {"coupling": "m_S2", "fields": ["S*", "S"]}, {"coupling": "m_P2", "fields": ["Phi*", "Phi"]}]
+    d["lagrangian"] += [{"coupling": f"k{i}", "fields": list(t)} for i, t in enumerate(terms)]
+    d["parameters"] = {"lambda_H": 0.26}
+    return model_from_dict(d)
+
+
+def _value(expr, values, dirac):
+    """Numerical value of a translated term with real numbers for the SU(2) components (flavor and spinors left out):
+    ``values`` = {Weyl field: components}, ``dirac`` = {Matchete name: (left-handed part, conjugate of the right one)}."""
+    import itertools
+    import re
+    eps = np.array([[0, 1], [-1, 0]])
+    total, idx = 0.0, sorted(set(re.findall(r"i\d+x\d+", expr)))
+    left, right = expr.split("**")[0], expr.split("**")[-1]
+    for combo in itertools.product((0, 1), repeat=len(idx)):
+        at, x = dict(zip(idx, combo)), -1.0 if "(-1)" in expr else 1.0
+        for a, b in re.findall(r"CG\[eps\[SU2L\],\{(\w+),(\w+)\}\]", expr):
+            x *= eps[at[a], at[b]]
+        body = re.sub(r"(Bar@)?CG\[eps\[SU2L\],\{\w+,\w+\}\]", "", expr).replace("(-1)", "")
+        for bar, cc, name, args in re.findall(r"(Bar@)?(CConj\[)?(\w+)\[([\w,]*)\]", body):
+            i = next((at[k] for k in args.split(",") if k in at), 0)
+            if name in dirac:
+                dagger = "**PR**" in expr
+                # Bar[Psi] PL is the conjugate of the right-handed part; in a term given as its hermitian conjugate
+                # both fermions are right-handed parts
+                x *= dirac[name][1 if dagger or (bar and not cc) else 0][i]
+            else:
+                x *= values[name][i]
+        total += x
+    return total
+
+
+@pytest.mark.parametrize("mass", [("D", "Dc"), ("Dc", "D")])
+@pytest.mark.parametrize("term", [("L", "Dc", "S*"), ("Dc", "L", "S*"), ("ec", "D", "H"), ("ec", "Dc", "Phi*"),
+                                  ("ec", "Phi", "Dc"), ("N", "Dc", "Phi*"), ("Phi*", "N", "Dc"), ("Dc", "N", "Phi"),
+                                  ("Dc", "Fc", "S"), ("Fc", "Dc", "S"), ("D", "Fc", "S"), ("L", "D", "S")])
+def test_vector_like_doublets_have_the_contraction_of_the_yaml(term, mass):
+    """The conjugate of the right-handed part of Matchete's doublet is eps Dc: a term with Dc loses (or gets) an epsilon.
+    Written with the epsilon of the YAML, Matchete stopped with UncontractedIndices::nonconj (23 Dec 2026)."""
+    from fractions import Fraction
+    m = _vl_doublet_model([term], mass)
+    info = mt._prepare(m)
+    k = next(i for i, t in enumerate(m.declared) if t["coupling"] == "k0")
+    expr, _, _, _ = mt._term(m, info, m.declared[k], k)
+    rng = np.random.default_rng(3)
+    v = {n: rng.normal(size=2 if f.reps.get("SU2L", "1") == "2" else 1) for n, f in m.fields.items()}
+    eps = np.array([[0, 1], [-1, 0]])
+    # the Dirac mass Psibar Psi fixes the conjugate of the right-handed part from the mass term of the YAML
+    main = {n: i for n, i in info.items() if i.get("partner")}
+    dirac = {}
+    for n, i in main.items():
+        first = m.declared[i["mass_term"]]["fields"][0][0]
+        right = eps @ v[i["partner"]] if first == n else v[i["partner"]] @ eps
+        assert right @ v[n] == pytest.approx(v[first] @ eps @ v[n if first != n else i["partner"]])
+        dirac[i["sym"]] = (v[n], right)
+    dirac["Nh" if "Nh" in expr else "N"] = (v["N"], v["N"])
+    values = {"l": v["L"], "e": v["ec"], "H": v["H"], info["S"]["sym"]: v["S"], info["Phi"]["sym"]: v["Phi"]}
+    dbl = [(n.rstrip("*"), n.endswith("*")) for n in term if m.fields[n.rstrip("*")].reps.get("SU2L", "1") == "2"]
+    (a, ca), (b, cb) = dbl
+    want = v[a] @ (np.eye(2) if ca != cb else eps) @ v[b] * np.prod([v[n.rstrip("*")][0] for n in term
+                                                                    if n.rstrip("*") not in (a, b)])
+    assert _value(expr, values, dirac) == pytest.approx(want)
+    assert all(i["y"] == Fraction(m.fields[n].charges["U1Y"]) for n, i in main.items())
+
+
+def test_vector_like_doublet_model_file():
+    text = mt.render_model(_vl_doublet_model([("L", "Dc", "S*"), ("ec", "D", "H")]))
+    assert "DefineField[D" in text and "Indices->{SU2L[fund]}, Charges->{U1Y[-3/2]}" in text
+    line = next(x for x in text.splitlines() if " k0[" in x)
+    assert "eps" not in line and "**PL**l[" in line and "(-1)" not in line
+    assert "eps[SU2L]" in next(x for x in text.splitlines() if " k1[" in x)
 
 
 def test_ec_l_with_a_new_doublet():
@@ -377,7 +467,7 @@ def test_eft_cli(setup):
     s = json.loads((res / "summary.json").read_text(encoding="utf-8"))
     assert s["check"]["ok"] and abs(s["check"]["c"][0] - 1) < 1e-9
     assert (res / "ScotogenicHM_Matchete.m").is_file() and (res / "matching.m").is_file()
-    # a wrong normalisation is caught
+    # a wrong normalization is caught
     _write_cll(setup["bin"], factor=2.0)
     r = _cli(["matchete", str(SCOTO), "--order", "5"], setup["ws"])
     assert r.returncode == 1 and "2.0000" in r.stdout and "✗" in r.stdout
@@ -402,7 +492,7 @@ def test_only_model_zeebabu_and_unsupported(setup):
                    encoding="utf-8")
     r = _cli(["--lang", "en", "matchete", str(bad), "--only-model"], setup["ws"])
     assert r.returncode == 2
-    assert ("Cannot translate this model to Matchete: f_ZB: colour contracted only as triplet times antitriplet "
+    assert ("Cannot translate this model to Matchete: f_ZB: color contracted only as triplet times antitriplet "
             "in the translation to Matchete") in r.stdout + r.stderr
 
 
@@ -659,7 +749,7 @@ def test_session_starts_a_new_kernel_after_one_died(tmp_path):
 def test_sm_higgs_parameters_get_numbers():
     """Matchete's NumericReplacementsSM names the Higgs parameters as in the EFT (cH2, cH4); the UV model has those of
     Matchete's SM (mu2, lambda), which stayed symbolic, so C_Hl1 of a vector-like lepton never reached DsixTools
-    (12 Dec 2026). The script maps them, with the same normalisation."""
+    (12 Dec 2026). The script maps them, with the same normalization."""
     text = mt.script_text("/m", "/m/x.m", "/o", values={}, scale=1000.0)
     # Matchete writes it Coupling[mu2, {}, 2] (third argument: the order of the power counting)
     assert 'Coupling[s_Symbol /; SymbolName[s] === "\\[Mu]2", {}, ___] :> Evaluate[mcPar[[1]]^2]' in text

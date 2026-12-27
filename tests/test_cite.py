@@ -65,6 +65,20 @@ def test_citation_cff_matches_package():
     assert f'\ntitle: "{refs["hepmate"]["title"]}"\n' in cff
 
 
+def test_the_paper_is_cited_the_same_everywhere():
+    """The arXiv number of HEPmate's paper: `hepmate cite`, CITATION.cff ("Cite this repository") and the README."""
+    import yaml
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    hb = cite.load()["hepmate"]
+    paper = yaml.safe_load((root / "CITATION.cff").read_text(encoding="utf-8"))["preferred-citation"]
+    assert paper["title"] == hb["title"]
+    assert paper["url"] == f"https://arxiv.org/abs/{hb['eprint']}"
+    assert paper["doi"] == f"10.48550/arXiv.{hb['eprint']}"
+    assert f"[arXiv:{hb['eprint']}]({paper['url']})" in (root / "README.md").read_text(encoding="utf-8")
+    assert f"eprint = {{{hb['eprint']}}}" in cite.bibtex([]) and f"arXiv:{hb['eprint']}" in cite.text([])
+
+
 # ---------------------------------------------------------------------- references of a model (12 Dec 2026)
 import os
 import subprocess

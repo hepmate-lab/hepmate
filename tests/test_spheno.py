@@ -175,6 +175,46 @@ def test_build_prepare_run(fake_tree):
     assert sent.get("MINPAR", 5) == 1e-9 and sent.get("SPHENOINPUT", 50) == 0
 
 
+# the lines of SARAH 4.15.5 for a 2 x 3, a square and a 3 x 2 complex matrix, and a vector
+READ_LINES = """   Else If (read_line(7:9).Eq."YIN") Then
+    Call ReadMatrixC(99,2,3,YIN,0, "YIN",kont)
+   Else If (read_line(7:11).Eq."IMYIN") Then
+    Call ReadMatrixC(99,2,2,YIN,1, "YIN",kont)
+    Call ReadMatrixC(99,3,3,YeIN,0, "YeIN",kont)
+    Call ReadMatrixC(99,3,3,YeIN,1, "YeIN",kont)
+    Call ReadMatrixC(99,3,2,hIN,0, "hIN",kont)
+    Call ReadMatrixC(99,3,3,hIN,1, "hIN",kont)
+    Call ReadVectorC(99,2,y1IN,1, "y1IN",kont)
+ Subroutine ReadMatrixC(io, nmax1, nmax2, mat, ic, mat_name, kont, fill)
+"""
+
+
+def test_imaginary_part_of_a_non_square_matrix(tmp_path):
+    """SARAH writes the number of rows twice for the imaginary part: SPheno stopped at column 3 of a 2 x 3 Yukawa
+    (26 Dec 2026). Only those calls change, and code without the error (or corrected before) is not written again."""
+    f = tmp_path / "InputOutput_M.f90"
+    f.write_text(READ_LINES, encoding="utf-8")
+    assert sp.fix_complex_matrices(tmp_path, "M") == [{"matrix": "Y", "wrong": "2x2", "right": "2x3"},
+                                                      {"matrix": "h", "wrong": "3x3", "right": "3x2"}]
+    want = READ_LINES.replace("2,2,YIN,1", "2,3,YIN,1").replace("3,3,hIN,1", "3,2,hIN,1")
+    assert f.read_text(encoding="utf-8") == want
+    before = f.stat().st_mtime_ns
+    assert sp.fix_complex_matrices(tmp_path, "M") == [] and f.stat().st_mtime_ns == before
+    assert sp.fix_complex_matrices(tmp_path, "Other") == []
+
+
+@pytest.mark.posix_shell
+@pytest.mark.skipif(shutil.which("make") is None, reason="make not available")
+def test_build_corrects_only_its_copy(fake_tree):
+    sarah, spheno = fake_tree
+    src = sp.sarah_output_dir(sarah, "ScotogenicHM") / "InputOutput_ScotogenicHM.f90"
+    src.write_text(READ_LINES, encoding="utf-8")
+    b = sp.build_spheno("ScotogenicHM", sarah, spheno)
+    assert [x["matrix"] for x in b["fixes"]] == ["Y", "h"]
+    assert "2,3,YIN,1" in (spheno / "ScotogenicHM" / src.name).read_text(encoding="utf-8")
+    assert src.read_text(encoding="utf-8") == READ_LINES                # SARAH's output is not touched
+
+
 FAKE_SHORT_NAMES = """#!/bin/sh
 # like SPheno: a file name is cut at 120 characters
 in=$(printf %s "$1" | cut -c1-120); out=$(printf %s "$2" | cut -c1-120)

@@ -28,6 +28,7 @@ from typing import Callable
 import yaml
 
 from .. import resources
+from ..childenv import child_env
 from ..i18n import t
 from .compact import compact, dumps
 from .files import CONFIRM, FREE, MAX_WRITE_BYTES, AccessError, WorkFolder
@@ -80,7 +81,7 @@ class Tool:
 @dataclass
 class Context:
     """What a tool may ask of the front end: a confirmation (a terminal prompt, a card in the interface).
-    ``cancelled`` (a threading.Event, optional) is set when the user stops the assistant: waits end early and
+    ``canceled`` (a threading.Event, optional) is set when the user stops the assistant: waits end early and
     nothing more is confirmed."""
     confirm: Callable = lambda reason, details=None: False
     events: list = field(default_factory=list)
@@ -118,8 +119,7 @@ def assistant_settings(root):
 
 
 def subprocess_env(python_path=PACKAGE_PARENT):
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(python_path)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+    env = child_env(python_path)
     env["HEPMATE_LANG"] = "en"
     env["PYTHONUNBUFFERED"] = "1"
     env.pop("HEPBOX_LANG", None)
@@ -230,7 +230,7 @@ class Toolbox:
     def _get_argv(self, clean, notes, ctx):
         """``hepmate get`` (step D3): listing the versions needs no confirmation; a download needs a version chosen
         by the user and is always confirmed, with the plan written by the code (source, destination, size,
-        licence, what else is needed)."""
+        license, what else is needed)."""
         from .. import programs
         clean = [a for a in clean if not _abbrev(a.split("=", 1)[0], "--yes", 3)]
         opts = {a.split("=", 1)[0] for a in clean if a.startswith("--")}
@@ -353,7 +353,7 @@ class Toolbox:
         if job is None:
             raise ToolError(f"no job '{a['job_id']}' in this session")
         done = job.cancel()
-        return {"job_id": job.id, "cancelled": done, "status": job.status, "returncode": job.returncode,
+        return {"job_id": job.id, "canceled": done, "status": job.status, "returncode": job.returncode,
                 "note": "" if done else "the job had already finished"}
 
     def _list_jobs(self, a, ctx):

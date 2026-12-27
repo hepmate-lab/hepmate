@@ -335,7 +335,7 @@ def auto_basis(model, fields, count, seed=2):
 # Tensor conventions of the multiplets
 # ----------------------------------------------------------------------------
 def check_multiplets(model, seed=3):
-    """Reality condition (real multiplets) and canonical normalisation of the tensors."""
+    """Reality condition (real multiplets) and canonical normalization of the tensors."""
     from math import comb
     rng = np.random.default_rng(seed)
     problems = []
@@ -350,12 +350,12 @@ def check_multiplets(model, seed=3):
             if info["real"] and np.max(np.abs(t - np.conj(t.T))) > 1e-9 * np.max(np.abs(t)):
                 problems.append(f"{n}: the real triplet matrix is not hermitian")
             continue
-        # normalisation: conj(T).T (all indices with Delta) = sum of |components|^2
+        # normalization: conj(T).T (all indices with Delta) = sum of |components|^2
         norm = np.sum(np.abs(t) ** 2)
         comp = np.array([np.sqrt(comb(info["rank"], k)) / info["coef"][k] *
                          t[(1,) * k + (0,) * (info["rank"] - k)] for k in range(d)])
         if abs(norm - np.sum(np.abs(comp) ** 2)) > 1e-9 * norm:
-            problems.append(f"{n}: the tensor is not canonically normalised")
+            problems.append(f"{n}: the tensor is not canonically normalized")
         if info["real"]:
             s = -(-1) ** (info["rank"] // 2)
             et = t

@@ -6,7 +6,7 @@
 # The Z2 is not declared (m12sq breaks it softly), so the checks list the terms it forbids as allowed but not
 # declared. This model uses the VEV of the second doublet as input (the other example of a 2HDM, thdm_type1.yaml,
 # uses TanBeta): both paths of the SPheno generator.
-# Useful stages: SPheno, HiggsTools, flavour (b -> s gamma needs a heavy charged Higgs in type II).
+# Useful stages: SPheno, HiggsTools, flavor (b -> s gamma needs a heavy charged Higgs in type II).
 # Benchmark: tan(beta) = 5, heavy states at ~800 GeV.
 name: Two-Higgs-doublet model, type II
 references: [Lee:1973iz, Glashow:1976nt, Paschos:1976ay, Branco:2011iw]

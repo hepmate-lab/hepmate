@@ -24,5 +24,5 @@ lagrangian:
   - {coupling: Y_e,     fields: ["ec", "L", "H*"]}
   - {coupling: y_nuD,   fields: ["N", "L", "H"],   note: "Dirac Yukawa: forbidden by Z2"}
   - {coupling: bad_Y,   fields: ["ec", "L", "H"],  note: "wrong hypercharge"}
-  - {coupling: bad_c,   fields: ["Q", "Q", "H"],   note: "wrong colour"}
+  - {coupling: bad_c,   fields: ["Q", "Q", "H"],   note: "wrong color"}
   - {coupling: bad_L,   fields: ["N", "H"],        note: "wrong Lorentz structure"}

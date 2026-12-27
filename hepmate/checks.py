@@ -71,7 +71,7 @@ def _sgn(conj):
 
 
 def term_info(model, content):
-    """Analyse a term given as a list of (field, conj) pairs."""
+    """Analyze a term given as a list of (field, conj) pairs."""
     cnt = Counter(content)
     dim = sum(model.fields[n].dim * c for (n, _), c in cnt.items())
     nu = sum(c for (n, cj), c in cnt.items() if model.fields[n].is_fermion and not cj)
@@ -94,9 +94,9 @@ def term_info(model, content):
         f = model.fields[n]
         base = field_char(model, f, cj)
         if k == 1 or f.gen >= k:
-            part = tensor_power(base, k)       # distinct flavours available
+            part = tensor_power(base, k)       # distinct flavors available
         elif (not f.is_fermion and f.gen == 1) or (f.is_fermion and k == 2 and f.gen == 1):
-            part = sym_power(base, k)          # identical fields, single flavour
+            part = sym_power(base, k)          # identical fields, single flavor
         else:
             part = tensor_power(base, k)
             flags.append(f"{n}: power {k} approximated (treated as a tensor product)")
@@ -246,10 +246,10 @@ def symmetries(model, allowed):
 
 
 def _torsion_mod_centres(model, rows):
-    """Discrete factors of the phase group after removing the centres of the SU(N) factors.
+    """Discrete factors of the phase group after removing the centers of the SU(N) factors.
 
     A Z_N acting as exp(2 pi i k/N) on fields of N-ality k is a gauge transformation, not a
-    global symmetry (e.g. the centre of an SU(2) under which only some fields are doublets).
+    global symmetry (e.g. the center of an SU(2) under which only some fields are doublets).
     Characters of the quotient: M = {x in Z^n : sum_f x_f k_f = 0 mod N for every SU(N)},
     so the discrete part is the torsion of M / L, with L the lattice of allowed operators.
     """

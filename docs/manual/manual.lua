@@ -1,6 +1,6 @@
 --[[ Pandoc filter for the PDF manual only (the Markdown pages stay as they are for GitHub and the assistants).
 
-  * names of the programs in a coloured typewriter font (\tool), and HEPmate's own name (\hepmate);
+  * names of the programs in a colored typewriter font (\tool), and HEPmate's own name (\hepmate);
   * a citation after the first mention, in each chapter, of a program, a model or an EFT basis;
   * symbols written in Unicode (μ→eγ, Ω h², 10⁻¹³, σ_SI, m_h, ℓ) typeset as LaTeX mathematics;
   * inline code that can break across lines (long paths and URLs in tables);

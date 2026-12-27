@@ -143,7 +143,7 @@ def test_list_scan_end_to_end(ws, tmp_path, monkeypatch, capsys):
     assert {r["obs"]["m(etI)"] for r in rows} == {2.5e7}                  # mu_eta2 is not in the file: from 'tev'
     # the fake writes sent.in next to the spectrum it was given: the work folder, or SPheno's folder when the path is
     # longer than SPheno's 120 characters (run_spheno then passes a short name there; it depends on tmp_path)
-    sent_files = [folder / "work" / "sent.in", ws.spheno / "sent.in"]
+    sent_files = [folder / "work" / "sent.in", folder / "work" / "spheno" / "sent.in"]
     sent = slha.parse(next(f for f in sent_files if f.is_file()).read_text(encoding="utf-8")).blocks
     assert sent["MNIN"][(1, 1)] == 700 and sent["MNIN"][(3, 3)] == 3000  # the last row; M_N[3] from 'tev'
     assert (folder / "points.csv").read_text(encoding="utf-8").startswith("index,lambda5,M_N[1],status")

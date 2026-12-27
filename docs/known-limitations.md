@@ -55,6 +55,7 @@ the problem and says so), *documented* (only this page: no reliable way to detec
 | [`spheno.ifort`](#spheno.ifort) | SPheno | environment | works around |
 | [`sarah.possible_terms`](#sarah.possible_terms) | SARAH | approximation | documented |
 | [`sarah.block_names`](#sarah.block_names) | SARAH | stop | stops |
+| [`sarah.complex_matrices`](#sarah.complex_matrices) | SARAH | stop | works around |
 | [`sarah.calchep_hang`](#sarah.calchep_hang) | SARAH | unreliable | warns |
 | [`sarah.micromegas_drivers`](#sarah.micromegas_drivers) | SARAH/micrOMEGAs | environment | warns |
 | [`micromegas.gcc14`](#micromegas.gcc14) | micrOMEGAs | environment | works around |
@@ -118,11 +119,11 @@ in the low-energy code that SARAH 4.15 writes (`LowEnergy_<Model>.f90`), and con
   question.
 
 The same condition applies to b→sℓℓ (B_s→μμ, B→Kμμ, B→X_s μμ) and ΔF = 2 (ΔM_q, ε_K) in models with a tree-level
-contribution to them (a leptoquark coupled to charged leptons and down quarks, a Z′ or a scalar with flavour-changing
+contribution to them (a leptoquark coupled to charged leptons and down quarks, a Z′ or a scalar with flavor-changing
 couplings to quarks).
 
 HEPmate: ⚠ when `hepmate spheno --run` runs a model with a new field coupled to a quark and a lepton in the same
-term; `check` and `status` list it for such models. Models with tree-level flavour-changing couplings of quarks to
+term; `check` and `status` list it for such models. Models with tree-level flavor-changing couplings of quarks to
 a new boson are not detected. Use the EFT chain (flavio) for these observables.
 
 <a id="spheno.no_couplings"></a>
@@ -163,7 +164,7 @@ an entry for 7 in `sarah.spheno.input` or `--set` overrides it. After a run, `he
 of a scan) checks the spectrum: when the lightest physical CP-odd states that should be Goldstones are heavier than
 1 MeV, the limitation goes to `summary.json` with their masses, and when SPheno stops on a negative mass squared of
 a CP-odd state in such a model, it goes there with that mass squared and the way out (`--set SPHENOINPUT.55=0`, the
-tree-level spectrum). The massless state also makes SPheno's flavour observables unreliable: see
+tree-level spectrum). The massless state also makes SPheno's flavor observables unreliable: see
 [`spheno.light_states`](#spheno.light_states).
 
 <a id="spheno.sm_inputs"></a>
@@ -182,9 +183,9 @@ last one can be the point chosen; the others point to an error, and the numbers 
 The check reads the spectrum that the run already read, and adds less than a microsecond of arithmetic per point.
 
 <a id="spheno.light_states"></a>
-### `spheno.light_states`: flavour observables with a light new boson
+### `spheno.light_states`: flavor observables with a light new boson
 
-*Unreliable; HEPmate warns.* SPheno's flavour observables (FlavorKit; blocks `FlavorKitQFV`, `FlavorKitLFV` and
+*Unreliable; HEPmate warns.* SPheno's flavor observables (FlavorKit; blocks `FlavorKitQFV`, `FlavorKitLFV` and
 `SPhenoLowEnergy`) come from Wilson coefficients with every new state integrated out at zero momentum. A new scalar
 or vector lighter than the decaying meson enters through its propagator as 1/m², which has no physical meaning
 there. Seen with the DFSZ axion (`tests/data/models/dfsz.yaml`, tree-level masses, axion written
@@ -192,7 +193,7 @@ with 10⁻⁵ GeV): BR(B_s→μμ)/SM = 7.9 × 10¹² (a branching ratio of 2.4 
 In the singlet Majoron, whose Majoron does not couple to quarks, the same observables were those of the SM.
 
 HEPmate: when the spectrum has a new boson lighter than the B meson (5.28 GeV), `hepmate spheno --run` (and every
-point of a scan) adds the limitation, with the states and their masses, to `summary.json`; the flavour observables
+point of a scan) adds the limitation, with the states and their masses, to `summary.json`; the flavor observables
 of that spectrum must not be quoted. A light new fermion (a sterile neutrino) is not flagged: it enters FlavorKit
 only through loops. The EFT chain (Matchete, flavio, smelli) runs only where the lightest new state is above 1 TeV.
 
@@ -252,14 +253,14 @@ value is the model's at one loop.
 
 *Works around: HEPmate sets `SPHENOINPUT 522 = 0`; `check` and `status` show this limitation when
 the YAML sets 522 to another value.* The effective couplings that SPheno writes for HiggsTools (`effC.dat`,
-normalised to the SM) are the ratio of the model's loop amplitude to an SM reference computed in the same routine
+normalized to the SM) are the ratio of the model's loop amplitude to an SM reference computed in the same routine
 (`Couplings_hh_2B` in `CouplingsForDecays_<Model>.f90`, code of SARAH 4.15.1 for SPheno 4.0.5). In the model each
 quark enters with the factor $r_q = y_q v / m_q$, where $y_q$ is its Yukawa coupling run to the Higgs mass and $m_q$
 the mass in the loop; the SM reference has $r_q = 1$ and the same masses. With SARAH's default `PoleMassesInLoops`
 (522 = 1) $m_q$ is SPheno's input mass, which for the b quark is $m_b(m_b) = 4.18$ GeV, while $y_b v/\sqrt{2}$ is the much
 smaller running mass at the Higgs mass. So the b loop, which interferes destructively with the top one, is about a
 third smaller in the model than in the reference, and hgg comes out above 1 with SM couplings: 1.023 at the base
-point of the Scotogenic example, where η has no colour.
+point of the Scotogenic example, where η has no color.
 
 Probe with SARAH 4.15.1 and SPheno 4.0.5 (three runs at the base point of the Scotogenic example, two of them with
 522 = 0):
@@ -275,7 +276,7 @@ Probe with SARAH 4.15.1 and SPheno 4.0.5 (three runs at the base point of the Sc
   same kind (+4.6 %) hid the physical −1.2 %.
 
 With 522 = 1 HiggsSignals saw the rates of gluon fusion and h → gg raised by about 5 % (1.023²) in models without
-new coloured states, and the wrong sign of the η⁺ effect in h → γγ.
+new colored states, and the wrong sign of the η⁺ effect in h → γγ.
 
 <a id="spheno.filenames"></a>
 ### `spheno.filenames`: 120 characters
@@ -298,7 +299,7 @@ says so itself): it can report as missing terms that are zero or not Lorentz inv
 for missing terms ([SARAH](steps/sarah.md)).
 
 <a id="sarah.block_names"></a>
-### `sarah.block_names`: names that SARAH localises while it computes the vertices
+### `sarah.block_names`: names that SARAH localizes while it computes the vertices
 
 *Stop; HEPmate refuses.* `MakeVertexListFun` (`Package/deriveModel.m`, SARAH 4.15) declares
 `Block[{s1, s2, s3, s4, s5, s6, fin, iteration, starttime}]`. `Block` scopes dynamically: while the vertices are
@@ -309,6 +310,19 @@ same leptoquark model with the component `s1lq` has every coupling, with `s1` no
 
 HEPmate: `hepmate sarah` refuses a model that gives SARAH one of these names, and `check` and `status` list it; the
 default component of a scalar SU(2) singlet avoids them (S1 → `s10`).
+
+<a id="sarah.complex_matrices"></a>
+### `sarah.complex_matrices`: the imaginary part of a non-square matrix
+
+*HEPmate works around it.* SARAH 4.15.5 writes the SPheno code that reads the coupling matrices from the input. For the
+real part of an n × m matrix it gives both sizes, for the imaginary part the number of rows twice (lines 1053 and 1054
+of `Package/SPheno/SPhenoInOut.m`). Nothing happens with square matrices; with the 2 × 3 Yukawa of two new fermions
+with the three lepton doublets, SPheno stops at the first entry of the third column of `IMYIN` ("Problem while reading
+YIN", in `Messages.out`) and writes no spectrum. `hepmate spheno --build` gives the imaginary part the sizes of the
+real one in HEPmate's copy of the generated code (`tools/SPheno/<Model>/InputOutput_<Model>.f90`), and says so with an ℹ
+line; SARAH and its output are not touched. When both sizes agree, because SARAH has been fixed, it does nothing.
+Checked on 26 Dec 2026 with a model with two new fermions: with the corrected line SPheno's BR(μ → e γ), which depends
+on the phases of that matrix, agrees with the one-loop formula within 0.5 %.
 
 <a id="sarah.calchep_hang"></a>
 ### `sarah.calchep_hang`: MakeCHep[] does not end
@@ -438,7 +452,7 @@ chain. Avoid grids that put two heavy masses on top of each other.
 *HEPmate works around it.* In DsixTools 2.1 the block `WCeeVLR` (and `IMWCeeVLR`) of `Output_EWmatcher.dat` and
 `Output_LEFTrunner.dat` holds wrong entries: the writer (`WriteWC4F` in `Package/output.m`, category 5 and the label
 `neelr`) goes through the indices of a general 3×3×3×3 array, and its rows show values of other operators, such as those
-of `WCNUVLR` and `WCNDVLR`, including SM-size values (∼10⁻⁶ GeV⁻²) at lepton-flavour-violating positions such as
+of `WCNUVLR` and `WCNDVLR`, including SM-size values (∼10⁻⁶ GeV⁻²) at lepton-flavor-violating positions such as
 [1,1,2,3] (seen on a point of the Zee-Babu model). The values inside DsixTools are not affected, only that block of
 the file. HEPmate never reads it: the runner of the EFT chain writes the LEFT from DsixTools itself as a WCxf file
 ([flavio](steps/flavio.md)), and `hepmate dsixtools` reads only the dipole `WCEGAMMA` and the Weinberg operator
@@ -475,7 +489,7 @@ MCHl1New=ELh.MCHl3AtScale.EL;     (* MCHl1AtScale *)
 ```
 
 so the matching uses 2 C_Hl3 where C_Hl1 + C_Hl3 should enter the Z couplings of the left-handed leptons (and C_Hl3
-for C_Hl1 in those of the neutrinos), in every flavour entry, with tree-level or one-loop matching. The SMEFT running
+for C_Hl1 in those of the neutrinos), in every flavor entry, with tree-level or one-loop matching. The SMEFT running
 is not affected. Found on a point of the Zee-Babu model: the SMEFT at M_Z agreed with wilson to 10⁻³, but
 $V_{ed}^{LL}[1211]$, $V_{eu}^{LL}[1211]$ and $V_{ee}^{LL}[1112]$ of the LEFT were 96, 3.4 and 16 times wilson's (and of the opposite sign
 for the last two). DsixTools' own tree-level formula (`EWMatchingTree.m`) applied to its SMEFT at M_Z gives wilson's

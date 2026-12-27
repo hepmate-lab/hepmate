@@ -1,5 +1,5 @@
 # Reference answer of the aptitude test (hepmate aptitude, hepmate/agent/aptitude.py): the Scotogenic model plus a
-# real Z2-even scalar singlet S with every renormalisable term. Only its fields are compared with the file the language
+# real Z2-even scalar singlet S with every renormalizable term. Only its fields are compared with the file the language
 # model writes (representations, hypercharges, generations, Z2 parities; names are free); the tests use it whole.
 name: Scotogenic model with a real singlet scalar
 gauge:

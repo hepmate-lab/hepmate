@@ -315,6 +315,7 @@ def check_expression(expr):
     text = re.sub(r"(?:flavio:)?[A-Za-z_][\w.]*\([^()]*->[^()]*\)|(?<![\w.:])(?:m|width)\([^()]*\)", "1",
                   str(expr))                                                                      # BR(a->b), m(label)
     text = re.sub(r"[A-Za-z_]\w*(\.\d+)+", "1", text)                                            # MINPAR.5
+    text = re.sub(r"(?<![\w.])Im\(\s*[A-Za-z_]\w*\s*(?:\[[\d,\s]+\])?\s*\)", "1", text)       # Im(y_N[1,2])
     text = re.sub(r"[A-Za-z_]\w*\[[\d,\s]+\]", "1", text)                                         # y_N[1,2]
     text = re.sub(r"(?:dlogL|flavio):[\w:()\->, ]+", "1", text)                                   # dlogL:lfv
     try:

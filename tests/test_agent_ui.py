@@ -147,7 +147,7 @@ def test_stop_while_a_command_runs_keeps_the_job(work, confdir):
         assert job[2] == "sleep 30" and job[3].startswith("⋯ running")   # Stop stops the assistant, not the command
         assert "Jobs" in s.snapshot().chat[-1]["content"]
         assert s.cancel_job(job[0])
-        assert _until(lambda: s.jobs()[0][3].startswith("■ cancelled"), 30)
+        assert _until(lambda: s.jobs()[0][3].startswith("■ canceled"), 30)
         assert not s.cancel_job(job[0]) and not s.cancel_job("nope")
         s.close()
 
@@ -862,3 +862,91 @@ def test_attach_button_of_the_app(work, confdir, tmp_path):
             pass
         assert app.uploads_line() == ""
         s.close()
+
+
+# ------------------------------------------------------------------ the app from another device (a phone)
+def test_an_idle_page_follows_a_turn_started_elsewhere(work, confdir):
+    gr = pytest.importorskip("gradio")
+    from hepmate.agent import ui
+    script = [("tool", "hepmate", {"command": "clean", "args": ["--yes"]}), ("text", "Not deleted.")]
+    with FakeLLM(script) as llm:
+        s = _session(work, llm)
+        app = ui.App(s, gr)
+        app.build()
+        page = app.view(s.snapshot())[-1]                     # the version an idle page has
+        assert all(u == gr.update() for u in app.sync(page))  # nothing new: nothing is sent
+        assert s.send("borra los results")                    # from another page
+        assert _until(lambda: s.snapshot().pending is not None)
+        out = app.sync(page)
+        assert out[0][0]["content"] == "borra los results" and out[1]["visible"] and "clean --yes" in out[2]
+        assert out[7] == gr.update()                          # the list of conversations waits for the end
+        app.reject()                                          # answered on the idle page
+        assert s.wait(30)
+        end = app.sync(out[6])
+        assert end[0][-1]["content"] == "Not deleted." and not end[1]["visible"]
+        assert end[7]["value"] == s.conv_id
+        assert all(u == gr.update() for u in app.sync(end[6]))
+        s.close()
+
+
+def test_close_from_another_device_warns(work, confdir):
+    gr = pytest.importorskip("gradio")
+    from hepmate.agent import ui
+    with FakeLLM([]) as llm:
+        s = _session(work, llm)
+        app = ui.App(s, gr)
+        assert "another device" in app.ask_close(True)[1] and "another device" not in app.ask_close(False)[1]
+        s.close()
+
+
+def test_password(work, confdir, monkeypatch, capsys):
+    gr = pytest.importorskip("gradio")
+    import getpass
+    import os
+    import stat
+    import subprocess
+    import urllib.error
+    from hepmate.agent import ui, ui_password
+    assert ui_password.checker() is None
+    # chosen in a terminal, twice; not accepted from a pipe
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False, raising=False)
+    assert ui.ui_main(["--set-password"]) == 2 and ui_password.checker() is None
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True, raising=False)
+    for typed in (["short"], ["correct horse", "correct mouse"]):
+        answers = iter(typed)
+        monkeypatch.setattr(getpass, "getpass", lambda prompt: next(answers))
+        assert ui.ui_main(["--set-password"]) == 2 and ui_password.checker() is None
+    monkeypatch.setattr(getpass, "getpass", lambda prompt: "correct hórse")
+    assert ui.ui_main(["--set-password"]) == 0
+    f = ui_password.path()
+    assert "correct" not in f.read_text(encoding="utf-8") + capsys.readouterr().out
+    if os.name == "posix":
+        assert stat.S_IMODE(f.stat().st_mode) == 0o600
+    check = ui_password.checker()
+    assert check("anyone", "correct hórse") and not check("anyone", "correct horse") and not check("anyone", None)
+    # the app: closed without the password, and still recognized by a second start
+    with FakeLLM([]) as llm:
+        s = _session(work, llm)
+        app = ui.App(s, gr, auth=check)
+        demo = app.build()
+        port = _free_port()
+        demo.launch(**app.launch_options(port, quiet=True, prevent_thread_lock=True))
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            with pytest.raises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/config", timeout=30)
+            assert e.value.code == 401
+            ui._instance_file(work).parent.mkdir(exist_ok=True)
+            ui._instance_file(work).write_text(json.dumps({"pid": other.pid, "port": port}), encoding="utf-8")
+            assert ui.running_instance(work) == {"pid": other.pid, "port": port}
+        finally:
+            other.kill()
+            other.wait()
+            demo.close()
+            s.close()
+    # a damaged file does not open the app without a password
+    f.write_text("{}", encoding="utf-8")
+    assert ui.ui_main(["--workspace", str(work), "--no-browser"]) == 2
+    assert "--set-password" in capsys.readouterr().err
+    assert ui.ui_main(["--remove-password"]) == 0 and ui_password.checker() is None
+    assert ui.ui_main(["--remove-password"]) == 0

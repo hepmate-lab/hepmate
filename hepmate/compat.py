@@ -1,5 +1,5 @@
 """Names used before the tool was called HEPmate (it was 'HEPbox', and before that 'modelcheck'): markers and
-stamps written by older versions are still recognised, so folders already created in a workspace keep working."""
+stamps written by older versions are still recognized, so folders already created in a workspace keep working."""
 from pathlib import Path
 
 MARKER = ".hepmate"

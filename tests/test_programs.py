@@ -479,7 +479,7 @@ def test_find_uv_outside_the_path(monkeypatch, tmp_path):
 @pytest.mark.posix_shell
 def test_mathematica_is_only_explained(server, work):
     p = cli(["mathematica"], server, work)
-    assert p.returncode == 0 and "licence" in p.stdout and "--wolframscript" in p.stdout
+    assert p.returncode == 0 and "license" in p.stdout and "--wolframscript" in p.stdout
 
 
 def test_install_command_per_system(monkeypatch, tmp_path):
@@ -521,7 +521,7 @@ def test_the_assistant_lists_asks_the_version_and_confirms(server, work):
     reason, details = asked[0]
     assert reason == "Download and add SARAH 4.15.1?"
     assert "From: https://sarah.hepforge.org/downloads/?f=SARAH-4.15.1.tar.gz" in details
-    assert "validated with HEPmate" in details and "tools/SARAH" in details and "Licence: GNU LGPL" in details
+    assert "validated with HEPmate" in details and "tools/SARAH" in details and "License: GNU LGPL" in details
     assert not (work / "tools" / "SARAH").exists()
     r = tb.call("hepmate", {"command": "get", "args": ["sarah", "--version", "4.15.1"], "wait": 60},
                 Context(confirm=lambda reason, details=None: True))
@@ -530,7 +530,7 @@ def test_the_assistant_lists_asks_the_version_and_confirms(server, work):
     r = tb.call("hepmate", {"command": "get", "args": ["sarah", "--version", "4.15.2"]}, no)
     assert "--force" in r["error"]                                 # already set up: said before asking
     r = tb.call("hepmate", {"command": "get", "args": ["mathematica"]}, no)
-    assert r["returncode"] == 0 and "licence" in r["result"]["guide"]
+    assert r["returncode"] == 0 and "license" in r["result"]["guide"]
 
 
 @pytest.mark.posix_shell
@@ -547,7 +547,7 @@ def test_the_guide_downloads_a_program(server, work, tmp_path, monkeypatch):
     upd, msg, done, box = app.guide_versions("dsixtools")
     assert upd["value"] == "2.1" and ("2.1 ✓ validated with HEPmate", "2.1") in upd["choices"]
     assert msg == "2 versions of DsixTools found." and not done["visible"] and not box["visible"]
-    assert "licence" in app.guide_versions("mathematica")[1]
+    assert "license" in app.guide_versions("mathematica")[1]
     box, text, msg = app.guide_get_ask("dsixtools", "2.1")
     assert box["visible"] and "Download and add DsixTools 2.1?" in text and "tools/DsixTools" in text
     box, msg = app.guide_get_run("dsixtools", "2.1")
@@ -963,7 +963,7 @@ def test_anubis_on_the_download_after_a_listing(server, work, tmp_path, monkeypa
     res = programs.fetch(p, say=said.append)
     assert res["from_browser"] and (Path(res["dir"]) / "SARAH.m").is_file()
     assert any("only lets web browsers through: using your download" in s for s in said)
-    # an anti-bot page that answers with an HTTP error is recognised too
+    # an anti-bot page that answers with an HTTP error is recognized too
     server["routes"]["/sarah.hepforge.org/downloads/"] = (403, ANUBIS)
     with pytest.raises(programs.BrowserNeeded):
         programs.list_versions("sarah")

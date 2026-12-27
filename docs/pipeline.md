@@ -7,7 +7,7 @@ the name of its step, except `spheno_matchete`: SPheno at the point of the EFT c
 
 ## `hepmate all`
 
-> **Ask the assistant:** "Run the whole analysis of `models/scoto.yaml`, smelli included, and summarise the results."\
+> **Ask the assistant:** "Run the whole analysis of `models/scoto.yaml`, smelli included, and summarize the results."\
 > **It runs:** `hepmate all models/scoto.yaml --smelli`\
 > **Results:** `results/<Model>/all_summary.json` (status, time and main figures of every stage) and each stage's
 > `summary.json`
@@ -161,7 +161,7 @@ the base point, `base` (`parameters:`); `spheno_matchete`, `matchete`, `dsixtool
 the point of the EFT chain, `matchete.point` (a name from `points:`; `base` if there is none, and then SPheno and
 the EFT chain are directly comparable). Only numbers with the same `point` can be compared: for the Scotogenic
 example BR(μ→eγ) is 2.2·10⁻⁹ at `base` and 1.6·10⁻¹³ at `tev` (SPheno). A `matchete.point` written as a dictionary
-(an older form) is labelled `matchete`.
+(an older form) is labeled `matchete`.
 
 The `sarah` stage of `all` runs `CheckModel[]` and generates what the chosen stages read, so that they find it
 without any manual `hepmate sarah ... --run` beforehand: the SPheno code for `spheno` (and the stages that need

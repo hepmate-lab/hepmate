@@ -4,7 +4,8 @@
   "author": "Vicente, Avelino",
   "title": "HEPmate: your AI companion for high energy physics",
   "year": "2026",
-  "license": "MIT"
+  "license": "MIT",
+  "eprint": "2612.31523"
  },
  "references": {
   "sarah4": {

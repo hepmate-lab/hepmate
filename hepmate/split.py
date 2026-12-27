@@ -73,7 +73,7 @@ def for_sarah(model):
         return cached
     names = fields_to_split(model)
     new = model if not names else _split(model, names)
-    new = _sm_vev_named_v(new)
+    new = _lone_majorana_not_conjugated(_sm_vev_named_v(new))
     try:
         setattr(model, _CACHE_ATTR, new)
     except AttributeError:
@@ -102,6 +102,27 @@ def _sm_vev_named_v(model):
     s["_yaml_vev"] = old
     fields[h] = replace(fields[h], sarah=s)
     return replace(model, fields=fields)
+
+
+def _lone_majorana_not_conjugated(model):
+    """A lone Majorana state is its own mass state for SARAH (``ewsb._apply_unmixed``): X -> {nR, conj[nR]}. Written
+    in the YAML as conj[nR], as right-handed fields usually are, it would be X -> {conj[nR], conj[conj[nR]]}, so for
+    SARAH the component is called nR. The name is a label: the field, its charges and its terms do not change."""
+    from .ewsb import build_plan
+    probe = replace(model)
+    setattr(probe, _DONE_ATTR, True)                    # build_plan must not come back here
+    try:
+        blocks = build_plan(probe).fermion_blocks
+    except Exception:                                   # an incomplete model: whoever needs the plan reports it
+        return model
+    fields = dict(model.fields)
+    for b in blocks:
+        name = b.fields[0] if b.fields else ""
+        comps = str(fields[name].sarah.get("components", "")) if name else ""
+        if b.kind == "majorana" and not b.matrix and b.mass.startswith("conj[") and b.mass in comps:
+            fields[name] = replace(fields[name], sarah={**fields[name].sarah,
+                                                        "components": comps.replace(b.mass, b.mass[5:-1])})
+    return model if fields == model.fields else replace(model, fields=fields)
 
 
 def _split(model, names):
@@ -154,7 +175,7 @@ def _split(model, names):
                 # the rewriting below (M_kl Sigma_k Sigma_l with factor 2, the average of [k,l] and [l,k]) is
                 # that of a symmetric matrix
                 raise NotImplementedError(tr("{0}: a term with {1} twice is split into generations for SARAH only "
-                                             "when its coupling is symmetric in flavour", t["coupling"], fn))
+                                             "when its coupling is symmetric in flavor", t["coupling"], fn))
         pairs = [((k,), (k,)) for k in range(1, n + 1)] if len(idx) == 1 else \
             [((k, k), (k,)) for k in range(1, n + 1)] + \
             [((k, l), (k, l)) for k in range(1, n + 1) for l in range(k + 1, n + 1)]

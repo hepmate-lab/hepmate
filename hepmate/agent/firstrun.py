@@ -43,7 +43,7 @@ PROGRAMS = [
                 "(needs Mathematica)"},
     {"key": "spheno", "row": "SPheno", "label": "SPheno", "option": "--spheno-src", "kind": "folder",
      "markers": ["src", "Makefile"], "names": r"^spheno",
-     "purpose": "spectrum, decays and flavour observables at one loop (needs SARAH and a Fortran compiler)"},
+     "purpose": "spectrum, decays and flavor observables at one loop (needs SARAH and a Fortran compiler)"},
     {"key": "micromegas", "row": "micrOMEGAs", "label": "micrOMEGAs", "option": "--micromegas-src",
      "kind": "folder", "markers": ["include", "CalcHEP_src"], "names": r"^micromegas",
      "purpose": "relic density and direct detection of dark matter (needs SARAH and SPheno)"},
@@ -58,7 +58,7 @@ PROGRAMS = [
      "purpose": "running of the SMEFT coefficients (needs Mathematica and Matchete)"},
     {"key": "flavio", "row": "flavio + wilson", "label": "flavio + wilson (+ smelli)", "option": "--flavio-python",
      "kind": "python", "markers": [], "names": None,
-     "purpose": "flavour observables from the SMEFT, and smelli's global likelihood for scans and fits (needs "
+     "purpose": "flavor observables from the SMEFT, and smelli's global likelihood for scans and fits (needs "
                 "Matchete)"},
     {"key": "higgstools", "row": "HiggsTools", "label": "HiggsTools", "option": "--higgstools-src", "kind": "folder",
      "markers": ["hbdataset", "hsdataset"], "names": r"higgs",
@@ -441,7 +441,7 @@ def summary(root, llm_name, rows):
 def first_messages(model_file):
     """Messages proposed to start with (translated), about the given model file if any."""
     if model_file:
-        return [t("Run the checks of {0} and summarise them.", model_file),
+        return [t("Run the checks of {0} and summarize them.", model_file),
                 t("Show the Lagrangian of {0} and the table of charges of all its fields.", model_file),
                 t("Which physics programs do I need to compute the relic density of {0}, and which are missing?",
                   model_file)]

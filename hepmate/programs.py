@@ -5,7 +5,7 @@ folder of that program contains (markers), and which option of ``hepmate init`` 
 
 1. lists the versions offered by the program's site and asks which one (decision of the user, 29 Nov 2026: ask
    every time; the version HEPmate was validated with is marked, the others say "not tested with HEPmate");
-2. shows where it comes from, where it goes, its size and licence, what else it needs (Mathematica, a Fortran
+2. shows where it comes from, where it goes, its size and license, what else it needs (Mathematica, a Fortran
    compiler...) and asks for confirmation;
 3. downloads it with ``urllib`` (the proxy settings of the system apply; the User-Agent is HEPmate's own, never a
    browser's; until 6 Dec 2026 that kept hepforge's anti-bot page away, see below), keeps the archive and its sha256, unpacks it
@@ -17,7 +17,7 @@ folder of that program contains (markers), and which option of ``hepmate init`` 
 
 Nothing is installed in the system and nothing runs with administrator rights: missing compilers and libraries
 (``gfortran``, ``make``, the X11 headers) are reported with the command that installs them, for the user to run.
-Mathematica is never downloaded (it needs the user's licence); ``hepmate get mathematica`` only explains.
+Mathematica is never downloaded (it needs the user's license); ``hepmate get mathematica`` only explains.
 
 Version lists: hepforge's archive folders (SARAH, SPheno), launchpad's API (MadGraph: the official download page
 asks browsers to shift-click the link; the files themselves are on launchpad and need no browser), Zenodo's API
@@ -63,7 +63,7 @@ LIST_LIMIT = 15                         # versions shown by default
 CHUNK = 1 << 16
 
 # key: label, where the versions are listed, archive name, markers of an unpacked folder, option of `hepmate init`,
-# the version HEPmate was validated with, licence (None: see the web page), web page, what else it needs.
+# the version HEPmate was validated with, license (None: see the web page), web page, what else it needs.
 # "archive" (the name of the archive of version {0}) and "page" (where a browser downloads it) are what HEPmate tells
 # the user when the site only lets browsers through; "sha256" pins the archives HEPmate was validated with.
 # SARAH 4.15.5, SPheno 4.0.8 and MadGraph 3.8.1: validated on 6 Dec 2026 (task 1 of the road to 1.0: the Scotogenic
@@ -73,44 +73,44 @@ CHUNK = 1 << 16
 RECIPES = {
     "sarah": {"label": "SARAH", "source": ("hepforge", "sarah"), "file": r"^SARAH-(\d+(?:\.\d+)+)\.tar\.gz$",
               "markers": ["SARAH.m"], "option": "--sarah-src", "tested": "4.15.5", "also_tested": {"4.15.1": None},
-              "licence": "GNU LGPL",
+              "license": "GNU LGPL",
               "home": "https://sarah.hepforge.org", "mathematica": True, "tool": "sarah", "tools_dir": "SARAH",
               "archive": "SARAH-{0}.tar.gz", "page": "https://sarah.hepforge.org/downloads/",
               "sha256": {"4.15.5": "e7f5bb7d7ef055c9f26a9feb5437054420e0e1103090b3eff3323f60dda8fc72"}},
     "spheno": {"label": "SPheno", "source": ("hepforge", "spheno"), "file": r"^SPheno-(\d+(?:\.\d+)+)\.tar\.gz$",
                "markers": ["src", "Makefile"], "option": "--spheno-src", "tested": "4.0.8",
-               "also_tested": {"4.0.5": None}, "licence": None,
+               "also_tested": {"4.0.5": None}, "license": None,
                "home": "https://spheno.hepforge.org", "tool": "spheno", "tools_dir": "SPheno",
                "archive": "SPheno-{0}.tar.gz", "page": "https://spheno.hepforge.org/downloads/",
                "sha256": {"4.0.8": "aa23ebde480862b4e8b1c8c7ce581206c995ff8c3f48508ac2bd4971b32edddb"}},
     "micromegas": {"label": "micrOMEGAs", "source": ("zenodo", "20267206"),
                    "file": r"^micromegas_(\d+(?:\.\d+)*[a-z]?(?:\.[a-z0-9]+)?)\.(?:tgz|tar\.gz)$",
                    "markers": ["newProject", "include", "CalcHEP_src"], "option": "--micromegas-src",
-                   "tested": "5.3.41", "licence": None, "home": "https://micromegasdm.github.io",
+                   "tested": "5.3.41", "license": None, "home": "https://micromegasdm.github.io",
                    "tool": "micromegas", "tools_dir": "micromegas", "archive": "micromegas_{0}.tgz",
                    "page": "https://micromegasdm.github.io"},
     "madgraph": {"label": "MadGraph5_aMC@NLO", "source": ("launchpad", "mg5amcnlo"),
                  "file": r"^MG5_aMC_v(\d+\.\d+\.\d+)\.tar\.gz$", "markers": ["bin/mg5_aMC"],
-                 "option": "--madgraph-src", "tested": "3.8.1", "also_tested": {"3.4.2": None}, "licence": "UoI-NCSA",
+                 "option": "--madgraph-src", "tested": "3.8.1", "also_tested": {"3.4.2": None}, "license": "UoI-NCSA",
                  "home": "https://launchpad.net/mg5amcnlo", "tool": "madgraph", "tools_dir": "MG5",
                  "archive": "MG5_aMC_v{0}.tar.gz", "page": "https://launchpad.net/mg5amcnlo",
                  "sha256": {"3.8.1": "281b9055af99f45217dc99378c520215f3129e65a9ab2fde6636e274aa6cd692"}},
     "matchete": {"label": "Matchete", "source": ("gitlab", "matchete/matchete"), "file": None,
                  "markers": ["Kernel/init.m", "Models/SMEFT_Warsaw.m"], "option": "--matchete-src",
-                 "tested": "0.6.1", "licence": "GNU GPL 3.0", "home": "https://gitlab.com/matchete/matchete",
+                 "tested": "0.6.1", "license": "GNU GPL 3.0", "home": "https://gitlab.com/matchete/matchete",
                  "mathematica": True, "tool": "matchete", "tools_dir": "Matchete"},
     # DsixTools: 2.1 validated on 6 Dec 2026 (decision of the user: it gave the validated numbers in the chain on
     # 29 Nov 2026, BR(mu->e gamma) = 1.332e-13 as 2.0); its PacletInfo.m still says 2.0. 2.1.1 (14 Dec 2026, released
     # by the user, one of its authors) fixes dsixtools.chl1_matching and carries the fixes made on GitHub after the tag
-    # v2.1 (July 2022: SMEFT RGEs, diagonalisation at the EW scale, qqql symmetry relations); validated the same day
+    # v2.1 (July 2022: SMEFT RGEs, diagonalization at the EW scale, qqql symmetry relations); validated the same day
     # with selftest --full --smelli (every number as with 2.1).
     "dsixtools": {"label": "DsixTools", "source": ("github", "DsixTools/DsixTools"), "file": None,
                   "markers": ["DsixTools.m", "Package"], "option": "--dsixtools-src", "tested": "2.1.1",
                   "also_tested": {"2.1": None},
-                  "licence": "GNU GPL", "home": "https://dsixtools.github.io", "mathematica": True,
+                  "license": "GNU GPL", "home": "https://dsixtools.github.io", "mathematica": True,
                   "tool": "dsixtools", "tools_dir": "DsixTools"},
     "flavio": {"label": "flavio + wilson + smelli", "source": ("pypi", "flavio"), "file": None, "markers": [],
-               "option": "--flavio-python", "tested": "2.7.1", "licence": None, "home": "https://flav-io.github.io",
+               "option": "--flavio-python", "tested": "2.7.1", "license": None, "home": "https://flav-io.github.io",
                "tool": "flavio_python",
                "python": ["wilson", "smelli"],
                # particle<0.25 only below flavio 2.8: flavio 2.7.1 reads particle2022.csv, which newer particle
@@ -121,7 +121,7 @@ RECIPES = {
     # environment of its own (probe of 1 Dec 2026: v1.3 with hbdataset v1.7 and hsdataset v1.1 on Ubuntu 22.04)
     "higgstools": {"label": "HiggsTools", "source": ("gitlab", "higgsbounds/higgstools"), "file": None,
                    "markers": ["CMakeLists.txt"], "option": "--higgstools-src", "tested": "1.3",
-                   "licence": "GNU GPL 3.0", "home": "https://gitlab.com/higgsbounds/higgstools",
+                   "license": "GNU GPL 3.0", "home": "https://gitlab.com/higgsbounds/higgstools",
                    "tool": "higgstools", "tools_dir": "HiggsTools",
                    "datasets": {"hbdataset": ("higgsbounds/hbdataset", "1.7"),
                                 "hsdataset": ("higgsbounds/hsdataset", "1.1")},
@@ -134,7 +134,7 @@ RECIPES = {
                "markers": ["lib/program.cpp", "cards/sim_card_1.dat"], "option": "--zprime-src", "tested": "main",
                "commit": "2091815",
                "sha256": {"main@2091815": "b1fdf352ff5133bfb5b5c87e0e53d03b32f3ac02acd536d178c9c52c6b917c4c"},
-               "licence": "GNU GPL 3.0", "home": "https://github.com/ro-sanda/Z--explorer-2.0", "tool": "zprime",
+               "license": "GNU GPL 3.0", "home": "https://github.com/ro-sanda/Z--explorer-2.0", "tool": "zprime",
                "tools_dir": "Zprime", "branch": True, "dest": "Zprime-explorer"},
     # Sym2Int (step S2, 5 Dec 2026): a zip with Sym2Int.m and README (no folder) from the author's download page, and
     # the GroupMath it needs, another zip (folder GroupMath/) from the GroupMath page. Validated: Sym2Int 2.3 with
@@ -144,13 +144,13 @@ RECIPES = {
     "sym2int": {"label": "Sym2Int", "source": ("fonseca", "sym2int"), "file": r"^Sym2Int-(\d+(?:\.\d+)+)\.zip$",
                 "markers": ["Sym2Int/Sym2Int.m", "GroupMath"], "option": "--sym2int-src", "tested": "2.4",
                 "also_tested": {"2.3": "1.1.2"},
-                "licence": None, "home": "https://renatofonseca.net/sym2int.php", "mathematica": True,
+                "license": None, "home": "https://renatofonseca.net/sym2int.php", "mathematica": True,
                 "tool": "sym2int", "tools_dir": "Sym2Int",
                 "sha256": {"2.4": "e8de8fb70f479b1411e113edf10d286542f500bec34a4f9128b5d5f6020833f8",
                            "2.3": "c195d99818dd3e4a6320e85fc2a1f4602aa4aaa459173c1fc5642ba585f09741"},
                 "companion": {"name": "GroupMath", "source": ("fonseca", "groupmath"),
                               "file": r"^GroupMath-(\d+(?:\.\d+)*)\.zip$", "tested": "1.1.3",
-                              "licence": "GNU GPL 3.0",
+                              "license": "GNU GPL 3.0",
                               "sha256": {"1.1.3": "65b84bae88c3098cc04209e822b9732fc76d13ca2a2419cf6e9b7d372f67cc50",
                                          "1.1.2": "cef2f25835bd5332f55127c32a7801fd900345577dfb0aefb6adafaf9c47fe53"}}},
 }
@@ -161,9 +161,9 @@ ALIASES = {"mg5": "madgraph", "mg5_amc": "madgraph", "mg": "madgraph", "d6t": "d
 ORDER = ["sarah", "spheno", "micromegas", "madgraph", "matchete", "dsixtools", "flavio", "higgstools", "zprime",
          "sym2int"]
 
-MATHEMATICA_TEXT = ("Mathematica is not downloaded by HEPmate: it needs your own licence (or your institution's). "
+MATHEMATICA_TEXT = ("Mathematica is not downloaded by HEPmate: it needs your own license (or your institution's). "
                     "Install it from Wolfram (wolfram.com), or the Wolfram Engine (wolfram.com/engine; check that "
-                    "its licence covers your use), then tell HEPmate where wolframscript is: {0}")
+                    "its license covers your use), then tell HEPmate where wolframscript is: {0}")
 
 
 class GetError(Exception):
@@ -926,13 +926,13 @@ def _companion_part(r, version):
     pick = pick or vs[0]
     return {"name": c["name"].lower(), "label": c["name"], "version": pick["version"], "url": pick["url"],
             "filename": pick["filename"], "tested": want is not None and pick["version"] == want,
-            "licence": c.get("licence")}
+            "license": c.get("license")}
 
 
 # ----------------------------------------------------------------------------- the plan
 def plan(key, version=None, url=None, ws=None, versions=None):
     """Everything ``hepmate get`` will do, before doing it (the text of the confirmation): program, version,
-    whether HEPmate was validated with it, source address, size, licence, destination, what is already there and
+    whether HEPmate was validated with it, source address, size, license, destination, what is already there and
     what else is needed. ``versions``: the list already read (else it is read now, unless ``url`` is given)."""
     r = RECIPES[key]
     entry = None
@@ -980,7 +980,7 @@ def plan(key, version=None, url=None, ws=None, versions=None):
     p = {"program": key, "label": r["label"], "version": version, "tested": tested,
          "validated_version": (f"{r['tested']} ({r['commit']})" if r.get("commit") else r["tested"]),
          "url": entry["url"], "filename": entry.get("filename"),
-         "size": entry.get("size"), "md5": entry.get("md5"), "licence": r.get("licence"), "home": r["home"],
+         "size": entry.get("size"), "md5": entry.get("md5"), "license": r.get("license"), "home": r["home"],
          "commit": entry.get("commit"),
          "dest": str(dest), "already": _ready(key, dest, version), "custom_url": bool(url),
          "prerequisites": prerequisites(key, ws), "python_packages": None,
@@ -995,9 +995,9 @@ def plan(key, version=None, url=None, ws=None, versions=None):
         p["parts"] = [{"name": key, "label": r["label"], "version": version, "url": entry["url"],
                        "filename": entry.get("filename") or Path(urllib.parse.urlparse(entry["url"]).path).name,
                        "tested": p["tested"]}, _companion_part(r, version)]
-        if p["parts"][1].get("licence"):
-            p["licence"] = (p["licence"] or t("see {0}", r["home"])) + \
-                f"; {p['parts'][1]['label']}: {p['parts'][1]['licence']}"
+        if p["parts"][1].get("license"):
+            p["license"] = (p["license"] or t("see {0}", r["home"])) + \
+                f"; {p['parts'][1]['label']}: {p['parts'][1]['license']}"
         if not p["already"]:
             sizes = [remote_size(x["url"]) if not _local_file(x["url"]) else _local_file(x["url"]).stat().st_size
                      for x in p["parts"]]
@@ -1112,7 +1112,7 @@ def plan_text(p):
                 L.append(t("  If {0} asks for a browser: your download {1}", _host(p["url"]), p["browser_file"]))
         L.append(t("  Size: {0}", human_size(p["size"]) if p["size"] else t("unknown (the server does not say)")))
         L.append(t("  Unpacked into: {0}", p["dest"]))
-    L.append(t("  Licence: {0}", p["licence"] or t("see {0}", p["home"])))
+    L.append(t("  License: {0}", p["license"] or t("see {0}", p["home"])))
     if p.get("workspace"):
         L.append(t("  Then added to the work folder {0}: {1}", p["workspace"], p["target"]))
         if p.get("replaces"):
@@ -1639,7 +1639,7 @@ def parser():
                       "the work folder. It lists the versions on the program's site and asks which one, shows where "
                       "it comes from, where it goes and its size, and asks before downloading. Nothing is installed "
                       "in the system and nothing runs as administrator; Mathematica is never downloaded (it needs "
-                      "your licence)."))
+                      "your license)."))
     ap.add_argument("program", help=t("sarah, spheno, micromegas, madgraph, matchete, dsixtools, flavio, higgstools, "
                                       "zprime, sym2int or mathematica"))
     ap.add_argument("--list", action="store_true", help=t("only list the versions offered by the program's site"))
@@ -1772,9 +1772,9 @@ def main(argv):
             return done(2, error=t("Without a terminal, run it with --yes (after reading what it will do)"))
         try:
             if not _yes(input(t("Go ahead? [y/N] "))):
-                return done(1, error=t("Cancelled"))
+                return done(1, error=t("Canceled"))
         except EOFError:
-            return done(1, error=t("Cancelled"))
+            return done(1, error=t("Canceled"))
     say = (lambda s: print(s, file=err, flush=True)) if a.json else (lambda s: print(s, flush=True))
     last = [0.0]
 

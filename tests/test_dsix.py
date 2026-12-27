@@ -164,7 +164,7 @@ def test_flavio_runner_mapping():
 
 
 def test_flavio_runner_symmetry_factors():
-    """Matchete sums over all flavour indices; WCxf lists each operator once (its coefficient is the
+    """Matchete sums over all flavor indices; WCxf lists each operator once (its coefficient is the
     sum of the equivalent entries). Checked against wilson.util.smeftutil (factors 1/2, 1/4)."""
     from hepmate.steps import flavio_run as fr
     assert fr.symmetry_factor("ll", "2223") == 2 and fr.symmetry_factor("ll", "1212") == 1
@@ -423,7 +423,7 @@ def test_hermitian_input_for_dsixtools():
 
 
 def test_no_sm_run_for_observables_without_sm_part(tmp_path):
-    """For observables with no SM part (lepton-flavour, baryon- or lepton-number violation), DsixTools runs once per
+    """For observables with no SM part (lepton-flavor, baryon- or lepton-number violation), DsixTools runs once per
     point: no SM run, and only the coefficients of those sectors are passed on."""
     ddir = tmp_path / "DsixTools"
     (ddir / "IO").mkdir(parents=True)
@@ -462,8 +462,8 @@ def test_sectors_without_sm_part():
 
 
 def test_lfv_observables_of_flavio():
-    """Against flavio's own list: every observable counted as lepton-flavour violation names two charged leptons of
-    different flavour (or is a decay or conversion of a muon or a tau without neutrinos), and none is a Z decay."""
+    """Against flavio's own list: every observable counted as lepton-flavor violation names two charged leptons of
+    different flavor (or is a decay or conversion of a muon or a tau without neutrinos), and none is a Z decay."""
     flavio = pytest.importorskip("flavio")
     import re
     names = list(flavio.classes.Observable.instances)

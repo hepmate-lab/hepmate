@@ -8,6 +8,10 @@ It has two front ends on the same agent loop: `hepmate chat` in a terminal, and 
 the status of the chain, the results, plots, reports, jobs and the configuration of the language models. What is
 planned is in the [roadmap](roadmap.md).
 
+For now this assistant is a single agent: it can run the commands of several models at the same time as background
+jobs, but it has no subagents and no separate reviewer of a report. For those use Claude Code or Codex
+([several agents](usage.md#several-agents-at-the-same-time)).
+
 **The numbers still come only from the programs and the code.** The language model decides what to run and
 explains the results; every command runs as `python -m hepmate ... --json --lang en`, and the model only reads
 the results.
@@ -77,7 +81,8 @@ hepmate ui                              # opens http://127.0.0.1:7860 in the bro
 Options: `--model NAME` (a model configured with `hepmate chat --add`), `--port N` (by default 7860, or the next
 free port if it is taken), `--no-browser`, `--log [FILE]` (messages to a file instead of the terminal; by default
 `.hepmate-assistant/ui.log`), `--wait` and `--max-steps` as in `hepmate chat`. The language models are added in the
-sidebar (below) or with `hepmate chat --add`; both write the same file. Ctrl-C in the terminal, or the button **Close HEPmate**,
+sidebar (below) or with `hepmate chat --add`; both write the same file. `--set-password` and `--remove-password`
+are explained in [From your phone](#from-your-phone). Ctrl-C in the terminal, or the button **Close HEPmate**,
 leaves the app and stops the running jobs, as leaving `hepmate chat` does; so do `kill` and logging out (SIGTERM,
 SIGHUP). Starting `hepmate ui` again for a work folder whose app is already running only opens that app in the
 browser (`.hepmate-assistant/ui.json` records its process and port). Started outside a work folder and without
@@ -114,9 +119,9 @@ skipped, **Skip the guide** goes straight to the app, and **First steps** in the
    virtual environments that have flavio and wilson (found without importing them).
    A program can also be downloaded: **Look for versions** lists the versions offered by its site in the
    list **Version** (the one validated with HEPmate is marked and chosen), and **Download and add** shows the plan
-   of `hepmate get` (where it comes from, its size, its licence, where it goes, what else it needs) on a card;
+   of `hepmate get` (where it comes from, its size, its license, where it goes, what else it needs) on a card;
    **Download** runs `hepmate get PROGRAM --version V --yes` as a job (with `--force` when it replaces a copy), and
-   the table is checked again when it ends. For Mathematica it only explains that it needs your licence
+   the table is checked again when it ends. For Mathematica it only explains that it needs your license
    (see [install](install.md#the-physics-programs-hepmate-get)).
 4. **A first model**: if `models/` is empty, the example models shipped with HEPmate can be copied there (the
    Scotogenic model is ticked); a file already in `models/` is never replaced.
@@ -244,8 +249,37 @@ What you see:
 Privacy and safety: the app listens on 127.0.0.1 only (other computers cannot reach it; on a remote machine use an
 SSH tunnel, `ssh -L 7860:127.0.0.1:7860 host`), never opens a public Gradio link (`share`), switches off Gradio's
 usage statistics (`GRADIO_ANALYTICS_ENABLED=False`) and loads no web fonts. With a cloud model, your messages and the
-results the assistant reads go to the provider, as in the terminal. The app shows one conversation at a time:
-reloading the page shows it again, also while a turn is running.
+results the assistant reads go to the provider, as in the terminal. The app shows one conversation at a time: every
+page open on it, on this computer or on another device of yours, shows the same one, also while a turn is running.
+
+### From your phone
+
+The programs run on your computer and the phone is a second screen: the same conversation, jobs, results and plots, a
+message sent from either, a confirmation answered on either. The computer must be on and awake with `hepmate ui`
+running. HEPmate keeps listening on 127.0.0.1 only, so the phone needs a private way to reach that address. One that
+needs no change in your network is [Tailscale](https://tailscale.com), a private network of your own devices (not part
+of HEPmate; check first that the rules of your institution allow it):
+
+1. Install Tailscale on the computer and on the phone and sign in to the same account on both.
+2. On the computer, once: `sudo tailscale serve --bg 7860`. The first time it may ask you to turn on HTTPS certificates
+   for your network. It prints an address, `https://COMPUTER.NETWORK.ts.net`, that only your devices can open.
+3. Start the app with that port: `hepmate ui --port 7860` (without `--port` it takes another one if 7860 is busy).
+4. Open the address on the phone and choose "Install app" or "Add to Home screen" in the menu of the browser: HEPmate
+   then opens from its icon, without the bars of the browser.
+
+`sudo tailscale serve --https=443 off` undoes step 2. **Never use Tailscale Funnel**, or any other tunnel that is open
+to the internet: whoever opens the app can run programs on your computer and spend your API key.
+
+- **A password.** `hepmate ui --set-password` asks for one in the terminal, and from its next start the app asks for it
+  in every browser, on this computer too (the user name can be anything). It protects the app if somebody gets hold of
+  an unlocked phone or if other people share your private network. Only a salted hash is stored, in
+  `ui-password.json` in the configuration folder (`~/.config/hepmate/`), for every work folder. If you forget it,
+  choose another one; `hepmate ui --remove-password` goes back to an app without it. Restarting the app ends every
+  open session.
+- **Two pages at once.** The page that sends a message shows the answer as it is written; the others follow it in steps
+  of about two seconds. A phone that was locked or lost its connection catches up when it is back.
+- **Close HEPmate** on the phone stops the app and its jobs, and only the computer can start it again: the question
+  says so.
 
 ### Adding a language model in the interface
 
@@ -290,7 +324,7 @@ does not save its conversations.
 
 ## Language models
 
-A model is one entry of `~/.config/hepmate/assistant.yaml` (`$XDG_CONFIG_HOME` is honoured, `HEPMATE_CONFIG_DIR`
+A model is one entry of `~/.config/hepmate/assistant.yaml` (`$XDG_CONFIG_HOME` is honored, `HEPMATE_CONFIG_DIR`
 overrides the folder). Local servers and cloud services are configured the same way:
 
 ```yaml
@@ -359,7 +393,7 @@ characters).
 `tool_mode: auto` (the default) sends the tools natively; if the server rejects them, the session switches to a
 JSON mode in which the tools are described in the prompt and the model answers with
 `{"tool": NAME, "arguments": {...}}` or `{"answer": TEXT}`. A tool call written as JSON in the text of an answer
-is recognised in both modes. `tool_mode: json` forces the JSON mode, `native` never falls back.
+is recognized in both modes. `tool_mode: json` forces the JSON mode, `native` never falls back.
 
 ## What the assistant may do
 
@@ -382,7 +416,7 @@ the model to say it and to call `get` again when the user says it is downloaded;
 (see [install](install.md#sites-that-only-let-browsers-through)). `get PROGRAM --list` (the versions offered by the program's site) needs
 no confirmation. A download needs a version, chosen by you: without `--version` (or `--url`) the tool refuses and
 tells the model to list the versions and ask you. Every download is confirmed on a card whose text is the plan
-written by HEPmate's code (version and whether HEPmate was validated with it, source address, size, licence,
+written by HEPmate's code (version and whether HEPmate was validated with it, source address, size, license,
 destination, what it replaces, what is missing on the computer); a `--yes` from the model changes nothing. A program
 already set up needs `--force`, and a missing compiler is reported before asking (you install it; the assistant never
 runs anything as administrator). `get mathematica` only explains.
@@ -463,7 +497,9 @@ the calculation asked for is running.
   is tested without a browser (turns with tool calls, confirmations, Stop while the model writes, while a command
   runs and while a confirmation waits, the change of model, a provider error, saved conversations, uploads), and the
   app itself is built, served on 127.0.0.1 and driven in a headless Chrome (the tabs, the confirmation card, the
-  language and light/dark switches, the first-run guide, the language models of the sidebar).
+  language and light/dark switches, the first-run guide, the language models of the sidebar). A computer and a phone
+  (an emulated screen of 390 x 844 pixels, through an HTTPS proxy that adds the headers a reverse proxy adds) were
+  driven at the same time on one conversation, with and without a password.
 - **With real models.** Claude (`claude-opus-5-5`, through Anthropic's compatibility layer) copied a model, ran the
   checks, SARAH and SPheno and read BR(μ→eγ) from the spectrum with the validated value, and passed the aptitude test
   (fit, 7/7, in 53 s and 11 steps); Gemini (free tier) passed it too. A local `qwen3:8b` in Ollama on a laptop CPU
@@ -472,6 +508,7 @@ the calculation asked for is running.
 - **With the real programs**, in the app: the launcher from the menu and the dock on Ubuntu 22.04 (GNOME), saved
   conversations, Close HEPmate with SPheno running, the first-run guide finding the user's own installations and
   downloading Matchete, the Chain tab and the jobs. On Windows (inside WSL) and macOS HEPmate was used with success;
-  cancelling a job on Windows uses a weaker mechanism (no process groups).
-- **Not tried:** other Linux desktops (KDE, ...), the theme switch while the browser's own theme changes, and the
+  canceling a job on Windows uses a weaker mechanism (no process groups). From a real phone, through Tailscale, it was
+  used with success too.
+- **Not tried:** other Linux desktops (KDE, ...), the theme switch while the browser's own theme changes and the
   native Anthropic API (HEPmate uses the OpenAI-compatible one).

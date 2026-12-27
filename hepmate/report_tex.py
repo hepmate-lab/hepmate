@@ -409,7 +409,7 @@ def render_paper_tex(model, res):
     comp = components_tex(model)
     if comp:
         L += [r"\subsection*{Components of the $SU(2)_L$ multiplets}",
-              r"Colour and generation indices are implicit; the superscript is the electric charge.",
+              r"Color and generation indices are implicit; the superscript is the electric charge.",
               r"\begin{align*}", r" \\[1.2ex] ".join(comp), r"\end{align*}", ""]
     yuk, pot = [], []
     for t in model.declared:
@@ -500,7 +500,7 @@ def render_tex(model, res, ex=None):
     comp = components_tex(model)
     if comp:
         L += [r"\sect{Components of the $SU(2)_L$ multiplets}",
-              r"Colour and generation indices are implicit; the superscript is the electric charge.",
+              r"Color and generation indices are implicit; the superscript is the electric charge.",
               r"\begin{align*}", r" \\[1.2ex] ".join(comp), r"\end{align*}", ""]
 
     # --- Lagrangian
@@ -534,7 +534,7 @@ def render_tex(model, res, ex=None):
     for t, d in zip(dec["terms"], model.declared):
         st = r"\ok" if t["ok"] else r"\bad\ " + tex_escape("; ".join(t["reasons"]))
         if t["ok"] and not t["renorm"]:
-            st += r" {\small\color{muted}(non-renormalisable)}"
+            st += r" {\small\color{muted}(non-renormalizable)}"
         if t["flags"]:
             st += r" \warn\ {\small " + tex_escape("; ".join(t["flags"])) + "}"
         L.append(f"${coupling_tex(model, t['coupling'])}$ & ${content_tex(model, d['fields'])}$ & "
@@ -550,7 +550,7 @@ def render_tex(model, res, ex=None):
         body.append(r"\end{itemize}")
         L += _box("Missing terms", "warnamber", body) + [""]
     else:
-        L += [r"\ok\ No allowed renormalisable term is missing (at the level of field content).", ""]
+        L += [r"\ok\ No allowed renormalizable term is missing (at the level of field content).", ""]
     for key, n, m in dec["undercount"]:
         L.append(rf"\warn\ ${content_tex(model, key)}$: {n} term(s) declared, but there are {m} independent contractions.\par")
     for key, n, m in dec["overcount"]:
@@ -583,8 +583,8 @@ def render_tex(model, res, ex=None):
         for v in s["basis"]:
             L.append(" & ".join(f"${x}$" for x in v) + r" \\")
         L += [r"\bottomrule", r"\end{tabular}}", r"\end{center}"]
-    L += [r"{\small\color{muted} Only operators built from the fields as given are counted (no flavour "
-          r"structure); flavour symmetries need a separate analysis.}", ""]
+    L += [r"{\small\color{muted} Only operators built from the fields as given are counted (no flavor "
+          r"structure); flavor symmetries need a separate analysis.}", ""]
 
     if ex:
         L += _extras_tex(model, ex)

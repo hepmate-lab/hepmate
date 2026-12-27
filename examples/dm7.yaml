@@ -2,7 +2,7 @@ name: Dark matter with a real scalar 7-plet
 references: [Cirelli:2005uq]
 # Minimal-dark-matter-like model: the SM plus three right-handed neutrinos (type-I seesaw)
 # and a real scalar SU(2)_L 7-plet with Y = 0. No symmetry is imposed: the 7-plet is
-# accidentally stable (no renormalisable term is odd in it).
+# accidentally stable (no renormalizable term is odd in it).
 gauge:
   - {name: SU3c, type: SU, N: 3}
   - {name: SU2L, type: SU, N: 2}

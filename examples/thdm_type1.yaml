@@ -4,7 +4,7 @@
 #   tan(beta) = v2/v1 (input TanBeta); m11sq and m22sq are fixed by the tadpole equations.
 # The Z2 (H1 -> -H1) is not declared: m12sq breaks it softly, and HEPmate checks only exact symmetries. The checks
 # therefore list the terms that the Z2 forbids (lambda6, lambda7, the Yukawas of H1) as allowed but not declared.
-# Useful stages: SPheno, HiggsTools, flavour (FlavorKit). Benchmark: tan(beta) = 5, heavy states at ~400 GeV.
+# Useful stages: SPheno, HiggsTools, flavor (FlavorKit). Benchmark: tan(beta) = 5, heavy states at ~400 GeV.
 name: Two-Higgs-doublet model, type I
 references: [Lee:1973iz, Glashow:1976nt, Paschos:1976ay, Branco:2011iw]
 gauge:

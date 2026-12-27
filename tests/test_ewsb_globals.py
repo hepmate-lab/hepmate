@@ -317,7 +317,7 @@ def test_a_singlet_scalar_never_gets_the_name_of_its_field_as_component(tmp_path
 def test_a_coloured_su2_singlet_gets_its_component_by_default(tmp_path):
     """14 Dec 2026: an agent had to add 'components' to the leptoquark S1; without them the generated model is now
     the same as examples/leptoquark_s1.yaml up to the name of the component (S1 -> s10: s1 is one of the names
-    SARAH localises while it computes the vertices, 15 Dec 2026)."""
+    SARAH localizes while it computes the vertices, 15 Dec 2026)."""
     src = (HERE.parent / "examples" / "leptoquark_s1.yaml").read_text()
     y = tmp_path / "m.yaml"
     y.write_text(src.replace("sarah: {name: S1, components: s1lq}", "sarah: {name: S1}"))
@@ -367,3 +367,123 @@ def test_a_coupling_called_lambda_is_renamed_for_sarah(tmp_path):
     mod, par = render_model(m), render_parameters(m)
     assert "lambdaP" in mod and not re.search(r"\blambda\b", mod)
     assert "{lambdaP," in par and not re.search(r"OutputName -> lambda\b", par)
+
+
+# ---- opposite charges under a residual symmetry (25 Dec 2026) ----
+def _sm_plus(glob, new, terms, lepton=0, first=False):
+    """The SM of examples/scotogenic.yaml plus ``new`` fields and ``terms``, with the global symmetry ``glob``."""
+    import yaml
+    from hepmate.spec import model_from_dict
+    d = yaml.safe_load((HERE.parent / "examples" / "scotogenic.yaml").read_text(encoding="utf-8"))
+    sm = [{k: v for k, v in f.items() if k != "global"} for f in d["fields"]
+          if f["name"] in ("Q", "uc", "dc", "L", "ec", "H")]
+    for f in sm:
+        if lepton and f["name"] in ("L", "ec"):
+            f["global"] = {glob["name"]: lepton if f["name"] == "L" else -lepton}
+    names = {f["name"] for f in sm}
+    lag = [t for t in d["lagrangian"] if {str(x).rstrip("*") for x in t["fields"]} <= names]
+    return model_from_dict({"name": "Test", "gauge": d["gauge"], "electric": d["electric"], "global": [glob],
+                            "fields": new + sm if first else sm + new,
+                            "lagrangian": lag + [{"coupling": c, "fields": f} for c, f in terms],
+                            "sarah": {"model_name": "Test"}})
+
+
+def _weyl(name, comps, charge, gen, doublet=0):
+    f = {"name": name, "spin": "1/2", "gen": gen, "global": charge, "sarah": {"name": name + "x", "components": comps}}
+    return {**f, "rep": {"SU2L": "2"}, "charge": {"U1Y": f"{doublet}/2"}} if doublet else f
+
+
+DARK = {"name": "D", "kind": "U1"}
+LEP = {"name": "Lep", "kind": "U1"}
+
+
+@pytest.mark.parametrize("gen", [1, 2])
+def test_neutral_states_of_a_vector_like_doublet_are_a_dirac_fermion(gen):
+    """They were two blocks {x0L} and {conj[x0R]}, without the mass term M Xc X that joins them."""
+    m = _sm_plus(DARK, [_weyl("X", "{x0L, xmL}", {"D": 1}, gen, -1),
+                        _weyl("Xc", "{conj[xmR], conj[x0R]}", {"D": -1}, gen, 1)], [("M_X", ["Xc", "X"])])
+    b = next(b for b in build_plan(m).fermion_blocks if "x0L" in b.left)
+    assert (b.kind, b.right, b.n, b.Q) == ("dirac", ["conj[x0R]"], gen, 0)
+    t = render_model(m)
+    st = {s["dirac"]: s for s in bsm_states(m) if s["kind"] == "fermion"}
+    assert set(st) == {"FXx0", "FXx1"} and st["FXx0"]["charge"] == 0 and st["FXx1"]["charge"] == -1
+    assert not set(st["FXx0"]["pdg"]) & set(st["FXx1"]["pdg"])
+    if gen == 1:                                          # as every lone state of a vector-like pair: no 1x1 matrices
+        assert "FXx0 -> {x0L, x0R}" in t and "FXx1 -> {xmL, xmR}" in t
+    else:
+        assert "{{{x0L}, {conj[x0R]}}, {{XXL0, ZXX0}, {XXR0, UXX0}}}" in t and "FXx0 -> {XXL0, conj[XXR0]}" in t
+    assert "FXx0" in render_spheno(m)
+
+
+def test_neutral_states_with_the_dark_symmetry_of_a_vev():
+    """The same when the charge is what a VEV leaves of a global U(1): Z_8, with charges 3 and 5 = -3."""
+    s = {"name": "s", "spin": 0, "global": {"D": 8},
+         "sarah": {"name": "sx", "components": "s0", "vev": {"neutral": "s0", "name": "vs", "re": "hs", "im": "as"}}}
+    m = _sm_plus(DARK, [s, _weyl("X", "x0L", {"D": 3}, 2), _weyl("Xc", "conj[x0R]", {"D": -3}, 2),
+                        _weyl("N", "n0", {"D": 4}, 1)],
+                 [("mu_s2", ["s*", "s"]), ("M_X", ["Xc", "X"]), ("y_N", ["s*", "N", "N"])])
+    bl = {b.fields[0]: b for b in build_plan(m).fermion_blocks}
+    assert bl["X"].kind == "dirac" and bl["X"].left == ["x0L"] and bl["X"].right == ["conj[x0R]"]
+    assert bl["N"].kind == "majorana"                     # charge 4 of Z_8 is its own opposite: <s> gives N a Majorana mass
+
+
+@pytest.mark.parametrize("first", [False, True])
+def test_dirac_neutrinos_with_conserved_lepton_number(first):
+    m = _sm_plus(LEP, [_weyl("Nc", "conj[nR]", {"Lep": -1}, 3)], [("Y_nu", ["Nc", "L", "H"])], lepton=1, first=first)
+    t = render_model(m)
+    assert "{{{vL}, {conj[nR]}}, {{VL, Vv}, {VR, Uv}}}" in t and "Fv -> {VL, conj[VR]}" in t
+
+
+def test_unequal_numbers_of_neutral_states_are_one_majorana_block():
+    """Inverse seesaw with lepton number conserved: three massless neutrinos and three heavy Dirac pairs. The two sides
+    (6 + 3 states) cannot form a Dirac block, and apart they had no mass term."""
+    m = _sm_plus(LEP, [_weyl("Nc", "conj[nR]", {"Lep": -1}, 3), _weyl("S", "sL", {"Lep": 1}, 3)],
+                 [("Y_nu", ["Nc", "L", "H"]), ("M_R", ["Nc", "S"])], lepton=1)
+    p = build_plan(m)
+    b = next(b for b in p.fermion_blocks if b.dirac == "Fv")
+    assert b.kind == "majorana" and b.states == ["vL", "conj[nR]", "sL"] and b.n == 9
+    assert any("6 + 3 neutral states" in n and "3 massless" in n for n in p.notes)
+
+
+def _z8_scalars(qb):
+    s = {"name": "s", "spin": 0, "global": {"D": 8},
+         "sarah": {"name": "sx", "components": "s0", "vev": {"neutral": "s0", "name": "vs", "re": "hs", "im": "as"}}}
+    sc = lambda n, q: {"name": n, "spin": 0, "global": {"D": q}, "sarah": {"name": n + "x", "components": n + "0"}}  # noqa: E731
+    b = "b" if qb == -6 else "b*"
+    c = "b*" if qb == -6 else "b"
+    return _sm_plus(DARK, [s, sc("a", -2), sc("b", qb), sc("q", 4)],
+                    [("mu_s2", ["s*", "s"]), ("Ma2", ["a*", "a"]), ("Mb2", ["b*", "b"]), ("Mq2", ["q*", "q"]),
+                     ("mu_s", ["s", "a", b]), ("lab", ["a", "a", "a", c]), ("muq", ["s*", "q", "q"])])
+
+
+@pytest.mark.parametrize("qb,states", [(6, ["a0", "b0"]), (-6, ["a0", "conj[b0]"])])
+def test_scalars_with_opposite_charges_mix(qb, states):
+    """<s> a b mixes a (charge 6 of the residual Z_8) with b* (b has charge 2): they were two separate states, and only
+    writing the model with b* in the place of b gave the mixing."""
+    p = build_plan(_z8_scalars(qb))
+    assert [b.states for b in p.scalar_blocks if b.kind == "complex" and b.n == 2] == [states]
+    # the charge N/2 is its own opposite: <s>* q^2 splits the two real parts of q
+    assert ("q0", "0", "q0I", "q0R") in p.vevs
+
+
+# ---- a lone Majorana state has no 1x1 mixing matrix (25 Dec 2026) ----
+@pytest.mark.parametrize("comp,state", [("conj[nR]", "nR"), ("n0", "n0")])
+def test_lone_majorana_state_has_no_matrix(comp, state):
+    """One generation of a singlet N that mixes with nothing: with a 1x1 matrix the SPheno code of SARAH did not compile
+    ("Rank mismatch in argument 'mxn' (rank-1 and scalar)"). Written as conj[nR], SARAH gets it as nR."""
+    z2 = {"name": "Z2", "kind": "Z", "n": 2}
+    lone = lambda gen=1, **o: (lambda f: _sm_plus(z2, [{**f, "sarah": {**f["sarah"], **o}}],  # noqa: E731
+                                                  [("M_N", ["N", "N"])]))(_weyl("N", comp, {"Z2": 1}, gen))
+    m = lone()
+    t = render_model(m)
+    assert f"XNx -> {{{state}, conj[{state}]}}" in t and "ZNX" not in t and f"{{Nx, 1, {state}, 0" in t
+    assert m.fields["N"].sarah["components"] == comp                     # only SARAH's copy of the model changes
+    assert next(s for s in bsm_states(m) if s.get("dirac") == "XNx")["pdg"] == [1012]
+    assert "XNx" in render_spheno(m)
+    for other in (lone(gen=2), lone(unmixed=False)):                     # several states, or the option: with the matrix
+        assert f"{{{{{comp}}}, {{NX0, ZNX}}}}" in render_model(other)
+
+
+def test_lone_dirac_state_does_not_depend_on_the_order_of_the_fields():
+    m = _sm_plus(DARK, [_weyl("Xc", "conj[x0R]", {"D": -1}, 1), _weyl("X", "x0L", {"D": 1}, 1)], [("M_X", ["Xc", "X"])])
+    assert "-> {x0L, x0R}" in render_model(m)

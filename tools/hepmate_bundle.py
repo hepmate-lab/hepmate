@@ -35,7 +35,7 @@ DEFAULT_MAX_FILE_KB = 500
 INCLUDE_EXTENSIONS = {".py", ".yaml", ".yml", ".json", ".md", ".tex", ".toml", ".cfg", ".txt", ".cff", ".ini",
                       ".sh", ".ps1", ".m", ".wl"}
 INCLUDE_NAMES = {"CLAUDE.md", "AGENTS.md", "LICENSE", ".gitignore", "Makefile"}
-INCLUDE_PREFIXES = (".claude/skills/", ".claude/settings.json", "tests/data/")   # test fixtures without a text extension
+INCLUDE_PREFIXES = (".claude/skills/", ".claude/agents/", ".claude/settings.json", "tests/data/")   # test fixtures without a text extension
 
 # Never bundled (fnmatch patterns on the POSIX relative path; '*' also matches '/').
 EXCLUDE_PATTERNS = [

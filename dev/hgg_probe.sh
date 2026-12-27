@@ -1,6 +1,6 @@
 #!/bin/bash
 # Probe of the known limitation spheno.hgg (16 Dec 2026): in the Scotogenic example SPheno's effective hgg coupling
-# (HiggsCouplingsBosons, 25 21 21) is 1.023 although eta has no colour. This script collects, without changing any
+# (HiggsCouplingsBosons, 25 21 21) is 1.023 although eta has no color. This script collects, without changing any
 # program:
 #   1. the code that SARAH wrote for SPheno where the effective couplings and the gg/gamma gamma widths are computed
 #      (grep of the generated module and of SPheno's own sources, and copies of the files that set them);

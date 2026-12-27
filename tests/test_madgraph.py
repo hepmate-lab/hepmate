@@ -210,7 +210,7 @@ def test_rejected_card_is_a_failure(setup, monkeypatch):
     res.mkdir(parents=True)
     card = res / "param_card.dat"
     mg_dir = ws / "tools" / "MG5"
-    mg.write_param_card(setup["spc1l"], card)                     # unsanitised, thanks to the patch
+    mg.write_param_card(setup["spc1l"], card)                     # unsanitized, thanks to the patch
     script = res / "run.mg5"
     script.write_text(script_text("ScotogenicHM", "p p > etr etp", (res / "proc").resolve(), card.resolve()), encoding="utf-8")
     (mg_dir / "models" / "ScotogenicHM").mkdir(parents=True, exist_ok=True)

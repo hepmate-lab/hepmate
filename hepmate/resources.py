@@ -1,12 +1,13 @@
 """Where the files that are not Python code live: the agent instructions, the skills, the docs and the examples.
 
 In a checkout of the repository they are where they always were (``CLAUDE.md``, ``AGENTS.md``,
-``.claude/skills/``, ``.claude/settings.json``, ``docs/``, ``examples/``), and that copy is the one used, so editing
+``.claude/skills/``, ``.claude/agents/``, ``.claude/settings.json``, ``docs/``, ``examples/``), and that copy is the one used, so editing
 the repository changes what the assistant reads. An installed HEPmate (``pip``/``uv tool install``) has no
 repository: the build puts a copy of the same files in ``hepmate/_shared/`` inside the package (see
 ``pyproject.toml``), with these names:
 
-    _shared/CLAUDE.md, _shared/AGENTS.md, _shared/skills/<name>/SKILL.md, _shared/claude-settings.json,
+    _shared/CLAUDE.md, _shared/AGENTS.md, _shared/skills/<name>/SKILL.md, _shared/agents/<name>.md,
+    _shared/claude-settings.json,
     _shared/docs/..., _shared/examples/*.yaml
 """
 from pathlib import Path
@@ -19,6 +20,7 @@ _IN_CHECKOUT = {
     "CLAUDE.md": "CLAUDE.md",
     "AGENTS.md": "AGENTS.md",
     "skills": ".claude/skills",
+    "agents": ".claude/agents",
     "claude-settings.json": ".claude/settings.json",
     "docs": "docs",
     "examples": "examples",

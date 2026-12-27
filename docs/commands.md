@@ -39,6 +39,7 @@ Subcommands (hepmate COMMAND --help for each):
   the assistant: chat, ui, aptitude
   the work folder and the programs: init, doctor, selftest, get, clean, reset, migrate
   installation: install, update, uninstall
+hepmate --version (or -v): the version and where this HEPmate comes from
 
 positional arguments:
   spec                  YAML file with the model
@@ -416,7 +417,7 @@ usage: hepmate flavio [-h] [--obs OBSERVABLE] [--runner {dsixtools,wilson}] [--l
                       [--python PYTHON] [--workspace WORKSPACE]
                       spec
 
-Flavour observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'):
+Flavor observables with flavio from the SMEFT Wilson coefficients (computed by 'matchete'):
 DsixTools runs the SMEFT, matches onto the LEFT and runs it to the scale of each observable, and
 flavio computes the observables (with --runner wilson, flavio's library wilson does the running
 and the matching)
@@ -454,7 +455,7 @@ usage: hepmate smelli [-h] [--include SECTOR] [--exclude SECTOR] [--fix-ckm] [--
                       [--points NAME,NAME,...] [--recycle-after N] [--workspace WORKSPACE]
                       spec
 
-Global likelihood of the flavour and electroweak data versus the SM (smelli) for the SMEFT Wilson
+Global likelihood of the flavor and electroweak data versus the SM (smelli) for the SMEFT Wilson
 coefficients computed by 'matchete'. It may take several minutes
 
 positional arguments:
@@ -491,7 +492,7 @@ usage: hepmate sym2int [-h] [--max-dim MAX_DIM] [--timeout TIMEOUT]
 The operators allowed by the symmetries of the model, with Sym2Int (and GroupMath): up to
 dimension 4 compared with those of the checks, with the allowed terms the Lagrangian lacks; with
 --max-dim above 4, also the list of the operators of higher dimension. Also the number of
-parameters of each operator, flavour included
+parameters of each operator, flavor included
 
 positional arguments:
   spec                  YAML file with the model
@@ -775,7 +776,7 @@ options:
                         de (differential evolution, global, def.) or nelder-mead (local)
   --max-evals MAX_EVALS
                         maximum number of evaluations of the chain (def.: 300)
-  --seed SEED           seed of the optimiser (def.: 1)
+  --seed SEED           seed of the optimizer (def.: 1)
   --stages STAGES       what to compute at each point: spheno, micromegas, smelli (def.:
                         fit.stages or spheno; smelli is added when the likelihood uses it)
   --set BLOCK.i[.j]=value
@@ -885,7 +886,7 @@ options:
   --y NAME=min:max[:log]
                         parameter on the y axis (def.: profile.y of the YAML)
   --param NAME=min:max[:log]
-                        other parameter to minimise chi2 over at every node (repeatable; def.:
+                        other parameter to minimize chi2 over at every node (repeatable; def.:
                         profile.params of the YAML, or none: the other parameters keep the values
                         of the point)
   --grid GRID           nodes per axis, N or NXxNY (def.: profile.grid of the YAML, or 12)
@@ -994,7 +995,7 @@ usage: hepmate plot [-h] [--x X] [--y Y] [--color COLOR] [--hist COLUMN] [--bins
                     [--figures [NAME ...]] [--json] [--workspace WORKSPACE]
                     spec [label]
 
-Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with colour, a
+Plot of a scan, a fit or a profile (PNG; PDF or SVG with --out): x-y scatter with color, a
 histogram, the regions of a plane (--contours) or a corner plot (--corner); --figures draws the
 figures of the plots: block of the YAML
 
@@ -1008,13 +1009,13 @@ options:
   --x X                 column for the x axis (a scanned entry or an observable, e.g. MINPAR.5,
                         m(etR))
   --y Y                 column for the y axis, e.g. BR(mu->egamma), omega_h2
-  --color COLOR         column for the colour of the points, e.g. omega_h2 or chi2
+  --color COLOR         column for the color of the points, e.g. omega_h2 or chi2
   --hist COLUMN         histogram of a column instead of an x-y plot
   --bins BINS           number of bins: histogram (def. 30), --contours on a scan or fit (def.
                         20), --corner (def. 15)
   --logx                logarithmic x axis
   --logy                logarithmic y axis
-  --logc                logarithmic colour scale
+  --logc                logarithmic color scale
   --where COLUMN<value  keep only the points that satisfy the condition (repeatable; <, <=, >, >=,
                         ==, !=)
   --allowed             keep only the points that satisfy the limits and Gaussian data of the
@@ -1039,7 +1040,7 @@ options:
                         the corners of the cells (default of --style paper)
   --no-smooth           with --contours: draw the contours on the triangles of the nodes (default
                         of --style diagnostic)
-  --iso COLUMN[=v1,v2]  with --contours: labelled iso-lines of a column of the nodes, e.g.
+  --iso COLUMN[=v1,v2]  with --contours: labeled iso-lines of a column of the nodes, e.g.
                         'flavio:BR(mu->egamma)=1e-14,1e-13' or 'm(etR)' (automatic levels);
                         repeatable
   --mark POINT[;x=..;y=..;label=..]
@@ -1065,7 +1066,7 @@ options:
   --xlabel XLABEL       axis label as LaTeX (mathtext), e.g. M_N; def.: labels: of the YAML, then
                         automatic
   --ylabel YLABEL       label of the y axis (as --xlabel)
-  --clabel CLABEL       label of the colour bar (as --xlabel)
+  --clabel CLABEL       label of the color bar (as --xlabel)
   --usetex              draw the text with your LaTeX installation (slower; def.: matplotlib's own
                         mathtext)
   --out OUT             output file, PNG, PDF or SVG (def.: plots/ folder of the scan, fit or
@@ -1131,7 +1132,7 @@ options:
                         work folder (def.: searched upwards from the current folder)
   --model MODEL         configured model to use (def.: 'assistant: model:' in workspace.yaml, or
                         the default)
-  -m, --message MESSAGE
+  -m MESSAGE, --message MESSAGE
                         send one message, print the answer and exit
   --wait WAIT           seconds a command may run before it continues in the background (def. 60)
   --max-steps MAX_STEPS
@@ -1179,8 +1180,8 @@ examples:
 
 ```
 usage: hepmate ui [-h] [--workspace WORKSPACE] [--model MODEL] [--port PORT] [--no-browser]
-                  [--wait WAIT] [--max-steps MAX_STEPS] [--log [FILE]] [--install-launcher |
-                  --remove-launcher]
+                  [--wait WAIT] [--max-steps MAX_STEPS] [--log [FILE]]
+                  [--install-launcher | --remove-launcher | --set-password | --remove-password]
 
 The HEPmate assistant in your web browser (a local app built with Gradio). It uses the language
 models configured with hepmate chat --add.
@@ -1203,6 +1204,9 @@ options:
                         Applications on macOS), to start this work folder without a terminal; with
                         --model, that model
   --remove-launcher     remove that entry of the menu
+  --set-password        choose a password that the app will ask for in the browser (typed here,
+                        not shown; only a hash is stored)
+  --remove-password     stop asking for that password
 ```
 
 <a id="hepmate-aptitude"></a>
@@ -1344,7 +1348,7 @@ Downloads a physics program (SARAH, SPheno, micrOMEGAs, MadGraph, Matchete, Dsix
 wilson and smelli, HiggsTools, Z'-explorer, Sym2Int with GroupMath) and adds it to the work
 folder. It lists the versions on the program's site and asks which one, shows where it comes from,
 where it goes and its size, and asks before downloading. Nothing is installed in the system and
-nothing runs as administrator; Mathematica is never downloaded (it needs your licence).
+nothing runs as administrator; Mathematica is never downloaded (it needs your license).
 
 positional arguments:
   program               sarah, spheno, micromegas, madgraph, matchete, dsixtools, flavio,

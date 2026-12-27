@@ -6,7 +6,7 @@ numerically in Mathematica. hepmate predicts the same numbers independently:
 
 * masses: from the bilinear terms of the YAML with the Higgs at its VEV;
 * gauge vertices: from SU(2) x U(1) alone (photon: eQ; Z: g2 (T3 - Q sW^2)/cW;
-  W: g2/sqrt(2) sqrt((j+m)(j-m+1))) -- they test the tensor normalisation and phases and
+  W: g2/sqrt(2) sqrt((j+m)(j-m+1))) -- they test the tensor normalization and phases and
   the kinetic term (e.g. the factor 1/2 of a real multiplet);
 * quartics: from the contractions of the YAML (contractions.py) -- they test how the
   explicit epsTensor/Delta products are read by SARAH.

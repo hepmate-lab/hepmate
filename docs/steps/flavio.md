@@ -1,6 +1,6 @@
 # flavio
 
-Flavour observables with `flavio`, from the SMEFT Wilson coefficients computed by `matchete`: lepton-flavour
+Flavor observables with `flavio`, from the SMEFT Wilson coefficients computed by `matchete`: lepton-flavor
 violation (μ→eγ, μ→3e, μ–e conversion, τ decays) by default, any other flavio observable on request, each with its
 SM prediction and the ratio to it.
 
@@ -57,17 +57,17 @@ the work folder needs DsixTools and wolframscript):
   with no SM part, only the coefficients of the LEFT of those sectors are passed to flavio, and no SM run is made:
   one run of DsixTools per point instead of two (`no_sm_sectors` in the summary; a line says so in scans). The
   sectors (`dsixtools.no_sm_sectors`):
-  - **lepton-flavour violation**: a muon or a tau that decays or converts with no neutrino in the final state (μ→eγ,
-    μ→3e, μ–e conversion, τ→3μ, τ→μγ, τ→φμ), or a meson that decays to two charged leptons of different flavour
+  - **lepton-flavor violation**: a muon or a tau that decays or converts with no neutrino in the final state (μ→eγ,
+    μ→3e, μ–e conversion, τ→3μ, τ→μγ, τ→φμ), or a meson that decays to two charged leptons of different flavor
     (K_L→eμ, B→Kμτ, B_s→eμ, J/ψ→eτ, Υ→μτγ): 387 observables of flavio 2.7. Decays of the Z (Z→eμ) are not counted:
-    flavio computes them from the SMEFT. The coefficients (`dsixtools.lfv_coefficient`): the lepton flavours of the
+    flavio computes them from the SMEFT. The coefficients (`dsixtools.lfv_coefficient`): the lepton flavors of the
     barred fields differ from those of the others, charged leptons and neutrinos counted together (834 of the 2257 of
     the WCxf JMS basis);
   - **baryon-number violation** (proton and neutron decays) and **lepton-number violation** (two charged leptons of
     the same charge, neutrinoless double beta decay): flavio 2.7 has no such observable, so this never happens yet;
     their coefficients in the JMS basis are the ones with ΔB = ΔL = 1 (`SduuLL`, `SuddLL`, ...).
 
-  The default observables of `hepmate flavio` are all lepton-flavour violation. With any other observable in the
+  The default observables of `hepmate flavio` are all lepton-flavor violation. With any other observable in the
   list, everything is as above.
 - **Full precision.** DsixTools' own exports print 7 significant digits (6 decimals for a number above 10⁻⁵ in fixed
   notation), too few for that subtraction: the kernel writes the WCxf files itself, built as `LEFTrunnerExport["JSON",
@@ -81,11 +81,11 @@ keeps `--runner wilson`: its stored values were computed so.
 ## The runner wilson
 
 The coefficients are renamed to the WCxf Warsaw basis (those Matchete gives as redundant by hermiticity or
-symmetry are dropped; the Weinberg operator and the shifts of renormalisable couplings are not passed on)
+symmetry are dropped; the Weinberg operator and the shifts of renormalizable couplings are not passed on)
 and `wilson` runs the SMEFT, matches onto the WET and translates to the flavio basis. By default it
 computes BR(μ→eγ), BR(μ→3e), CR(μ→e) in Al and Au and the tau LFV modes.
 
-Symmetry factors: Matchete sums over all flavour indices, so equivalent index orderings of the same operator
+Symmetry factors: Matchete sums over all flavor indices, so equivalent index orderings of the same operator
 (e.g. `ll` 2223 and 2322) each carry the full coefficient; WCxf lists the operator once, with the sum. The export
 multiplies by the number of equivalent orderings (`ll`, `qq1`, `qq3`, `uu`, `dd`: interchange of the currents;
 `ee`: also Fierz; `qque`: first two indices) and then checks with `wilson` that the rebuilt symmetric arrays give

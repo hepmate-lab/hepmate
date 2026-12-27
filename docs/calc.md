@@ -2,7 +2,7 @@
 
 The physics results of HEPmate come from the programs of the chain. Around them there is often a calculation to
 do: an input to prepare (a unit conversion, a coupling fixed by a relation, a loop integral, a Yukawa matrix from a
-parametrisation) or outputs to work on (a ratio, a difference, a comparison with a limit). `hepmate calc` does it in
+parametrization) or outputs to work on (a ratio, a difference, a comparison with a limit). `hepmate calc` does it in
 the code, so that neither you nor an assistant has to do it by hand, and shows exactly what was computed.
 
 > **Ask the assistant:** "What is BR(μ→eγ) of the base point divided by the MEG II limit of 1.5·10⁻¹³?"\
@@ -51,7 +51,7 @@ error (`error` in the JSON).
 | collections | `sum`, `prod`, `min`, `max`, `len`, `range`, `isclose(a, b, rtol=1e-9)` |
 | special | `li2(z)`, `polylog(n, z)`, `zeta(s)` (mpmath, complex arguments), `gamma`, `loggamma`, `beta`, `erf`, `erfc`, `besselj(n, x)`, `bessely`, `besseli`, `besselk` |
 | arrays | `array([[...]])`, `zeros(n, m)`, `identity(n)`, `diag`, `transpose`, `dagger`, `trace`, `dot`, `outer`, `kron`, `norm` |
-| linear algebra | `det`, `inv`, `eigvals`, `eigvalsh`, `eig` and `eigh` (values, vectors), `svd` (U, s, Vh), `takagi(M)` (masses ≥ 0 and U with $U^T M\, U = \mathrm{diag}(\text{masses})$: the factorisation HEPmate uses for Majorana masses), `sqrtm`, `expm`, `logm` |
+| linear algebra | `det`, `inv`, `eigvals`, `eigvalsh`, `eig` and `eigh` (values, vectors), `svd` (U, s, Vh), `takagi(M)` (masses ≥ 0 and U with $U^T M\, U = \mathrm{diag}(\text{masses})$: the factorization HEPmate uses for Majorana masses), `sqrtm`, `expm`, `logm` |
 | integrals | `integrate(f, [a, b])`; `integrate(f, [a, b], [c, d], ...)` for f(x, y, ...), where the bounds of an inner variable may be functions of the outer ones (`[0, lambda x: 1 - x]` for the Feynman simplex); infinite bounds (`inf`); complex integrands (real and imaginary parts apart); options `points=[...]` (difficult points of the outer variable), `epsrel` (10⁻¹⁰), `epsabs` (10⁻¹³), `limit` (200 subintervals) |
 | roots | `findroot(f, a, b)` (a sign change in [a, b], Brent's method), `findroot(f, x0)` (secant method from x0) |
 | one loop | `A0(m2, mu2)`, `B0(p2, m1s, m2s, mu2)`, `C0(p1s, p2s, p3s, m1s, m2s, m3s)`: see below |

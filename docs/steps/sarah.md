@@ -20,7 +20,7 @@ python -m hepmate sarah model.yaml --run ufo                        # MakeUFO[],
 python -m hepmate sarah model.yaml --run check validate             # tree-level validation, seconds
 ```
 
-## Behaviour
+## Behavior
 
 - If the model fails the checks (anomalies, invariance, wrong SU(2) contractions), nothing is generated.
   Before generating, the missing allowed terms and the dark symmetries are shown; `--strict` refuses to

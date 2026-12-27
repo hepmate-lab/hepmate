@@ -39,7 +39,7 @@ fields:
 
 lagrangian:
   # L = -(sum of terms [x factor]); in SARAH the order of the fields fixes the pairing
-  # of contractions and the order of the flavour indices.
+  # of contractions and the order of the flavor indices.
   - {coupling: mH2,    fields: ["H*", "H"]}
   - {coupling: mPhi2,  fields: ["Phi", "Phi*"]}
   - {coupling: mChi2,  fields: ["Chi", "Chi*"]}

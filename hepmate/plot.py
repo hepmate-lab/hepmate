@@ -1,5 +1,5 @@
 """Plots of a scan, a fit or a profile (matplotlib; PNG, or PDF/SVG by the extension of the file):
-x-y scatter coloured by a third column, histograms, the regions of a plane (``make_plane_plot``) and the
+x-y scatter colored by a third column, histograms, the regions of a plane (``make_plane_plot``) and the
 corner plot of a profile likelihood (``make_corner``).
 
 The table is the ``points.jsonl`` of a scan or a profile or the ``history.jsonl`` of a fit, so the same
@@ -307,19 +307,56 @@ _UNICODE_MATH = {"σ": r"\sigma", "Δ": r"\Delta", "χ": r"\chi", "²": r"^2", "
                  "≥": r"\geq", "×": r"\times", "μ": r"\mu", "η": r"\eta", "τ": r"\tau", "γ": r"\gamma"}
 
 
+# ASCII characters that cmr10 (and LaTeX's own text font) has at other places: outside $...$ "<" is printed as an
+# inverted exclamation mark, ">" as an inverted question mark, "_" as a dot, "{", "|" as dashes, "}" as an accent, "\\" as
+# a quote
+_ASCII_MATH = {"->": r"\to", "<=": r"\leq", ">=": r"\geq", "<": "<", ">": ">", "|": "|", "_": r"\_", "{": r"\{", "}": r"\}",
+               "\\": r"\backslash", "~": r"\sim"}
+_MATH_PART = re.compile(r"((?<!\\)\$(?:\\.|[^$\\])+\$)")
+_PLAIN_TOKEN = re.compile("[" + "".join(_UNICODE_MATH) + r"]+|\\\$|\$|->|<=|>=|[<>|_{}\\~]")
+_TEX_TOKEN = re.compile("[" + "".join(_UNICODE_MATH) + r"]+|\\[A-Za-z]+|\\.|\$|->|<=|>=|[<>|_{}\\~%#&^]")
+
+
 def _txt(s):
-    """Text for the current style. The Computer Modern font of the paper style has no Greek letters outside
-    math, so in that style σ, Δ, χ², · ... outside $...$ become mathtext."""
-    if s is None or _state["style"] != "paper" or _state.get("usetex"):
+    """Text for the current style. The Computer Modern font of the paper style and LaTeX (``usetex``) print some
+    characters outside math as others (< > | _ { } \\) or not at all (σ, Δ, χ², · ...): outside $...$ they become
+    mathtext; a pair of straight double quotes becomes curly. With ``usetex`` the characters that LaTeX reads as
+    commands (% # & ^) are escaped too; a text with a backslash is taken as LaTeX of the user, so its { } ~ stay."""
+    tex = bool(_state.get("usetex"))
+    if s is None or (_state["style"] != "paper" and not tex):
         return s
-    parts = re.split(r"(\$[^$]*\$)", str(s))
+    parts = _MATH_PART.split(str(s))                     # text, math, text, ...
+    latex = tex and any("\\" in p for p in parts[::2])
+    quotes = sum(p.count('"') for p in parts[::2])
+    seen = 0
+
+    def token(m):
+        c = m.group(0)
+        if c[0] in _UNICODE_MATH:
+            return "$" + "".join(_UNICODE_MATH[x] + " " for x in c).strip() + "$"
+        if c == "$":                                      # without its pair: a dollar sign
+            return r"\$"
+        if len(c) > 1 and c[0] == "\\":                    # an escaped character or a command
+            return c
+        if latex and c in "{}~":
+            return c
+        if c == "^":
+            return r"\^{}"
+        if c in "%#&":
+            return "\\" + c
+        return "$" + _ASCII_MATH[c] + "$"
+
     out = []
-    for part in parts:
-        if part.startswith("$") and part.endswith("$") and len(part) > 1:
+    for k, part in enumerate(parts):
+        if k % 2:
             out.append(part)
             continue
-        out.append(re.sub("[" + "".join(_UNICODE_MATH) + "]+",
-                          lambda m: "$" + "".join(_UNICODE_MATH[c] + " " for c in m.group(0)).strip() + "$", part))
+        part = (_TEX_TOKEN if tex else _PLAIN_TOKEN).sub(token, part)
+        if quotes and quotes % 2 == 0:
+            for _ in range(part.count('"')):
+                part = part.replace('"', "''" if seen % 2 else "``", 1)
+                seen += 1
+        out.append(part)
     return "".join(out)
 
 
@@ -490,9 +527,14 @@ CURVE_COLORS = ["#111111", "#6c3fa0", "#b8860b", "#2c3e50"]
 CURVE_STYLES = ["-", "--", "-.", ":"]
 
 
-def _draw_curves(ax, curves):
+SHADE_ALPHA = 0.15                                         # the side that a curve excludes (also in data/figure_script.py)
+SHADE_Z = 1.5                                              # on a plane: over the regions (1), under contours and zones (2)
+SHADE_Z_POINTS = 0.5                                       # scatter plot: under the points (1), whose color is a value
+
+
+def _draw_curves(ax, curves, shade_z=SHADE_Z):
     """Curves of the user (limits from papers, for instance) on the axes as they are; they never move the frame
-    set by the points. Returns legend handles."""
+    set by the points. ``shade_z`` is the zorder of the shading of the excluded side. Returns legend handles."""
     import numpy as np
     from matplotlib.lines import Line2D
     handles = []
@@ -505,7 +547,7 @@ def _draw_curves(ax, curves):
         if c.get("shade") in ("above", "below"):
             ok = np.isfinite(x) & np.isfinite(y)
             edge = yl[1] if c["shade"] == "above" else yl[0]
-            ax.fill_between(x[ok], y[ok], edge, color=col, alpha=0.10, lw=0, zorder=0.5)
+            ax.fill_between(x[ok], y[ok], edge, color=col, alpha=SHADE_ALPHA, lw=0, zorder=shade_z)
         handles.append(Line2D([], [], color=col, ls=ls, lw=1.3,
                               label=_txt(c.get("label") or Path(c["file"]).stem)))
     ax.set_xlim(xl)
@@ -518,7 +560,7 @@ def make_plot(rows, out, x=None, y=None, color=None, logx=False, logy=False, log
               bins=30, limits=(), title=None, labels=None, usetex=False, style="diagnostic", width=None,
               legend=None, curves=()):
     """Write a PNG (or PDF/SVG). ``limits`` are Datum objects of the user drawn as lines on axes named after
-    them; ``curves`` are read curves (``read_curve``) drawn as labelled lines."""
+    them; ``curves`` are read curves (``read_curve``) drawn as labeled lines."""
     if not rows:
         raise ValueError(tr("No points to plot after the selection"))
     if hist:
@@ -599,7 +641,7 @@ def _make_plot(plt, rows, out, x, y, color, logx, logy, logc, hist, bins, limits
             (ax.axvspan if where == "x" else ax.axhspan)(lo, hi, color="crimson", alpha=0.12, lw=0)
         handles.append(Line2D([], [], color="crimson", ls="--", lw=1, label=_txt(datum_legend(d, labels))))
     if curves:
-        handles += _draw_curves(ax, curves)
+        handles += _draw_curves(ax, curves, SHADE_Z_POINTS)
     if title and not (paper and title is True):
         ax.set_title(_txt(title), fontsize=None if paper else 10)
     if not paper:
@@ -614,7 +656,7 @@ def _make_plot(plt, rows, out, x, y, color, logx, logy, logc, hist, bins, limits
 
 # --------------------------------------------------------------------------- regions on a plane
 # One hue for the regions (darker = closer to the best fit); the edges of the individual data use other
-# hues and line styles and are named in the legend, so that colour is never the only cue.
+# hues and line styles and are named in the legend, so that color is never the only cue.
 REGION_FILL = ["#2a78d6", "#7fb0ea", "#cfe0f6"]            # 1, 2, 3 sigma
 REGION_EDGE = "#1f5fae"
 REGION_TINT = "#e2ecf9"                                     # the faint 1 sigma region when the levels are lines
@@ -625,7 +667,7 @@ FAILED = "#b5524a"
 HB_EXCLUDED = "#5b6fa8"                                     # excluded by HiggsBounds (a veto, see likelihood.py)
 ZP_EXCLUDED = "#9a5b8e"                                     # excluded by the Z' searches of Z'-explorer (a veto)
 ZP_NO_VERDICT = "#8c7a52"                                   # Z'-explorer gave no verdict (outside its tables, ...)
-# the zones without a chi2 or vetoed are filled with a light tint of their colour (hatching until 12 Dec 2026)
+# the zones without a chi2 or vetoed are filled with a light tint of their color (hatching until 12 Dec 2026)
 ZONE_FILL = {INVALID: "#e7e6e2", FAILED: "#f3d4cf", HB_EXCLUDED: "#d9def0", ZP_EXCLUDED: "#eedbea",
              ZP_NO_VERDICT: "#efe8d6"}
 ZONE_NAMES = {INVALID: "zone:eft", FAILED: "zone:failed", HB_EXCLUDED: "zone:higgsbounds", ZP_EXCLUDED: "zone:zprime",
@@ -638,12 +680,12 @@ ISO_STYLES = ["--", "-.", ":", (0, (5, 1, 1, 1))]
 
 
 def datum_legend(d, custom=None):
-    """Legend text of the edge of a datum: 'obs: within 1 sigma' or 'obs < 1.5e-13 (90% CL)'."""
+    """Legend text of the edge of a datum: 'obs: within 1 sigma' or 'obs < 1.5 x 10^-13 (90% CL)'."""
     name = label_for(d.observable, custom)
     if d.kind == "gauss":
         return tr("{0}: within 1 sigma", name)
     sign = "<" if d.kind == "upper" else ">"
-    what = tr("limit curve") if d.curve is not None else f"{d.target:.3g}"
+    what = tr("limit curve") if d.curve is not None else _tick(float(f"{d.target:.3g}"))
     return f"{name} {sign} {what}" + (f" ({100 * d.cl:.4g}% CL)" if d.cl is not None else "")
 
 
@@ -675,9 +717,17 @@ def _log_ticks(axis, lo, hi):
     axis.set_minor_formatter(NullFormatter())
 
 
+def _ticks_inside(ticks, nodes, log):
+    """The ticks between the first and the last node, those at the two ends included: a node at 10^7 may be stored as
+    10000000.000000002, which left its tick out of the exported figure."""
+    lo, hi = float(min(nodes)), float(max(nodes))
+    tol = {"rel_tol": 1e-9} if log else {"rel_tol": 0.0, "abs_tol": 1e-9 * (hi - lo)}
+    return [float(v) for v in ticks if lo <= v <= hi or math.isclose(v, lo, **tol) or math.isclose(v, hi, **tol)]
+
+
 def _zone_border_strip(ax, mtri, X, Y, tri, z, other, color):
     """Fill the half cell between the 0.5 line of z (1 at nodes without chi2 of one kind, 0 elsewhere) and the
-    nodes with chi2. The coloured regions only fill triangles whose three nodes have chi2, so without this the
+    nodes with chi2. The colored regions only fill triangles whose three nodes have chi2, so without this the
     strip would stay white and read as 'excluded'. Triangles that touch a node of the other kind are left to the
     0.5 lines of both kinds."""
     import numpy as np
@@ -783,7 +833,7 @@ class _Fine:
 
     def _calm(self, G):
         """A Gaussian of a third of a cell over the interpolated field (NaN kept): the cubic interpolant follows
-        the noise of the values at the nodes (a flavio prediction, a minimised chi2) with wiggles smaller than a
+        the noise of the values at the nodes (a flavio prediction, a minimized chi2) with wiggles smaller than a
         cell, below the resolution of the run."""
         import numpy as np
         from scipy.ndimage import gaussian_filter
@@ -858,7 +908,7 @@ def _label_spots(ax, cs, k):
         c = 1 if np.ptp(f[:, 1]) >= np.ptp(f[:, 0]) else 0
         lo, hi = float(f[:, c].min()), float(f[:, c].max())
         if hi - lo < 0.3:
-            # a short piece: a label written along it would cut most of it away; it stays unlabelled
+            # a short piece: a label written along it would cut most of it away; it stays unlabeled
             continue
         t = min(max(target, lo + 0.12, 0.15), hi - 0.12, 0.85)
         i = int(np.argmin(np.abs(f[:, c] - t)))
@@ -868,7 +918,7 @@ def _label_spots(ax, cs, k):
 
 def _upright(texts):
     """The labels of iso-lines read the same way: a near-vertical one from bottom to top (matplotlib turns each by the
-    direction of its piece of line, so that two neighbours can read in opposite senses), and a thin white halo, so
+    direction of its piece of line, so that two neighbors can read in opposite senses), and a thin white halo, so
     that a line of another family that crosses a label does not cut it."""
     from matplotlib import patheffects
     for t in texts or []:
@@ -889,7 +939,7 @@ def _write_labels(ax):
 
 
 def _draw_iso(ax, mtri, X, Y, tri, iso, k, labels, report, fine=None):
-    """Labelled iso-lines of a column stored at the nodes (an observable, a mass, a coupling)."""
+    """Labeled iso-lines of a column stored at the nodes (an observable, a mass, a coupling)."""
     import numpy as np
     from matplotlib.lines import Line2D
     V = np.array(iso["values"], float)
@@ -983,13 +1033,13 @@ def make_plane_plot(pts, out, data=(), best=None, chi2_ref=None, levels=None, la
 
     Filled: chi2 - chi2_ref below the Δχ² of 1, 2 and 3 sigma for two parameters (outside, the model is
     excluded at that level); with ``fill=False`` the same contours as solid, dashed and dotted lines (the default of
-    the paper style; ``fill=None`` lets the style decide). Light grey: where the EFT is not valid (no chi2); light
+    the paper style; ``fill=None`` lets the style decide). Light gray: where the EFT is not valid (no chi2); light
     red, blue, purple: where the chain failed, HiggsBounds or the Z' searches veto. ``smooth`` (default: the paper
     style) draws every contour from a fine grid (``_Fine``) instead of the triangles of the nodes. Lines: where each datum of the user alone sits at its edge
     (+-1 sigma, or the limit). Star: best fit. The points are triangulated in the unit square of the plane, so
     the refined nodes of an adaptive profile are used as they are.
 
-    Layers: ``iso`` [{'column', 'levels' (None: automatic), 'values' (one per point), 'label'}] labelled
+    Layers: ``iso`` [{'column', 'levels' (None: automatic), 'values' (one per point), 'label'}] labeled
     iso-lines of a column; ``marks`` [{'name', 'x', 'y', 'label'}] named points; ``overlays`` [{'label', 'pts',
     'chi2_ref'}] the contours of other profiles of the same plane, as lines; ``curves`` curves of the user
     (``read_curve``). ``report`` (a dict) receives what each layer drew.
@@ -1134,7 +1184,7 @@ def _plane(plt, pts, out, data, best, chi2_ref, levels, labels, title, show_edge
     lw_lines = 1.1 if paper else 1.4
     if nodes_only:
         # no triangle has chi2 at its three corners (e.g. one column of nodes between vetoed or failed ones):
-        # the nodes with chi2 are drawn as squares in the colour of their band, nothing is contoured
+        # the nodes with chi2 are drawn as squares in the color of their band, nothing is contoured
         report["regions"] = "nodes_only"
         ok = np.isfinite(D)
         band = np.searchsorted([v for _, v in lv_sorted], D[ok], side="left")
@@ -1240,7 +1290,7 @@ def _plane(plt, pts, out, data, best, chi2_ref, levels, labels, title, show_edge
             else:
                 inside = (lo >= -1.0 and hi <= 1.0) if d.kind == "gauss" else hi <= 0.0
                 drawn.append({"observable": d.observable, "edge": "inside_everywhere" if inside else "outside_everywhere"})
-    # other profiles of the same plane: their contours as lines, one colour each
+    # other profiles of the same plane: their contours as lines, one color each
     report["overlays"] = []
     for k, ov in enumerate(overlays):
         col = OVERLAY_COLORS[k % len(OVERLAY_COLORS)]
@@ -1303,15 +1353,13 @@ def _plane(plt, pts, out, data, best, chi2_ref, levels, labels, title, show_edge
     _legend(fig, ax, handles, legend, style)
     r = _state.get("rec")
     if r is not None:
+        xt, yt = (_ticks_inside(ax.get_xticks(), X, pts.get("logx")), _ticks_inside(ax.get_yticks(), Y, pts.get("logy")))
         r.axes = {"figsize": list(fig.get_size_inches()), "xlabel": ax.get_xlabel(), "ylabel": ax.get_ylabel(),
                   "title": ax.get_title() or None, "logx": bool(pts.get("logx")), "logy": bool(pts.get("logy")),
                   "xlim": list(ax.get_xlim()), "ylim": list(ax.get_ylim()), "legend": legend,
-                  "xticks": [float(v) for v in ax.get_xticks() if X.min() <= v <= X.max()],
-                  "yticks": [float(v) for v in ax.get_yticks() if Y.min() <= v <= Y.max()],
-                  "xticklabels": [_tick(v) for v in ax.get_xticks() if X.min() <= v <= X.max()],
-                  "yticklabels": [_tick(v) for v in ax.get_yticks() if Y.min() <= v <= Y.max()],
-                  "xminor": [float(v) for v in ax.get_xticks(minor=True) if X.min() <= v <= X.max()],
-                  "yminor": [float(v) for v in ax.get_yticks(minor=True) if Y.min() <= v <= Y.max()]}
+                  "xticks": xt, "yticks": yt, "xticklabels": [_tick(v) for v in xt], "yticklabels": [_tick(v) for v in yt],
+                  "xminor": _ticks_inside(ax.get_xticks(minor=True), X, pts.get("logx")),
+                  "yminor": _ticks_inside(ax.get_yticks(minor=True), Y, pts.get("logy"))}
         r.legend = [_handle_spec(h) for h in handles]
     _save(fig, out)
     plt.close(fig)
@@ -1393,7 +1441,7 @@ def make_corner(grid, out, labels=None, title=None, usetex=False, style="diagnos
 
     Diagonal: Δχ² profiled over the other parameters (the lowest χ² of the points in each bin), with the
     levels of one parameter (1, 4, 9 for 1, 2, 3 sigma). Below it: each pair of parameters with the lowest χ²
-    per cell and the regions of two parameters (2.30, 6.18, 11.83). Light grey cells have no point; rose-tinted
+    per cell and the regions of two parameters (2.30, 6.18, 11.83). Light gray cells have no point; rose-tinted
     cells have points but no χ² (EFT not valid or the chain failed). Nothing is interpolated: with points from a
     coarse sampling, the lowest χ² of a bin is above the true profile and the regions come out smaller."""
     n = len(grid["params"])

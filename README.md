@@ -3,7 +3,7 @@
   <img alt="HEPmate" src="docs/assets/logo/hepmate-logo-light.svg" height="64">
 </picture>
 
-A toolbox for analysing beyond-the-Standard-Model (BSM) models, **designed to be used with an AI assistant**: you
+A toolbox for analyzing beyond-the-Standard-Model (BSM) models, **designed to be used with an AI assistant**: you
 ask in words, the assistant writes the model and runs HEPmate, and HEPmate computes. It works just as well **by hand**,
 from the command line. You describe a model once in a YAML file; HEPmate checks it and drives the usual chain of
 programs with it:
@@ -47,8 +47,9 @@ powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/hep
 
 `hepmate doctor` says which physics programs HEPmate finds; `hepmate init` adds the ones you already have to the
 work folder, and `hepmate get PROGRAM` downloads one (it asks which version and shows where it comes from first;
-Mathematica needs your licence and is never downloaded). The first time the app opens, a short guide sets up the
-language model, finds, adds or downloads the programs, and copies an example model. `hepmate update` and
+Mathematica needs your license and is never downloaded). The first time the app opens, a short guide sets up the
+language model, finds, adds or downloads the programs, and copies an example model. `hepmate --version` (or `-v`)
+says which HEPmate runs and where it comes from (a release, a local folder or a git checkout); `hepmate update` and
 `hepmate uninstall` do what they say.
 
 ## From a copy of the repository
@@ -93,7 +94,15 @@ If you use HEPmate in a scientific publication, please cite:
 Please also cite the programs that HEPmate drives, where much of the real work is done: `hepmate cite
 models/<name>.yaml` lists the references of those your model used (`--bibtex` gives BibTeX).
 
-Every release of HEPmate is archived on Zenodo. GitHub's "Cite this repository" button gives the entry of the paper, from [CITATION.cff](CITATION.cff).
+GitHub's "Cite this repository" button gives the entry of the paper, from [CITATION.cff](CITATION.cff). Every release
+of HEPmate is archived on Zenodo; this DOI always leads to the latest one:
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25380238.svg)](https://doi.org/10.5281/zenodo.25380238)
+
+## Author
+
+[Avelino Vicente](https://orcid.org/0000-0002-1137-4695), Instituto de Física Corpuscular (IFIC), CSIC-Universitat de
+València.
 
 ## License
 

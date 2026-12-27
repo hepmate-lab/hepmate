@@ -1,5 +1,5 @@
 """The roles of the SM fields come from SU(3)_c x SU(2)_L x U(1)_Y alone (16 Dec 2026): in gauged B-L the SM
-fermions carry B-L, and the checks recognised only H, so the agent of example 3 had to mark them with sm: true."""
+fermions carry B-L, and the checks recognized only H, so the agent of example 3 had to mark them with sm: true."""
 from pathlib import Path
 
 from hepmate import load_model

@@ -78,6 +78,22 @@ def test_reuse_and_restart(env):
     assert "matchete" in r3.calls and "sarah" in r3.calls
 
 
+def test_sarah_models_of_version_1_0_0_are_redone(env, monkeypatch):
+    """Version 1.0.0 had no salt for ``sarah`` and left some neutral states massless: ``all`` makes SARAH's files again and
+    runs what reads them; the EFT chain, which starts from the YAML, is reused."""
+    ws, model, name = env
+    with monkeypatch.context() as m:
+        m.delitem(pipeline.STAGE_SALT, "sarah")
+        go(env, Fake(ws, name))
+    r = Fake(ws, name)
+    s = go(env, r)
+    assert r.calls == ["report", "sarah", "spheno", "spheno_matchete", "micromegas"]
+    assert statuses(s)["matchete"] == statuses(s)["flavio"] == "reused"
+    r = Fake(ws, name)
+    go(env, r)
+    assert r.calls == ["report"]                                     # once
+
+
 def _rerun(env, tmp_path, text):
     ws, model, name = env
     spec2 = tmp_path / "changed.yaml"

@@ -64,7 +64,7 @@ results/<Model>/runs.json what each stage ran on, for hepmate status (see pipeli
 .hepmate-assistant/         outputs of the commands the assistant ran, backups of the files it edited, and for
                             hepmate ui its conversations and ui-settings.json (language, setup_done)
 .hepmate-install.json       what hepmate install wrote here, with hashes (see install)
-CLAUDE.md, .claude/         for Claude Code, and AGENTS.md, .agents/ for Codex, with docs/ and examples/,
+CLAUDE.md, .claude/         for Claude Code, and AGENTS.md, .agents/, .codex/ for Codex, with docs/ and examples/,
                             if hepmate install prepared the folder for them
 ```
 
@@ -129,7 +129,7 @@ scan or profile with the new path (`hepmate scan models/m.yaml --resume ...`): i
 
 The former subcommand names `eft` and `dsix` work as aliases for `matchete` and `dsixtools`, and the former names
 of the analyses of `--only` and `--skip`, `simetrias`, `potencial` and `discretas`, for `symmetries`, `potential`
-and `discrete`; the markers of folders made by the earlier names of HEPmate are recognised.
+and `discrete`; the markers of folders made by the earlier names of HEPmate are recognized.
 
 ## Cleaning and resetting
 

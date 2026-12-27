@@ -5,7 +5,7 @@ __STEM__.json (the layers, the axes, the legend and where the numbers come from)
     python __STEM__.py --layers     # lists the layers that annotations may use, with their levels
 
 HEPmate draws the data the same way every time; this script is where the figure is made to tell them well, by
-whoever edits it (the agent, on its own judgement, or you). Change anything about how it LOOKS (colours, line
+whoever edits it (the agent, on its own judgment, or you). Change anything about how it LOOKS (colors, line
 widths and styles, fonts and sizes, also in hepmate.mplstyle, next to this file, shared by every exported figure
 of the folder; the wording of labels and legend, its place; the size of the figure, panels) and add, with any
 matplotlib code, what helps a reader see what the data say: names of regions, arrows, callouts, a highlighted
@@ -36,6 +36,11 @@ from matplotlib.patches import Patch                                # noqa: E402
 from matplotlib import patheffects                                  # noqa: E402
 
 logging.getLogger("fontTools").setLevel(logging.ERROR)      # TrueType embedding chatters about font timestamps
+for _stream in (sys.stdout, sys.stderr):    # the layers have Greek letters and math signs: a console without them
+    try:                                    # (Windows' cp1252) shows "?" in their place rather than stopping
+        _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
 HERE = Path(__file__).resolve().parent
 STEM = "__STEM__"
 FORMATS = ("pdf", "png")
@@ -87,7 +92,7 @@ for it in spec["items"]:
     elif t == "lines":                  # sigma levels, edges of data, overlays
         ax.contour(X, Y, A[it["field"]], levels=it["levels"], colors=[it["color"]], linestyles=[ls_(it["ls"])],
                    linewidths=it["lw"], zorder=it.get("z", 3))
-    elif t == "iso":                    # labelled iso-lines of a column (log10 of it when the levels span decades)
+    elif t == "iso":                    # labeled iso-lines of a column (log10 of it when the levels span decades)
         cs = ax.contour(X, Y, A[it["field"]], levels=it["levels"], colors=[it["color"]], linestyles=[ls_(it["ls"])],
                         linewidths=it["lw"], zorder=3.5)
         if it["spots"]:                 # labels written after the layout (below): their gaps are cut in pixels
@@ -98,7 +103,7 @@ for it in spec["items"]:
         if it.get("shade") in ("above", "below"):
             ok = np.isfinite(x) & np.isfinite(y)
             edge = ax_spec["ylim"][1] if it["shade"] == "above" else ax_spec["ylim"][0]
-            ax.fill_between(x[ok], y[ok], edge, color=it["color"], alpha=0.10, lw=0, zorder=0.5)
+            ax.fill_between(x[ok], y[ok], edge, color=it["color"], alpha=0.15, lw=0, zorder=1.5)   # over the regions
     elif t == "mark":                   # a named point
         ax.plot([it["x"]], [it["y"]], marker="D", ms=4.5, mfc=it["color"], mec="white", mew=0.6, ls="none", zorder=5.5)
         ax.annotate(it["text"], (it["x"], it["y"]), xytext=(4, 3), textcoords="offset points", fontsize=8,
@@ -199,7 +204,7 @@ def _obstacles():
 def spot(name, below=None, above=None):
     """A point well inside the part of the plane where a layer is below / above its levels (a zone: inside it):
     where to write its label. Of the points of the region farthest from its border, the frame, the other lines of
-    the figure, the labels of the iso-lines and the marked points, the one nearest their centre."""
+    the figure, the labels of the iso-lines and the marked points, the one nearest their center."""
     X, Y, F, lo, hi = _inside(name, below, above)
     k = max(1, F.shape[0] // 48)
     X, Y, F = X[::k, ::k], Y[::k, ::k], F[::k, ::k]
@@ -213,7 +218,7 @@ def spot(name, below=None, above=None):
     for P in (po, _obstacles()):
         if len(P):
             d = np.minimum(d, np.sqrt(((pi[:, None, :] - P[None, :, :]) ** 2).sum(-1)).min(axis=1))
-    far = d >= 0.9 * d.max()            # the points almost as deep as the deepest: the one nearest their centre
+    far = d >= 0.9 * d.max()            # the points almost as deep as the deepest: the one nearest their center
     c = pi[far].mean(axis=0)
     i = np.flatnonzero(far)[int(np.argmin(((pi[far] - c) ** 2).sum(-1)))]
     return float(X[inside][i]), float(Y[inside][i])
@@ -271,6 +276,7 @@ if ax_spec.get("title"):
 #   arrow("EFT not valid", to=spot("zone:eft"), frm=(0.30, 0.85), frm_axes=True)
 #   shade("iso:m(etR)", above=5000, color="#c9a227", alpha=0.12, label=r"$m_{\eta_R} > 5$ TeV")
 #   box(r"$\lambda_5 = 10^{-9}$")       # fixed values: PARAMS["fixed"] (the point of the run), not the YAML
+# Write < > | _ { } and Greek letters inside $...$: the text font of the paper style prints others in their place.
 # (annotations below this line)
 
 # ---------------------------------------------------------------------------------------------------- the legend

@@ -16,7 +16,8 @@ needs Matchete and smelli (as for `all --smelli`). Read `docs/scan-fit-plot.md` 
    are not scanned keep the values of the base point; `--point NAME` takes those of a named point (say which).
    Rules of the points (scan, fit and profile; `docs/scan-fit-plot.md`, "Rules of the points"): `--tie NAME=EXPR`
    computes a parameter from others (`"M_N[2]=2*M_N[1]"`; a scanned name that is not a parameter, such as `r` in
-   `"mu_eta2=(M_N[1]/r)**2"`, is a variable of the run); `--require "M_N[1] < sqrt(mu_eta2)"` keeps only points that
+   `"mu_eta2=(M_N[1]/r)**2"`, is a variable of the run; expressions are real: write a complex relation as two, for `x`
+   and for `Im(x)`, and use `Im(...)` inside them); `--require "M_N[1] < sqrt(mu_eta2)"` keeps only points that
    satisfy it before anything runs (parameters only); `--tune "lambda1=0.1:0.5:m(hh_1)=125.1"` solves one parameter at
    every point so that an SPheno observable takes a value (several SPheno runs per point; report `tune_failed`); to
    solve it at one point, give `--tune` with no `--param`: `scan models/<name>.yaml --point NAME --tune "..."` runs
@@ -82,7 +83,7 @@ needs Matchete and smelli (as for `all --smelli`). Read `docs/scan-fit-plot.md` 
    - Figures for a paper: write them in the `plots:` block of the YAML (`--style paper` is its default) and run
      `python -m hepmate plot models/<name>.yaml --figures --json --lang en`; `figures.json` records the command and
      the sources of each figure. Show the user the block you wrote.
-   - Making a paper figure illustrate the data is your job and your judgement, not only when asked. HEPmate's own
+   - Making a paper figure illustrate the data is your job and your judgment, not only when asked. HEPmate's own
      drawing (`docs/scan-fit-plot.md`, "Styles") is deterministic: the paper style draws the 1, 2, 3 σ contours as
      lines with a faint tint inside 1 σ, from a smooth fine grid (`--fill`, `--no-smooth` change that). For each
      plane of a paper, give its figure `export: true` in `plots:` (or `--export exchange/<name>`), run `--figures`,

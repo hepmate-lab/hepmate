@@ -1,9 +1,9 @@
 # smelli
 
-Global likelihood of the flavour and electroweak data against the Standard Model, for the SMEFT Wilson
+Global likelihood of the flavor and electroweak data against the Standard Model, for the SMEFT Wilson
 coefficients computed by `matchete`.
 
-> **Ask the assistant:** "Is `models/scoto.yaml` better or worse than the SM in the flavour and electroweak data?"\
+> **Ask the assistant:** "Is `models/scoto.yaml` better or worse than the SM in the flavor and electroweak data?"\
 > **It runs:** `hepmate all models/scoto.yaml --only matchete,smelli --smelli`, or
 > `hepmate smelli models/scoto.yaml --include lfv --include ewpt`\
 > **Results:** `results/<Model>/smelli/summary.json` (Δ log L global and per sector, the observables that change

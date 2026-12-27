@@ -26,7 +26,7 @@ def dm7():
 def test_tensor_matches_reference_phases(dm7):
     info = nplet_info(dm7, dm7.fields["phi"])
     assert info["entries"] == ["phi3", "phi2", "phi1", "phi0", "conj[phi1]", "conj[phi2]", "conj[phi3]"]
-    # same phases and normalisations as the reference DM7.m (sep1)
+    # same phases and normalizations as the reference DM7.m (sep1)
     assert info["coef"] == [1j, 1j, 1j, -1j, -1j, 1j, -1j]
     code = "\n".join(info["code"])
     assert "-I phi0/Sqrt[20]" in code and "I phi2/Sqrt[6]" in code and "-I conj[phi3]}" in code

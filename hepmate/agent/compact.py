@@ -1,7 +1,7 @@
 """Shrink a JSON-like result to a character budget, keeping its structure.
 
 Small local models have small contexts, so a tool result must not flood them: lists are cut to their first items,
-long strings to their beginning, deep nesting is summarised, always with a marker that says what was left out. The
+long strings to their beginning, deep nesting is summarized, always with a marker that says what was left out. The
 full output stays in a file that the model can read with ``read_file`` if it needs more.
 """
 import json

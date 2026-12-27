@@ -247,7 +247,7 @@ def toy_like():
 
 
 def exact_profile(x, y):
-    """chi2 minimised over the nuisance parameter n, in closed form (the model is linear in n)."""
+    """chi2 minimized over the nuisance parameter n, in closed form (the model is linear in n)."""
     t = toy(TRUTH)
     r = {k: (cx * x + cy * y - t[k]) / SIG[k] for k, (cx, cy, _) in COEF.items()}
     g = {k: COEF[k][2] / SIG[k] for k in COEF}
@@ -660,7 +660,7 @@ def test_failed_nodes_are_drawn_and_times_recorded(tmp_path):
 
 
 def test_plane_plot_fills_the_strip_next_to_the_eft_border():
-    # the coloured regions only fill triangles with chi2 at the three nodes; the half cell between the 0.5 line
+    # the colored regions only fill triangles with chi2 at the three nodes; the half cell between the 0.5 line
     # of the EFT border and the first nodes with chi2 must be filled with the zone, not left white ('excluded')
     import numpy as np
     import matplotlib
@@ -836,7 +836,7 @@ def test_export_writes_layers_and_a_script_that_draws_them(tmp_path):
     pl.make_plane_plot(pts, tmp_path / "p.png", style="paper", report=rep, min_mass=1000, export=stem,
                        iso=[{"column": "obs", "levels": None, "values": pts["obs"]["obs"], "label": None}],
                        marks=[{"name": "bp", "x": 1e7, "y": 5000}], provenance={"sources": [{"label": "p1"}]})
-    files = {p.split("/")[-1] for p in rep["export"]}
+    files = {Path(p).name for p in rep["export"]}           # OS paths: backslashes on Windows
     assert files == {"fig.npz", "fig.json", "fig.py", "hepmate.mplstyle"}
     spec = js.loads((tmp_path / "fig.json").read_text(encoding="utf-8"))
     kinds = [it["type"] for it in spec["items"]]
@@ -860,6 +860,7 @@ def test_export_annotations_use_only_the_layers_of_the_figure(tmp_path):
     """The exported script lists its layers (--layers), and its helpers annotate the figure with them: text at a spot
     inside a region, an arrow, a box, the shading of a layer at one of its levels; a level the figure does not draw is
     refused. A second export keeps the script (it holds the annotations) and writes the new data."""
+    import os
     import json as js
     import subprocess
     import sys
@@ -872,6 +873,10 @@ def test_export_annotations_use_only_the_layers_of_the_figure(tmp_path):
     assert "chi2" in spec["fields"] and "iso:obs" in spec["fields"] and "zone:eft" in spec["fields"]
     r = subprocess.run([sys.executable, "fig.py", "--layers"], capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 0 and "chi2" in r.stdout and "iso:obs" in r.stdout, r.stderr
+    # a console that cannot show Greek letters (Windows' cp1252) gets "?" in their place, not an error (18 Dec 2026)
+    r = subprocess.run([sys.executable, "fig.py", "--layers"], capture_output=True, cwd=tmp_path,
+                       env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+    assert r.returncode == 0 and b"chi2" in r.stdout, r.stderr.decode("utf-8", "replace")
     lv = spec["fields"]["iso:obs"]
     level = 10 ** lv["levels"][0] if lv["log10"] else lv["levels"][0]
     script = (tmp_path / "fig.py").read_text(encoding="utf-8")
@@ -891,7 +896,7 @@ def test_export_annotations_use_only_the_layers_of_the_figure(tmp_path):
     rep = {}
     pl.make_plane_plot(pts, tmp_path / "q.png", style="paper", report=rep, min_mass=1000, export=stem, iso=iso)
     assert rep["export_kept"] == [str(tmp_path / "fig.py")]
-    assert {p.split("/")[-1] for p in rep["export"]} == {"fig.npz", "fig.json"}
+    assert {Path(p).name for p in rep["export"]} == {"fig.npz", "fig.json"}
     assert 'box("fixed")' in (tmp_path / "fig.py").read_text(encoding="utf-8")
 
 
@@ -906,7 +911,7 @@ def test_vetoes_only_has_no_best_point(tmp_path):
 
 
 def test_zp_edge_along_columns_and_rows():
-    """The edge S_max = 1 between neighbouring nodes, in the coordinate of the axis (15 Dec 2026)."""
+    """The edge S_max = 1 between neighboring nodes, in the coordinate of the axis (15 Dec 2026)."""
     def nodes_for(f):
         out = {}
         for kx in range(3):

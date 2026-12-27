@@ -9,7 +9,8 @@ a fit or a profile does not need to know that it is there; ``run_many`` is the l
 to keep N points in flight.
 
 What is shared between the workers, and how it is kept safe:
-  * SPheno: each worker runs it in its own folder (``<result>/work/w<k>/spheno``, ``Evaluator.spheno_cwd``), where
+  * SPheno: each worker runs it in its own folder (``<result>/work/w<k>/spheno``, ``Evaluator.spheno_cwd``; since
+    25 Dec 2026 also a run without ``--jobs``, in ``<result>/work/spheno``), where
     SPheno leaves its log, ``Messages.out`` and the HiggsBounds-5 files, so the runs go at the same time (from
     10 Dec 2026; before, they ran one at a time in the SPheno folder, behind a lock). The binary is the same. With
     the environment variable ``HEPMATE_SPHENO_SHARED=1`` the old way is used.

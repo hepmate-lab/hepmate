@@ -44,7 +44,7 @@ questions: make any choice the task leaves open yourself.
    - three generations of gauge-singlet fermions N (right-handed neutrinos), odd under a new Z2 symmetry;
    - a second scalar doublet eta with the hypercharge of H, without VEV, odd under the Z2;
    - a real scalar singlet S, without VEV, even under the Z2.
-   Include every renormalisable term allowed by the symmetries (Majorana masses too). No numerical values are
+   Include every renormalizable term allowed by the symmetries (Majorana masses too). No numerical values are
    needed: leave out parameters:, points: and values:.
 2. Run the checks of models/aptitude.yaml and fix the file until they report that the anomalies cancel, every
    declared term is invariant and no allowed term is missing.

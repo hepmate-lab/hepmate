@@ -532,12 +532,13 @@ class Evaluator:
         from .sarah_gen import model_name
         from .steps import micromegas as mo
         from .steps import spheno as sp
+        from .parallel import shared_spheno
         self.sp, self.mo = sp, mo
         self._args = dict(spec=spec, model=model, ws=ws, stages=tuple(stages), fixed=tuple(fixed), keep_failed=keep_failed,
                           point=point, decays=tuple(decays), rules=rules, scanned=tuple(scanned))
         self.decays = tuple(decays)              # branching ratios asked for (hepmate.decays); widths always
         self.spheno_lock = None                  # hepmate.parallel with HEPMATE_SPHENO_SHARED: one run at a time
-        self.spheno_cwd = None                   # hepmate.parallel: SPheno runs in the folder of the worker
+        self.spheno_cwd = None                   # where SPheno runs: its own folder in workdir (set below)
         self.worker = worker                     # k of a worker of a parallel run (its own micrOMEGAs project)
         self.jobs = 1                            # workers of a parallel run (see hepmate.parallel)
         self.model, self.ws = model, ws
@@ -559,6 +560,8 @@ class Evaluator:
         self._entries = {}
         self.workdir = Path(workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
+        if not shared_spheno():                  # also with one worker: two scans at the same time do not mix their files
+            self.spheno_cwd = self.workdir / "spheno"
         self.keep_failed, self.n_failed = keep_failed, 0
         self.proj = self.exe = self.chep = None
         self.spheno_dir, self.base = None, []

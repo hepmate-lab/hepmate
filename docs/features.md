@@ -47,8 +47,8 @@ explains it. Every option of every command is in [commands](commands.md).
 | Parton-level cross sections at the LHC | `hepmate madgraph --process "..."` | [MadGraph](steps/madgraph.md) |
 | One-loop matching onto the SMEFT (dimensions 5 and 6), resumable, several points in one kernel | `hepmate matchete` | [Matchete](steps/matchete.md) |
 | SMEFT and LEFT running and matching | `hepmate dsixtools` | [DsixTools](steps/dsixtools.md) |
-| Flavour observables with their SM prediction, with DsixTools or wilson as the runner | `hepmate flavio` | [flavio](steps/flavio.md) |
-| The global likelihood of flavour and electroweak data against the SM | `hepmate smelli` | [smelli](steps/smelli.md) |
+| Flavor observables with their SM prediction, with DsixTools or wilson as the runner | `hepmate flavio` | [flavio](steps/flavio.md) |
+| The global likelihood of flavor and electroweak data against the SM | `hepmate smelli` | [smelli](steps/smelli.md) |
 
 ## Run the whole chain and keep track of it
 
@@ -70,27 +70,29 @@ explains it. Every option of every command is in [commands](commands.md).
 | Relations between parameters, conditions checked before a point runs, a parameter solved at every point for an observable | `--tie`, `--require`, `--tune` | [scans, fits and plots](scan-fit-plot.md#rules-of-the-points-relations-conditions-slha-columns-tuning) |
 | More points where a condition holds; an output CSV file of your own columns | `--refine`, `--output` | [scans, fits and plots](scan-fit-plot.md#hepmate-scan) |
 | χ² minimum (differential evolution or Nelder–Mead), with the best point as a `points:` block | `hepmate fit` | [scans, fits and plots](scan-fit-plot.md#hepmate-fit) |
-| Regions allowed at 1, 2 and 3 σ on a plane, with the other parameters minimised and an adaptive grid | `hepmate profile` | [scans, fits and plots](scan-fit-plot.md#hepmate-profile) |
+| Regions allowed at 1, 2 and 3 σ on a plane, with the other parameters minimized and an adaptive grid | `hepmate profile` | [scans, fits and plots](scan-fit-plot.md#hepmate-profile) |
 | The likelihood: smelli, your data (limits, Gaussian measurements), HiggsSignals, and vetoes from HiggsBounds and the Z′ searches | `likelihood:` | [scans, fits and plots](scan-fit-plot.md#the-likelihood) |
 | Many points at the same time | `--jobs N` | [scans, fits and plots](scan-fit-plot.md#parallel-evaluation---jobs-n) |
-| Plots of scans, fits and profiles: points coloured by a column, histograms, regions with iso-lines, marked points, overlays, curves of papers, corner plots; a diagnostic and a paper style | `hepmate plot` | [scans, fits and plots](scan-fit-plot.md#hepmate-plot) |
+| Plots of scans, fits and profiles: points colored by a column, histograms, regions with iso-lines, marked points, overlays, curves of papers, corner plots; a diagnostic and a paper style | `hepmate plot` | [scans, fits and plots](scan-fit-plot.md#hepmate-plot) |
 | Figures for a paper kept in the YAML and drawn again in one command; an editable matplotlib script of a figure | `plots:`, `--figures`, `--export` | [scans, fits and plots](scan-fit-plot.md#figures-for-a-paper-plots) |
 
 ## Calculate around a result
 
 | Feature | Command | Page |
 |---|---|---|
-| Arithmetic, linear algebra (Takagi factorisation included), integrals with Feynman parameters, roots, special functions, A0, B0 and C0, with numbers read straight from the result files | `hepmate calc` | [calculations](calc.md) |
+| Arithmetic, linear algebra (Takagi factorization included), integrals with Feynman parameters, roots, special functions, A0, B0 and C0, with numbers read straight from the result files | `hepmate calc` | [calculations](calc.md) |
 
 ## Work with an assistant
 
 | Feature | Command | Page |
 |---|---|---|
 | HEPmate's own assistant in the browser, with any local or cloud language model: chat, jobs, the status of the chain, results, plots, reports, the model file, saved conversations, attached files, seven languages | `hepmate ui` | [the assistant](assistant.md) |
+| The app on your phone, with the programs on your computer: the same conversation on both, with an optional password | `hepmate ui`, `hepmate ui --set-password` | [the assistant](assistant.md#from-your-phone) |
 | The same assistant in a terminal | `hepmate chat` | [the assistant](assistant.md) |
 | A guide for the first run: a language model, the physics programs, an example model | `hepmate ui` | [the assistant](assistant.md#the-first-run) |
 | A test of whether a language model follows HEPmate's rules | `hepmate aptitude` | [the assistant](assistant.md#the-aptitude-test-hepmate-aptitude) |
 | Work folders for Claude Code and Codex, with instructions, skills and permission rules | `hepmate install` | [how to use HEPmate](usage.md) |
+| Several models in parallel, one subagent each, and a reviewer of the report, when you ask for them (Claude Code and Codex) | `.claude/agents/`, `.codex/agents/` | [how to use HEPmate](usage.md#several-agents-at-the-same-time) |
 
 ## Install and keep things in order
 

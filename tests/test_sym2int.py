@@ -88,7 +88,7 @@ def test_dimension_five_and_field_strengths():
     assert a["check_dim"] == 4 and a["comparison"]["agrees"] and a["comparison"]["n_types"] == 11
     assert a["missing"] == {"missing": [], "fewer": []}
     fs = [o for o in a["operators"] if o["kind"] != "plain"]
-    assert [o["name"] for o in fs] == ["N N F(U1Y)"] and fs[0]["n_operators"] == 3     # antisymmetric in flavour
+    assert [o["name"] for o in fs] == ["N N F(U1Y)"] and fs[0]["n_operators"] == 3     # antisymmetric in flavor
     assert {"L L H H", "L L eta eta", "H* H N N"} <= {o["name"] for o in a["operators"] if o["dim"] == 5}
     # compared above dimension 4 as well, the two codes agree (as found on 5 Dec 2026)
     m = load_model(EX / "scotogenic.yaml")
@@ -96,7 +96,7 @@ def test_dimension_five_and_field_strengths():
 
 
 def test_standard_model_dimension_six():
-    """3045 real parameters at dimension 6 with three flavours (2499 conserving B and 546 violating it)."""
+    """3045 real parameters at dimension 6 with three flavors (2499 conserving B and 546 violating it)."""
     a = analyse("sm", "sm_d6", 6)
     st = a["statistics"]
     assert st["6"]["real_parameters"] + st["6"]["real_parameters_D_F"] == 3045

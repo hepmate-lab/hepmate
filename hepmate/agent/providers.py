@@ -17,7 +17,7 @@ switch it off). Reasoning text, whether in a ``reasoning``/``reasoning_content``
 is shown to the front end but never kept in the conversation.
 
 ``auto`` (the default) starts native and falls back to ``json`` for the rest of the session if the server rejects
-the tools. In both modes a tool call written as JSON in the text of the answer is recognised (some local models do
+the tools. In both modes a tool call written as JSON in the text of the answer is recognized (some local models do
 that even with native tools). Internally the conversation is always kept in the OpenAI format; the JSON mode
 translates it on the way out.
 """

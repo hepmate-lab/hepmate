@@ -2,6 +2,7 @@
 other profiles, curves of the user), the corner plot of a profile likelihood and the plots: block of the YAML."""
 import json
 import random
+import re
 import warnings
 
 import pytest
@@ -69,7 +70,7 @@ def test_options_written_as_text():
     assert pl.parse_iso({"column": "mnu_3", "levels": "auto"})["levels"] is None
     c = pl.parse_curve("lim.csv;label=LZ 2024;shade=above;y_factor=1e36")
     assert c == {"file": "lim.csv", "label": "LZ 2024", "shade": "above", "x_factor": 1.0, "y_factor": 1e36}
-    for bad in ("f.csv;shade=left", "f.csv;colour=red", "f.csv;x_factor=big"):
+    for bad in ("f.csv;shade=left", "f.csv;hue=red", "f.csv;x_factor=big"):
         with pytest.raises(ValueError):
             pl.parse_curve(bad)
 
@@ -289,7 +290,7 @@ def test_plot_options_and_figures_end_to_end(cli, capsys, tmp_path):
     assert e["export_kept"][0].endswith("plane_p1.py") and "# mine" in (ex / "plane_p1.py").read_text(encoding="utf-8")
     assert hm.main(["plot", str(spec), "--figures", "nope"]) == 2
     assert hm.main(["plot", str(spec), "p1", "--figures"]) == 2
-    spec.write_text(spec.read_text(encoding="utf-8").replace("    bins: 6\n", "    bins: 6\n    colour: red\n"), encoding="utf-8")
+    spec.write_text(spec.read_text(encoding="utf-8").replace("    bins: 6\n", "    bins: 6\n    hue: red\n"), encoding="utf-8")
     assert hm.main(["plot", str(spec), "--figures"]) == 2                    # unknown key: nothing drawn
 
 
@@ -347,3 +348,120 @@ def test_export_key(ws):  # noqa: F811
         fg.export_of(ws, "f1", {"from": "s1", "x": "a", "y": "b", "export": True})
     with pytest.raises(ValueError, match="export"):
         fg.export_of(ws, "f1", {"from": "p1", "export": "../x y"})
+
+
+# ------------------------------------------------------------------ characters of the labels and shading of a curve
+def _outside_math(s):
+    """The part of a label outside $...$ (an escaped dollar is a character)."""
+    return "".join(re.split(r"(?<!\\)\$(?:\\.|[^$\\])+\$", s))
+
+
+def _texts(fig):
+    from matplotlib.text import Text
+    return [x.get_text() for x in fig.findobj(Text) if x.get_text()]
+
+
+@pytest.mark.parametrize("text, paper, usetex", [
+    ("x < 3 (90% CL)", "x $<$ 3 (90% CL)", r"x $<$ 3 (90\% CL)"),
+    ("a_b > {c|d}", r"a$\_$b $>$ $\{$c$|$d$\}$", r"a$\_$b $>$ $\{$c$|$d$\}$"),
+    ("P->A, <= 1, >= 2, ~3", r"P$\to$A, $\leq$ 1, $\geq$ 2, $\sim$3", r"P$\to$A, $\leq$ 1, $\geq$ 2, $\sim$3"),
+    ('"$x$ < 1" & #2', "``$x$ $<$ 1'' & #2", r"``$x$ $<$ 1'' \& \#2"),          # a pair of quotes; math stays as it is
+    ('5" and $x_1<2$', '5" and $x_1<2$', '5" and $x_1<2$'),
+    ("5 $ < 3", r"5 \$ $<$ 3", r"5 \$ $<$ 3"),                                      # a dollar without its pair
+    ("a\\b", r"a$\backslash$b", "a\\b"),
+    (r"\textbf{LZ} 90% < 2σ", r"$\backslash$textbf$\{$LZ$\}$ 90% $<$ 2$\sigma$", r"\textbf{LZ} 90\% $<$ 2$\sigma$")])
+def test_characters_that_the_paper_font_prints_as_others(text, paper, usetex):
+    """27 Dec 2026 (the user): cmr10 printed "<" as an inverted exclamation mark and ">" as an inverted question mark in
+    the legend; LaTeX (--usetex) does the same and takes "%" as the start of a comment."""
+    assert pl._txt(text) == text                                              # diagnostic: DejaVu has them all
+    with pl.drawing("paper"):
+        assert pl._txt(text) == paper and pl._txt(paper) == paper             # a text is not changed twice
+    for style in pl.STYLES:
+        with pl.drawing(style):                                               # the strings only: no LaTeX needed
+            pl._state["usetex"] = True
+            try:
+                assert pl._txt(text) == usetex
+            finally:
+                pl._state["usetex"] = False
+
+
+def test_value_of_a_limit_in_the_legend():
+    d = lk.parse_data([{"observable": "BR(mu->egamma)", "upper": 1.5e-13, "cl": 0.90},
+                       {"observable": "x", "lower": 0.12}])
+    assert pl.datum_legend(d[0]).endswith(r" < $1.5\times 10^{-13}$ (90% CL)")
+    assert pl.datum_legend(d[1]).startswith("x > 0.12")
+
+
+def _plane_with_a_shaded_curve(tmp_path, **kw):
+    pts, r, like = _toy_profile(tmp_path)
+    like.data += lk.parse_data([{"observable": "a", "upper": 1.0, "cl": 0.9}])
+    pts["raw"] = list(pts["raw"]) + [[x - 1.2 for x in pts["x"]]]
+    (tmp_path / "lim.txt").write_text("0.8 0.9\n1.6 0.3\n", encoding="utf-8")
+    curve = pl.read_curve("lim.txt;label=lim_1 > {x|y};shade=above", tmp_path)
+    return pl.make_plane_plot(pts, tmp_path / "p.png", like.data, best=(1.2, 0.6, 0.0), chi2_ref=r["reference_chi2"],
+                              curves=[curve], report={}, labels={"MINPAR.1": "x_1 < 2"}, **kw)
+
+
+def _check_shading(ax):
+    """The shading of the curve is over the regions and under every contour."""
+    from matplotlib.colors import to_hex
+    hues = {c.lower() for c in pl.REGION_FILL + [pl.REGION_TINT]}
+    colls = list(ax.collections)
+    shade = [c for c in colls if c.get_alpha() == pl.SHADE_ALPHA]
+    regions = [c for c in colls if any(to_hex(f) in hues for f in c.get_facecolor())]
+    lines = [c for c in colls if c not in shade and c not in regions]
+    assert len(shade) == 1 and regions and lines
+    assert max(c.get_zorder() for c in regions) < shade[0].get_zorder() < min(c.get_zorder() for c in lines)
+    assert shade[0].get_zorder() < min(x.get_zorder() for x in ax.lines)
+
+
+@pytest.mark.parametrize("fill", [True, False])
+def test_shading_over_the_regions_and_labels_of_a_paper_plane(tmp_path, monkeypatch, fill):
+    """27 Dec 2026 (the user): the shading of --curve was under the opaque regions, so it did not show there. The same in
+    the exported script, whose legend is the one of the figure."""
+    import runpy
+    figs = []
+    monkeypatch.setattr(pl, "_save", lambda fig, out: figs.append((fig.axes[0], _texts(fig))))
+    _plane_with_a_shaded_curve(tmp_path, style="paper", fill=fill, export=tmp_path / "fig")
+    ax, texts = figs[0]
+    _check_shading(ax)
+    assert any("(90% CL)" in x and "$<$" in x for x in texts) and any("lim" in x for x in texts)
+    assert not [x for x in texts if set(_outside_math(x)) & set("<>|_{}")]
+    monkeypatch.setattr("sys.argv", ["fig.py"])
+    import matplotlib
+    with matplotlib.rc_context():                                             # the script applies hepmate.mplstyle
+        got = runpy.run_path(str(tmp_path / "fig.py"))
+    _check_shading(got["ax"])
+    texts = _texts(got["fig"])
+    assert any("(90% CL)" in x and "$<$" in x for x in texts)
+    assert not [x for x in texts if set(_outside_math(x)) & set("<>|_{}")]
+
+
+def test_shading_of_other_planes_and_of_scatter_plots(tmp_path, monkeypatch):
+    """The triangles of the diagnostic style too; on a scatter plot the shading stays under the points, whose color is a
+    value to be read."""
+    axes = []
+    monkeypatch.setattr(pl, "_save", lambda fig, out: axes.append(fig.axes[0]))
+    _plane_with_a_shaded_curve(tmp_path, style="diagnostic")
+    _check_shading(axes[0])
+    curve = pl.read_curve("lim.txt;shade=above", tmp_path)
+    rows = [{"status": "ok", "x": 0.8 + 0.1 * k, "y": 0.1 * k, "c": k} for k in range(9)]
+    pl.make_plot(rows, tmp_path / "s.png", x="x", y="y", color="c", curves=[curve], style="paper")
+    points, shade = axes[1].collections
+    assert shade.get_alpha() == pl.SHADE_ALPHA and shade.get_zorder() < points.get_zorder()
+
+
+def test_exported_plane_keeps_the_ticks_at_the_ends_of_the_axes(tmp_path):
+    """27 Dec 2026: the nodes at the ends come from the unit square with a rounding error, which left the ticks at 10^6 and
+    10^8 out of STEM.json."""
+    import numpy as np
+    pts = tp._toy_plane()
+    for key, lo, hi in (("x", 1e6, 1e8), ("y", 1000.0, 10000.0)):
+        v = np.array(pts[key])
+        v[v == v.min()], v[v == v.max()] = np.nextafter(lo, hi), np.nextafter(hi, lo)     # just inside the ends
+        pts[key] = list(v)
+    pl.make_plane_plot(pts, tmp_path / "p.png", style="paper", report={}, export=tmp_path / "fig")
+    ax = json.loads((tmp_path / "fig.json").read_text(encoding="utf-8"))["axes"]
+    assert ax["xticklabels"][0] == "$10^{6}$" and ax["xticklabels"][-1] == "$10^{8}$"
+    assert ax["yticklabels"][-1] == "10000" and len(ax["xticks"]) == len(ax["xticklabels"])
+    assert pl._ticks_inside([1.0, 1.99, 2.0, 2.01], [1.0 + 1e-15, 2.0 - 1e-15], False) == [1.0, 1.99, 2.0]

@@ -119,7 +119,7 @@ def _has_distinct_conj(model, d):
 # ----------------------------------------------------------------------------- Dirac notation
 def rh_partner(model, name):
     """Right-handed field whose conjugate is the left-handed Weyl field ``name``, as
-    (plain name, LaTeX), or None. Recognised: SARAH components conj[xR]; names ending in 'c'
+    (plain name, LaTeX), or None. Recognized: SARAH components conj[xR]; names ending in 'c'
     (dc -> d_R) or in 'R' (QR -> Q_R)."""
     f = model.fields[name]
     if not f.is_fermion:
@@ -212,7 +212,7 @@ def summary_rows(model, res, ex=None):
     rows.append(("Completeness", WARN if miss else OK,
                  (f"{len(miss)} allowed term{'s' if len(miss) > 1 else ''} missing: "
                   + ", ".join(f"`{content_text(model, o['content'])}`" for o in miss)) if miss
-                 else "no allowed renormalisable term is missing"))
+                 else "no allowed renormalizable term is missing"))
     s = res["symmetries"]
     gl = s["free"] - s.get("n_gauge_u1", 0)
     rows.append(("Accidental symmetries", "",
@@ -232,7 +232,8 @@ def summary_rows(model, res, ex=None):
     for key, name in (("L", "Lepton number"), ("B", "Baryon number")):
         x = lb.get(key, {}) if isinstance(lb, dict) else {}
         if x.get("available"):
-            rows.append((name, "", "conserved" if x["conserved"] else
+            rows.append((name, "", "broken by the VEV of " + _code(x["broken_by_vev"]) if x.get("broken_by_vev") else
+                         "conserved" if x["conserved"] else
                          "broken by " + (_code(x["culprits"]) or "a combination of terms")))
     nu = ex.get("neutrino", {})
     if nu.get("available"):
@@ -316,7 +317,7 @@ def render_markdown(model, res, ex=None):
           charge_table(model), ""]
     ml = multiplet_lines(model)
     if ml:
-        L += ["## SU(2)_L components", "", "Multiplets in components (colour and generation indices implicit; "
+        L += ["## SU(2)_L components", "", "Multiplets in components (color and generation indices implicit; "
               "superscript = electric charge):", ""] + ml + [""]
     L += ["## Lagrangian", "", lagrangian_block(model, res), "",
           "Field products indicate the content; SU(2) and SU(3) indices are contracted into the "
@@ -332,7 +333,7 @@ def render_markdown(model, res, ex=None):
     for t, d in zip(dec["terms"], model.declared):
         st = OK if t["ok"] else BAD + " " + "; ".join(t["reasons"])
         if t["ok"] and not t["renorm"]:
-            st += " (non-renormalisable)"
+            st += " (non-renormalizable)"
         if t["flags"]:
             st += f" {WARN} " + "; ".join(t["flags"])
         cont = f" [{d['contraction']}]" if d.get("contraction") else ""
@@ -354,7 +355,7 @@ def render_markdown(model, res, ex=None):
                      f"(dim {_q(o['dim'])}, {o['mult']} independent contraction{'s' if o['mult'] > 1 else ''})")
         L.append("")
     else:
-        L += ["No allowed renormalisable term is missing (at the level of field content).", ""]
+        L += ["No allowed renormalizable term is missing (at the level of field content).", ""]
     for key, n, m in dec["undercount"]:
         L.append(f"- `{content_text(model, key)}`: {n} term(s) declared, but there are {m} independent contractions.")
     for key, n, m in dec["overcount"]:
@@ -377,13 +378,13 @@ def render_markdown(model, res, ex=None):
           f"- Additional discrete factors: "
           f"{', '.join('Z_%d' % d for d in s['torsion']) if s['torsion'] else 'none'}"
           + (f" (the {', '.join('Z_%d' % d for d in s['torsion_with_centres'])} found before removing the "
-             f"centres of the SU(N) factors {'is a gauge transformation' if len(s['torsion_with_centres']) == 1 else 'are gauge transformations'})"
+             f"centers of the SU(N) factors {'is a gauge transformation' if len(s['torsion_with_centres']) == 1 else 'are gauge transformations'})"
              if s.get("torsion_with_centres", s["torsion"]) != s["torsion"] else "") + ".",
           f"- Basis of U(1) charges (columns: {_code(s['fields'])}):"]
     for v in s["basis"]:
         L.append(f"  - ({', '.join(str(x) for x in v)})")
-    L += ["", "Only operators built from the fields as given are counted (no flavour structure); "
-          "flavour symmetries need a separate analysis.", ""]
+    L += ["", "Only operators built from the fields as given are counted (no flavor structure); "
+          "flavor symmetries need a separate analysis.", ""]
     return "\n".join(L)
 
 
@@ -422,7 +423,9 @@ def render_extras_md(model, ex):
             elif x["conserved"]:
                 a = ", ".join(f"`{k}` = {v}" for k, v in x["assignment"].items())
                 L.append(f"- {name}: **conserved**" + (f" (assignment: {a}" + ("" if x["unique"] else "; not unique")
-                                                       + ")" if a else "") + ".")
+                                                       + ")" if a else "")
+                         + (f" by the Lagrangian, **broken** by the VEV of {_code(x['broken_by_vev'])}"
+                            if x.get("broken_by_vev") else "") + ".")
             else:
                 c = _code(x["culprits"]) or "a combination of several terms"
                 how = "only by the simultaneous presence of " if x.get("joint") else "by "
@@ -501,7 +504,7 @@ def render_extras_md(model, ex):
             L.append(f"(not available: {g['error']})")
         else:
             L.append("- b coefficients: " + ", ".join(f"`{k}`: {v}" for k, v in g["b"].items())
-                     + (f" (b_Y in GUT normalisation: {g['b_y_gut']})" if g.get("b_y_gut") else ""))
+                     + (f" (b_Y in GUT normalization: {g['b_y_gut']})" if g.get("b_y_gut") else ""))
             if g["kinetic_mixing"]:
                 L.append(f"- {WARN} Kinetic mixing generated at one loop: "
                          + ", ".join(f"b({k}) = {v}" for k, v in g["kinetic_mixing"].items()))
